@@ -21,8 +21,11 @@ Directory-level comparison, batch patch generation, parallel scheduling, deleted
 | File-Level Diff Generation | `CleanAsync(oldFile, newFile, patchFile)` — compare old & new files to generate `.patch` |
 | File-Level Diff Application | `DirtyAsync(oldFile, newFile, patchFile)` — old file + patch → new file |
 | Pluggable Diff Algorithms | `BsdiffDiffer` (BSDIFF 4.0, suffix sort) and `StreamingHdiffDiffer` (block hash indexing) |
-| Pluggable Compression | BZip2 (0x00), Deflate (0x01), .NET 6+ Brotli (0x02) available via conditional compilation |
-| BSDIFF Compatible Format | 33-byte extended header (32-byte BSDIFF40 + 1-byte compression format), 32-byte legacy compatible |
+| Pluggable Compression | BZip2 (0x00), Deflate (0x01), Brotli (0x02, .NET 8+), LZMA (0x03, new in 10.6) |
+| BSDIFF Compatible Format | patches produced since 10.6 carry a 33-byte extended header (format byte with the 0x80 footer flag) + a 72-byte integrity footer; legacy 32/33-byte headers and footer-less patches stay readable |
+| Patch Integrity Verification | the footer carries SHA256 of the base and target files, verified on application; corrupted patches raise `PatchFormatException` |
+| Multi-File Patch Container | `GUBUNDLE1` (new in 10.6): many patches packed into one file, with entry caps, path protection and per-entry verification |
+| Cancellation | Clean/Dirty honor a `CancellationToken` across the pipeline (including mid-compression) |
 | Thread Safety | Built-in differ and compression providers support concurrent calls |
 
 **Business Problems Solved:**
@@ -40,9 +43,9 @@ Directory-level comparison, batch patch generation, parallel scheduling, deleted
 
 | Item | Description |
 | --- | --- |
-| **Version** | `10.5.0` |
-| **Target Framework** | `netstandard2.0` (.NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+) |
-| **Dependencies** | None (pure .NET BCL) |
+| **Version** | `10.6.0` |
+| **Target Framework** | `netstandard2.0`; `net8.0`; `net9.0`; `net10.0`; `net11.0` (.NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+; the Brotli format requires `net8.0`+) |
+| **Dependencies** | None (pure .NET BCL; the LZMA SDK is vendored) |
 | **Compatibility** | All .NET Standard 2.0 platforms |
 
 ---
@@ -56,8 +59,12 @@ Directory-level comparison, batch patch generation, parallel scheduling, deleted
 | Streaming HDiff Generation | FNV-1a block hash-based fast diff | Core | Optional | `StreamingHdiffDiffer`, default Deflate |
 | BZip2 Compression | BZip2 compression for patch segments | Core | Optional | Format byte `0x00`, `BsdiffDiffer` default |
 | Deflate Compression | Deflate compression for patch segments, faster decompression | Core | Optional | Format byte `0x01`, `StreamingHdiffDiffer` default |
+| LZMA Compression | High-ratio LZMA compression (new in 10.6, vendored LZMA SDK) | Core | Optional | Format byte `0x03`, always paired with the integrity footer |
+| Patch Integrity Verification | footer SHA256 verifies the base/target files; corrupted patches trigger the full-package fallback | Core | Automatic | New patches carry it by default since 10.6 |
+| Multi-File Patch Container | `GUBUNDLE1` packs many patches into one file (new in 10.6) | Core | Optional | `BundleReader` / `BundleWriter` |
+| Cancellation | `CleanAsync` / `DirtyAsync` honor a cancellation token end to end | Core | Optional | Compression can be interrupted promptly since 10.6 |
 | Custom Diff Algorithm | Implement `IBinaryDiffer` for proprietary algorithms | Extended | Optional | Must ensure Clean/Dirty consistency |
-| Custom Compression Provider | Implement `ICompressionProvider` to swap compression | Extended | Optional | New format bytes require patch reader extension |
+| Custom Compression Provider | Implement `ICompressionProvider` to swap compression | Extended | Optional | Custom format bytes use 0x04-0x7F (bit 0x80 is reserved for the footer flag) |
 
 ---
 
@@ -280,6 +287,61 @@ await new GeneralUpdateBootstrap()
 | Large files (>500MB) | Benchmark first; may need `StreamingHdiffDiffer` + larger `maxWindowSize` |
 | Directory-level batch diff | Via Core `DiffPipeline` with `WithParallelism` |
 | New project | Run baseline with defaults, adjust based on size/speed needs |
+
+---
+
+## 7. Patch integrity & container formats (10.6.0 new)
+
+### 7.1 Patch integrity footer
+
+Since 10.6 every patch produced by `CleanAsync` ends with a **72-byte integrity footer**:
+
+```
++--------------------------------------------------------------+
+| BSDIFF patch body (control / diff / extra segments)          |
++--------------------------------------------------------------+
+| header format byte = 0x80 | compression format ID            |  <- offset 32 (0x80 = footer flag)
++--------------------------------------------------------------+
+| "GUPATCH\x01"  (8-byte magic + format version)               |  <- footer start
+| base file SHA256 (32 bytes)                                   |
+| target file SHA256 (32 bytes)                                 |
++--------------------------------------------------------------+
+```
+
+When `DirtyAsync` applies a patch:
+
+1. On seeing the footer flag it reads and validates the footer structure (a wrong magic means the patch is corrupt);
+2. The old file's hash is verified against the footer's `base file SHA256` — **a patch applied to the wrong base file is rejected before application** instead of producing a damaged target;
+3. After application the output is verified against the `target file SHA256`; on mismatch the output is deleted and a `PatchFormatException` is raised.
+
+Core's `DiffPipeline` catches `PatchFormatException` and automatically falls back to the full package — no extra handling is required on your side.
+
+### 7.2 Format compatibility matrix
+
+| Patch shape | Header format byte | Footer | Reader behavior (10.6+) |
+| --- | --- | --- | --- |
+| New patch (10.6+) | `0x80 \| format` | yes | verify the footer, then apply; seek semantics are "seek before this tuple's diff read" |
+| Legacy patch (10.5 or older, BZip2/Deflate) | bare `0x00`-`0x02` | no | read compatibly; seek semantics stay "at the end of the tuple" (identical to legacy) |
+| Legacy patch with a truncated/damaged tail | bare `0x00`-`0x02` | no | applied with legacy semantics (undetectable, same as legacy) |
+| Damaged new patch | `0x80 \| format` | invalid structure | `PatchFormatException` -> full-package fallback |
+| Bare `0x03` (LZMA without footer) | `0x03` | no | rejected: LZMA only appears with a footer |
+
+:::note Why the 0x80 flag
+The mere presence of a trailing footer cannot distinguish a "new patch" from a "legacy patch that happened to be truncated", nor unify the two generations of control-tuple seek semantics. The 0x80 bit of the header format byte writes the patch generation explicitly into the file: an old client reading an unknown format byte fails loudly (and falls back to the full package) instead of silently mis-applying.
+:::
+
+### 7.3 GUBUNDLE1 multi-file patch container
+
+Directory-level diffing produces one `.patch` per changed file — many files to ship and easy to miss. `GUBUNDLE1` packs a batch of patches into a **single `.bundle` file**:
+
+- Layout: a 16-byte header (magic + version + entry count) + an entry table + the payload + a 32-byte footer (SHA256); the entry count is capped at one million
+- Writing: `BundleWriter.AddAsync(name, stream)` adds entries one by one
+- Reading: `BundleReader.Open(path)` validates the table structure, entry ranges and path safety (absolute paths and `..` traversal are rejected); `OpenEntryStream(name)` gives random access to one entry, `ExtractToDirectoryAsync(dir)` extracts atomically with per-entry SHA256 verification
+- Core's `DiffPipeline` unpacks bundles automatically (`MaterializeBundleIfNeeded`) — transparent to callers
+
+### 7.4 Cancellation support
+
+`CleanAsync` / `DirtyAsync` accept a `CancellationToken`: file hashing, the diff/extra segment copies, compression (including the LZMA compression execution) and the final verification all respond at checkpoints; a cancelled run produces no half-written patch or file. The Core pipeline's overall timeout can therefore genuinely interrupt a long-running diff step.
 
 ---
 

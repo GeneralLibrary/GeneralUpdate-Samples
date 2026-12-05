@@ -47,10 +47,14 @@ sidebar_position: 8
 
 | 项目 | 说明 |
 | --- | --- |
-| **版本** | `10.5.0` |
-| **目标框架** | `net10.0` |
-| **依赖包** | `Microsoft.Extensions.DependencyInjection.Abstractions`（`10.0.8`） |
+| **版本** | `10.5.0`（生产化加固随 11.0.0-beta.1 一同发布） |
+| **目标框架** | `net8.0`; `net10.0` |
+| **依赖包** | `Microsoft.Extensions.DependencyInjection.Abstractions`、`Microsoft.Extensions.Logging.Abstractions` |
 | **兼容性** | Windows（完整支持，需管理员权限）/ Linux（需 root/sudo）/ macOS（受 SIP 和系统扩展策略影响） |
+
+:::info 10.5.0 生产化加固要点
+本版本对更新管线做了成体系的生产化改造，行为变化见下文「生产化加固说明」章节：备份以**整个驱动包目录**为单位、失败回滚覆盖全部失败路径（含安装命令抛出/超时/取消）、备份保留率不再误删并行更新所需的备份、签名白名单语义修正、`CommandRunner` 超时竞态修复。
+:::
 
 ---
 
@@ -59,6 +63,11 @@ sidebar_position: 8
 | 功能名称 | 功能描述 | 类型 | 是否必填 | 备注限制 |
 | --- | --- | --- | --- | --- |
 | 单驱动快速更新 | `QuickUpdateAsync` 使用默认策略快速更新单个驱动 | 基础 | 可选 | 推荐生产环境使用自定义策略 |
+| 统一更新管线 | 权限检查 → 下载 → 版本检查 → 校验 → 备份 → 安装 → 验证，失败自动回滚 | 基础 | 自动 | 失败路径全覆盖：步骤失败、安装命令抛出、超时、取消均触发回滚 |
+| 驱动包级备份 | 备份整个驱动包目录（INF/.ko 连同同目录与子目录全部文件） | 基础 | 自动 | 备份目录与驱动包互相嵌套时前置拒绝（不可重试的错误） |
+| 备份清单与精确回滚 | `backup_manifest.json`（逐文件 SHA256）+ `install_state.json` | 基础 | 自动 | Windows 从驱动库导出已安装包（`Source=installed`） |
+| 备份保留率保护 | 清理旧备份时跳过并行更新仍需回滚的备份 | 基础 | 自动 | Pin 机制，更新结束后自动释放 |
+| 命令超时控制 | `CommandRunner` 支持单命令超时，超时即杀进程树并抛 `TimeoutException` | 基础 | 可选 | 调用方取消优先于超时 |
 | 自定义策略更新 | `UpdateAsync` 配合 `UpdateStrategy` 和 `DrivelutionOptions` | 基础 | 推荐 | 可控制备份、重试、超时、重启策略 |
 | 驱动验证 | 文件存在、SHA256 哈希、签名、OS/架构兼容性检查 | 基础 | 可选 | `ValidateAsync`，可通过策略跳过部分校验 |
 | 驱动备份 | 更新前备份驱动文件到指定路径 | 基础 | 自动 | `RequireBackup` 默认为 `true` |
@@ -553,6 +562,30 @@ GeneralTracer.SetTracingEnabled(false);
 // 排查问题时重新开启
 GeneralTracer.SetTracingEnabled(true);
 ```
+
+### 生产化加固说明
+
+**失败回滚全覆盖。** 此前仅当校验/验证步骤返回失败时才触发回滚；安装命令抛出异常（如 pnputil 返回非零、dpkg 依赖损坏）、整体超时与用户取消这三类结束方式不会回滚，可能把半更新的系统留在现场。现在任何在安装步骤开始之后的失败都会从本次备份自动恢复：
+
+| 结束方式 | 结果状态 | 回滚 |
+| --- | --- | --- |
+| 验证失败（`FailOnVerificationFailure = true`） | `RolledBack` | ✅ |
+| 安装命令抛出 `DriverInstallationException` | `Failed`（错误码 `ERR_INSTALL`） | ✅ |
+| 整体超时（`TimeoutSeconds`） | `Failed`（`ErrorType.Timeout`） | ✅ |
+| 用户取消 | `Cancelled` | ✅ |
+| 安装开始前的失败（校验不通过等） | `Failed` | ❌（系统未改动，无需回滚） |
+
+回滚自身失败或抛出时记录日志并在 `StepLogs` 标注"Rollback failed"，不会掩盖导致回滚的原始错误。
+
+**备份 = 整个驱动包目录。** 驱动文件（INF、.ko）需要同目录的配套文件（.sys/.cat、依赖模块）才能重装，因此备份单位从"单个文件的平级文件"升级为**整个包目录树**（含子目录）。备份目录与驱动包目录互相嵌套（如把备份放进包内的 `backups/` 子目录）会在创建任何文件之前被拒绝，并标记为不可重试的配置错误。
+
+**备份保留率与并行更新。** `BackupsToKeep` 清理在更新成功后运行；当多个更新并行使用同一备份根目录时，较快的更新可能删掉较慢更新仍需回滚的备份。备份步骤在写入清单前对备份目录加 Pin，更新结束（无论成败）后释放；被 Pin 的备份即使超过保留数量也会跳过，留待下一次清理。
+
+**签名白名单语义。** 仅配置 `TrustedCertificateThumbprints`（Windows）或 `TrustedGpgKeys`（Linux）而驱动未列 `TrustedPublishers` 时，此前签名校验会被整体跳过（任意签名放行）。现在**只要任一信任配置存在**就执行签名校验：指纹或发布者命中即通过，两者均为空时才接受任意有效签名。接受/拒绝的签名者（主题 + 指纹）均记录日志。
+
+**验收门禁脚本。** `scripts/acceptance/run-windows-acceptance.ps1` 在一次性 Windows 机器（管理员 + 测试签名驱动包）上执行真实驱动库安装/回滚验收：给出 `-InfPath` 且用例全部执行时退出码 0（门禁通过）；未提供 `-InfPath` 时破坏性用例以带原因的 Skip 呈现，脚本退出码 2 表示"单测通过但门禁未评估"；给了 `-InfPath` 却出现 Skip 则退出码 1（门禁未通过）。绿色 ≠ 门禁已清。
+
+**Windows / Linux 回滚语义。** Windows 从驱动库导出已安装包作为备份（`pnputil /export-driver`），回滚 = 删除新装包（按 install_state.json 记录的 PublishedName 精确匹配）+ 重装备份包；Linux 对 .ko 恢复 `/lib/modules/{release}/updates` 后 `depmod -a` + `modprobe`，.deb/.rpm 按备份来源降级重装或卸载新装包，DKMS 源码树回滚移除构建产物。
 
 ---
 

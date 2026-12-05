@@ -43,10 +43,14 @@ Driver updates differ fundamentally from application file replacement. Drivers a
 
 | Item | Description |
 | --- | --- |
-| **Version** | `10.5.0` |
-| **Target Framework** | `net10.0` |
-| **Dependencies** | `Microsoft.Extensions.DependencyInjection.Abstractions` (`10.0.8`) |
+| **Version** | `10.5.0` (production hardening shipped with 11.0.0-beta.1) |
+| **Target Framework** | `net8.0`; `net10.0` |
+| **Dependencies** | `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Logging.Abstractions` |
 | **Compatibility** | Windows (full, admin required) / Linux (root/sudo) / macOS (SIP & system extension policies apply) |
+
+:::info Production hardening in a nutshell
+This release overhauls the update pipeline for production use — see the "Production hardening notes" section below: backups now cover the **whole driver package directory**, automatic rollback covers every failure path (a failed step, a throwing install command, timeout and cancellation), retention purges no longer delete backups a parallel update may still need, signer-allowlist semantics are fixed, and the `CommandRunner` timeout race is gone.
+:::
 
 ---
 
@@ -55,6 +59,11 @@ Driver updates differ fundamentally from application file replacement. Drivers a
 | Feature | Description | Type | Required | Notes |
 | --- | --- | --- | --- | --- |
 | Single Driver Quick Update | `QuickUpdateAsync` with default safe strategy | Core | Optional | Custom strategy recommended for production |
+| Unified Update Pipeline | permission check -> download -> version check -> validate -> backup -> install -> verify, with automatic rollback | Core | Automatic | All failure paths covered: a failed step, a throwing install command, timeout and cancellation all roll back |
+| Package-Level Backup | backs up the whole driver package directory (INF/.ko with all sibling and nested files) | Core | Automatic | a backup location overlapping the package is refused up front (a non-retryable configuration error) |
+| Backup Manifest & Precise Rollback | `backup_manifest.json` (per-file SHA256) + `install_state.json` | Core | Automatic | Windows exports the installed package from the driver store (`Source=installed`) |
+| Retention Protection | purging old backups skips backups a parallel update may still roll back to | Core | Automatic | pin/unpin; released automatically when the update ends |
+| Per-Command Timeout | `CommandRunner` kills the process tree on timeout and throws `TimeoutException` | Core | Optional | caller cancellation takes precedence over the timeout |
 | Custom Strategy Update | `UpdateAsync` with `UpdateStrategy` and `DrivelutionOptions` | Core | Recommended | Control backup, retry, timeout, restart |
 | Driver Validation | File existence, SHA256 hash, signature, OS/arch compatibility | Core | Optional | `ValidateAsync`; can skip via strategy flags |
 | Driver Backup | Backup driver files before update | Core | Automatic | `RequireBackup` defaults to `true` |
@@ -349,6 +358,37 @@ See the [Chinese documentation](https://www.justerzhu.cn/docs/next/doc/GeneralUp
 GeneralTracer.SetTracingEnabled(false);  // Disable for performance
 GeneralTracer.SetTracingEnabled(true);   // Re-enable for troubleshooting
 ```
+
+### Logging Configuration
+
+```csharp
+GeneralTracer.SetTracingEnabled(false);  // Disable for performance
+GeneralTracer.SetTracingEnabled(true);   // Re-enable for troubleshooting
+```
+
+### Production hardening notes
+
+**Rollback on every failure path.** Previously only a failed validate/verify step triggered the rollback; an install command that threw (non-zero pnputil, broken dpkg dependencies), the overall timeout and user cancellation skipped it, leaving a half-updated system behind. Now any failure after the install step began restores the update's backup automatically:
+
+| Ending | Result status | Rollback |
+| --- | --- | --- |
+| Verification failed (`FailOnVerificationFailure = true`) | `RolledBack` | yes |
+| Install command threw `DriverInstallationException` | `Failed` (`ERR_INSTALL`) | yes |
+| Overall timeout (`TimeoutSeconds`) | `Failed` (`ErrorType.Timeout`) | yes |
+| User cancellation | `Cancelled` | yes |
+| Failure before install began (validation, etc.) | `Failed` | no (nothing changed yet) |
+
+A rollback that itself fails or throws is logged and flagged as "Rollback failed" in `StepLogs` — it never masks the error that caused it.
+
+**Backup = the whole package directory.** A driver file (INF, .ko) needs its siblings (.sys/.cat, dependent modules) to reinstall, so the backup unit is now the **entire package tree** (subdirectories included). A backup directory that overlaps the package (e.g. a `backups/` folder inside it) is refused before any file is created and marked non-retryable.
+
+**Retention vs parallel updates.** The `BackupsToKeep` purge runs after a successful update; with several updates sharing one backup root, a faster update could delete a backup a slower update still needs. The backup step pins the directory before the manifest is written and the updater releases the pin when the update ends; a pinned backup is skipped by purges no matter its age.
+
+**Signer allowlist semantics.** With only `TrustedCertificateThumbprints` (Windows) or `TrustedGpgKeys` (Linux) configured and no driver-level publishers, signature validation used to be skipped entirely (any signature accepted). Now **any configured trust** runs the validation: a listed thumbprint or a matching publisher passes, and only when both allowlists are empty is any valid signature accepted. Accepted and rejected signers (subject + thumbprint) are logged.
+
+**Acceptance gate script.** `scripts/acceptance/run-windows-acceptance.ps1` performs real driver-store install/rollback acceptance on a disposable Windows machine (admin + a test-signed package): exit code 0 only when `-InfPath` was given and the gate tests executed; without `-InfPath` the destructive tests are skipped with a reason and the script exits 2 ("unit tests passed, gate NOT evaluated"); a skipped gate test despite `-InfPath` fails the script with exit code 1. Green no longer implies the gate was cleared.
+
+**Windows / Linux rollback semantics.** Windows exports the installed package as the backup (`pnputil /export-driver`) and rolls back by deleting the newly added package (matched precisely via the PublishedName recorded in install_state.json) and reinstalling the backup; Linux restores `/lib/modules/{release}/updates` for .ko files followed by `depmod -a` + `modprobe`, downgrades or removes .deb/.rpm packages depending on the backup source, and removes DKMS build artifacts for source-tree installs.
 
 ---
 

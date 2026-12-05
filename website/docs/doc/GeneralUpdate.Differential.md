@@ -21,8 +21,11 @@ sidebar_position: 6
 | 文件级差分生成 | `CleanAsync(oldFile, newFile, patchFile)` — 对比新旧文件生成 `.patch` 补丁 |
 | 文件级差分应用 | `DirtyAsync(oldFile, newFile, patchFile)` — 旧文件 + 补丁 → 新文件 |
 | 可替换差分算法 | `BsdiffDiffer`（BSDIFF 4.0，后缀排序）和 `StreamingHdiffDiffer`（块哈希索引） |
-| 可替换压缩格式 | BZip2 (0x00)、Deflate (0x01)，源码中通过 `#if NET6_0_OR_GREATER` 条件编译预留 Brotli (0x02) |
-| BSDIFF 兼容格式 | 写入 33 字节扩展头（32 字节 BSDIFF40 + 1 字节压缩格式），兼容 32 字节旧头 |
+| 可替换压缩格式 | BZip2 (0x00)、Deflate (0x01)、Brotli (0x02, net8.0+)、LZMA (0x03, 10.6 新增) |
+| BSDIFF 兼容格式 | 10.6 起新补丁写入 33 字节扩展头（格式字节带 0x80 footer 标志）+ 72 字节完整性 footer；旧版 32/33 字节头、无 footer 补丁保持可读 |
+| 补丁完整性校验 | footer 携带基础文件与目标文件的 SHA256，应用时逐一验证，损坏补丁明确报 `PatchFormatException` |
+| 多文件补丁容器 | `GUBUNDLE1`（10.6 新增）：单文件打包多补丁，含条目上限、路径防护与逐条目校验 |
+| 取消支持 | Clean/Dirty 全链路响应 `CancellationToken`（压缩中亦可及时中断） |
 | 线程安全 | 内置 differ 和压缩提供器均支持并发调用 |
 
 **解决的业务痛点：**
@@ -44,9 +47,9 @@ sidebar_position: 6
 
 | 项目 | 说明 |
 | --- | --- |
-| **版本** | `10.5.0` |
-| **目标框架** | `netstandard2.0`（兼容 .NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+） |
-| **依赖包** | 无外部依赖（纯 .NET BCL） |
+| **版本** | `10.6.0` |
+| **目标框架** | `netstandard2.0`; `net8.0`; `net9.0`; `net10.0`; `net11.0`（兼容 .NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+；Brotli 格式需 `net8.0`+） |
+| **依赖包** | 无外部依赖（纯 .NET BCL；LZMA SDK 已内嵌） |
 | **兼容性** | 所有支持 .NET Standard 2.0 的平台 |
 
 ---
@@ -56,12 +59,16 @@ sidebar_position: 6
 | 功能名称 | 功能描述 | 类型 | 是否必填 | 备注限制 |
 | --- | --- | --- | --- | --- |
 | BSDIFF 4.0 差分生成 | 基于后缀排序的经典差分算法，补丁体积稳定 | 基础 | 可选 | `BsdiffDiffer`，默认 BZip2 压缩 |
-| BSDIFF 4.0 补丁应用 | 将 BSDIFF 格式补丁应用到旧文件 | 基础 | 可选 | 支持 32/33 字节两种头部格式 |
+| BSDIFF 4.0 补丁应用 | 将 BSDIFF 格式补丁应用到旧文件 | 基础 | 可选 | 支持 32/33 字节旧头与 10.6 带完整性 footer 的新格式 |
 | Streaming HDiff 差分生成 | 基于 FNV-1a 块哈希索引的快速差分 | 基础 | 可选 | `StreamingHdiffDiffer`，默认 Deflate 压缩 |
 | BZip2 压缩 | 补丁控制段/差异段/额外段的 BZip2 压缩 | 基础 | 可选 | 格式字节 `0x00`，`BsdiffDiffer` 默认 |
 | Deflate 压缩 | 补丁段的 Deflate 压缩，解压更快 | 基础 | 可选 | 格式字节 `0x01`，`StreamingHdiffDiffer` 默认 |
+| LZMA 压缩 | 高压缩比场景的 LZMA 压缩（10.6 新增，内嵌 LZMA SDK） | 基础 | 可选 | 格式字节 `0x03`，仅随完整性 footer 出现 |
+| 补丁完整性校验 | footer SHA256 验证基础/目标文件，损坏补丁触发全量回退 | 基础 | 自动 | 10.6 起新补丁默认携带 |
+| 多文件补丁容器 | `GUBUNDLE1` 单文件打包多补丁（10.6 新增） | 基础 | 可选 | `BundleReader` / `BundleWriter` |
+| 取消支持 | `CleanAsync` / `DirtyAsync` 全链路响应取消令牌 | 基础 | 可选 | 10.6 起压缩中亦可及时中断 |
 | 自定义差分算法 | 实现 `IBinaryDiffer` 接入自研算法 | 拓展 | 可选 | 需保证 Clean/Dirty 一致性 |
-| 自定义压缩提供器 | 实现 `ICompressionProvider` 替换压缩方式 | 拓展 | 可选 | 新格式字节需配合扩展补丁读取逻辑 |
+| 自定义压缩提供器 | 实现 `ICompressionProvider` 替换压缩方式 | 拓展 | 可选 | 自定义格式字节取值 0x04–0x7F（0x80 位保留给 footer 标志） |
 
 ---
 
@@ -359,7 +366,62 @@ await new GeneralUpdateBootstrap()
 
 - 单个 `IBinaryDiffer` 实例线程安全（当 `ICompressionProvider` 线程安全时）
 - 真正的多线程差分在 Core `DiffPipeline` 层，通过 `WithParallelism(n)` 控制
-- BZip2 / Deflate 内置 provider 均为每次调用创建新流，支持并发
+- BZip2 / Deflate / LZMA 内置 provider 均支持并发，取消令牌全程贯通
+
+---
+
+## 7. 补丁完整性与容器格式（10.6.0 新增）
+
+### 7.1 补丁完整性 footer
+
+10.6 起由 `CleanAsync` 生成的每个补丁在末尾追加 **72 字节完整性 footer**：
+
+```
+┌──────────────────────────────────────────────┐
+│ BSDIFF 补丁本体（控制段/差异段/额外段）      │
+├──────────────────────────────────────────────┤
+│ 头部格式字节 = 0x80 | 压缩格式 ID             │  ← 偏移 32（0x80 = footer 标志位）
+├──────────────────────────────────────────────┤
+│ "GUPATCH\x01"  （8 字节魔数 + 格式版本）      │  ← footer 起始
+│ 基础文件 SHA256（32 字节）                    │
+│ 目标文件 SHA256（32 字节）                    │
+└──────────────────────────────────────────────┘
+```
+
+`DirtyAsync` 应用补丁时：
+
+1. 检测到 footer 标志后读取并验证 footer 结构（魔数不符即判定补丁损坏）；
+2. 校验旧文件哈希与 footer 中 `基础文件 SHA256` 一致——**用错基础文件的补丁在应用前即被拒绝**，不再产生损坏的目标文件；
+3. 应用补丁后校验输出与 `目标文件 SHA256` 一致，否则删除输出并抛出 `PatchFormatException`。
+
+Core 的 `DiffPipeline` 捕获 `PatchFormatException` 后自动走**全量包回退**，用户侧无需额外处理。
+
+### 7.2 格式兼容矩阵
+
+| 补丁形态 | 头部格式字节 | footer | 10.6+ 读取行为 |
+| --- | --- | --- | --- |
+| 新补丁（10.6+ 生成） | `0x80 \| format` | ✅ | 校验 footer 后应用；seek 语义为"本元组差异读取前定位" |
+| 旧版补丁（≤10.5，BZip2/Deflate） | 裸 `0x00`–`0x02` | ❌ | 兼容读取，seek 语义为"元组末尾定位"（与旧版一致） |
+| 旧版补丁但尾部被截断/损坏 | 裸 `0x00`–`0x02` | ❌ | 按旧语义应用（无法检测，与旧版行为一致） |
+| 损坏的新补丁 | `0x80 \| format` | 结构不合法 | `PatchFormatException` → 全量回退 |
+| 裸 `0x03`（LZMA 无 footer） | `0x03` | ❌ | 拒绝：LZMA 仅随 footer 出现 |
+
+:::note 为什么需要 0x80 标志位
+仅凭"尾部是否存在 footer"无法区分"新补丁"与"恰好被截断的旧补丁"，也无法统一新旧两种控制元组的 seek 语义。头部格式字节的 0x80 位把补丁代际显式写进文件，旧版客户端读到不认识的格式字节会明确报错（进而走全量回退），而不是静默错误应用。
+:::
+
+### 7.3 GUBUNDLE1 多文件补丁容器
+
+目录级差分会产生"每个变更文件一个 `.patch`"，分发时文件数多、易遗漏。`GUBUNDLE1` 把一批补丁打包为**单个 `.bundle` 文件**：
+
+- 结构：16 字节头（魔数 + 版本 + 条目数）+ 条目表 + 载荷 + 32 字节 footer（SHA256）；条目数上限 100 万
+- 写入：`BundleWriter.AddAsync(name, stream)` 逐条添加
+- 读取：`BundleReader.Open(path)` 校验表结构、条目范围与路径合法性（拒绝绝对路径与 `..` 穿越）；`OpenEntryStream(name)` 随机访问单条目，`ExtractToDirectoryAsync(dir)` 原子解包并逐条目校验 SHA256
+- Core 的 `DiffPipeline` 在补丁以 bundle 下发时自动解包（`MaterializeBundleIfNeeded`），业务侧无感
+
+### 7.4 取消支持
+
+`CleanAsync` / `DirtyAsync` 接受 `CancellationToken`：文件哈希、差异/额外段拷贝、压缩（含 LZMA 压缩执行阶段）与最终校验均在检查点上响应取消，取消后不产出半成品补丁/文件。Core 管线的整体超时因此可以真正中断一个长时间运行的差分步骤。
 
 ---
 

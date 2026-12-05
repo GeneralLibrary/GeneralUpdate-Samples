@@ -1,0 +1,46 @@
+{
+  "tutorialSidebar": [
+    {
+      "type": "category",
+      "label": "Quick Start",
+      "collapsed": false,
+      "items": [
+        "quickstart/Beginner cookbook"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Components",
+      "collapsed": false,
+      "items": [
+        "doc/Component Introduction",
+        "doc/GeneralUpdate.Core",
+        "doc/GeneralUpdate.Bowl",
+        "doc/GeneralUpdate.Differential",
+        "doc/GeneralUpdate.Drivelution",
+        "doc/GeneralUpdate.Extension",
+        {
+          "type": "category",
+          "label": "执行流程详解",
+          "collapsible": true,
+          "collapsed": true,
+          "items": [
+            "doc/Core-flow",
+            "doc/Bowl-flow",
+            "doc/Drivelution-flow",
+            "doc/Extension-flow"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Release Log",
+      "collapsed": true,
+      "items": [
+        "releaselog/GeneralUpdateReleaselog",
+        "releaselog/GeneralUpdateToolsReleaselog"
+      ]
+    }
+  ]
+}

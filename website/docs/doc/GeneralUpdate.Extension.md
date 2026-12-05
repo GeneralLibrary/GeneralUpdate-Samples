@@ -51,10 +51,15 @@ sidebar_position: 7
 
 | 项目 | 说明 |
 | --- | --- |
-| **版本** | `10.5.0` |
+| **版本** | `11.0.0` |
 | **目标框架** | `netstandard2.0`（兼容 .NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+） |
 | **依赖包** | `Microsoft.Extensions.DependencyInjection`、`Microsoft.Extensions.Logging.Abstractions`、`Microsoft.Extensions.Options`、`Newtonsoft.Json`、`System.Net.Http`、`System.IO.Compression`、`System.IO.Compression.ZipFile` |
-| **兼容性** | 所有支持 .NET Standard 2.0 的平台 |
+| **可选配套包** | `GeneralUpdate.Extension.Loader` `11.0.0`（`net8.0`+，基于可回收 AssemblyLoadContext 的扩展加载/卸载） |
+| **兼容性** | 所有支持 .NET Standard 2.0 的平台；Loader 包需 .NET 8+ |
+
+:::info 11.0.0 新能力
+本版本补齐生产化能力：**自动更新管线与调度器**、**RSA 包签名校验**、**多版本并存（side-by-side）与版本回滚备份**、**独立 ALC 加载器包**、下载队列**失败重试与断点续传**、跨进程目录锁与路径消毒加固。详见[11.0.0 新特性](#7-1100-新特性)章节。
+:::
 
 ---
 
@@ -74,10 +79,18 @@ sidebar_position: 7
 | 循环依赖检测 | 拓扑排序时检测依赖环 | 基础 | 自动 | `DependencyResolver` |
 | SHA256 校验 | 下载后校验文件完整性 | 基础 | 自动 | 服务端 `Hash` 非空时校验 |
 | 本地 Catalog 管理 | 每个扩展独立 `manifest.json`，原子写入 | 基础 | 自动 | 存储在扩展目录下 |
-| 自动更新策略 | 全局/单扩展自动更新开关 | 拓展 | 可选 | 仅在内存中保存状态，不自动轮询 |
+| 自动更新策略 | 全局/单扩展自动更新开关 | 拓展 | 可选 | 可持久化到宿主设置文件（`PersistAutoUpdateSettings`） |
+| 自动更新调度器 | 周期调用 `CheckForUpdatesAsync` 并自动更新启用自动更新的扩展 | 基础 | 可选 | `AutoUpdateEnabled` + `AutoUpdateCheckInterval`（默认 1 小时） |
+| 可用更新检测 | `CheckForUpdatesAsync` 对比已装/服务端版本，过滤不兼容更新 | 基础 | 可选 | 事件 `ExtensionUpdatesChecked` |
+| RSA 包签名校验 | 配置 `SigningPublicKey` 后验证扩展包签名，未签名包拒绝安装 | 基础 | 可选 | `PackageSignatureVerifier`，RSA XML 公钥 |
+| 多版本并存 | `SideBySideVersions` 按版本目录安装 + `.active` 指针选择激活版本 | 基础 | 可选 | 目录名/版本名经消毒，`.active` 指针不可逃逸扩展目录 |
+| 版本回滚备份 | 更新前保留前一版本备份（默认 2 份），`RollbackToAsync` 手动回滚 | 基础 | 可选 | `PreviousVersionBackupsToKeep`；0 = 安装后即删（兼容旧行为） |
+| 下载重试与续传 | 队列内失败自动重试（指数退避），HTTP Range 断点续传 | 基础 | 自动 | `DownloadRetryAttempts`；206 起始偏移校验防错位追加 |
+| ALC 扩展加载 | 可回收 AssemblyLoadContext 隔离加载/卸载扩展（真实卸载） | 拓展 | 可选 | `GeneralUpdate.Extension.Loader` 包（net8.0+） |
 | 生命周期钩子 | 安装/激活/停用/卸载前后业务逻辑 | 拓展 | 可选 | 实现 `IExtensionLifecycleHooks` 或继承 `DefaultExtensionLifecycleHooks` |
 | DI Builder | `ExtensionHostBuilder` 注册并替换所有服务 | 拓展 | 可选 | 支持自定义 `IExtensionServiceFactory` |
-| 下载队列管理 | 并发下载控制（默认 3） | 拓展 | 可选 | `DownloadQueueManager` |
+| 下载队列管理 | 并发下载控制（默认 3）+ 完成任务保留期查询 | 拓展 | 可选 | `DownloadQueueManager`，失败任务完成信号不悬挂 |
+| 跨进程目录锁 | 多进程共享扩展目录时串行化 catalog 读写 | 拓展 | 自动 | `FileLock`（互斥句柄；锁文件常驻） |
 
 ---
 
@@ -628,7 +641,7 @@ Authorization: {Scheme} {Token}
 Body: ExtensionQueryDTO (JSON)
 ```
 
-> 注意：当前实现使用 GET + JSON Body，非标准 HTTP 风格。经过代理/网关时可能需要调整为 POST 或 query string。
+> 传输说明：默认使用 GET + JSON Body（非标准 HTTP 风格），经过会丢弃 GET 请求体的代理/网关时可设置 `UsePostForQuery = true` 改用 POST；`AutoFallbackToPost = true`（默认）时 GET 失败或响应不可解析会自动以 POST 重试一次。
 
 **下载接口：**
 
@@ -638,7 +651,7 @@ Authorization: {Scheme} {Token}
 Range: bytes={existingLength}-
 ```
 
-> 服务端应支持 HTTP Range 以启用断点续传。
+> 服务端应支持 HTTP Range 以启用断点续传：客户端仅在接受到 `206 PartialContent` 且 `Content-Range` 起始偏移与本地文件长度一致时才追加，否则删除本地文件从头重下（防止错位追加损坏文件）。
 
 ### 扩展包结构与 Tools 关系
 
@@ -676,6 +689,96 @@ report-extension_1.0.0.zip
 | `TargetPlatform.Linux` | 2 | Linux |
 | `TargetPlatform.MacOS` | 4 | macOS |
 | `TargetPlatform.All` | 7 | 所有平台 (Windows \| Linux \| MacOS) |
+
+---
+
+## 7. 11.0.0 新特性
+
+### 7.1 自动更新管线与调度器
+
+```csharp
+var host = new GeneralExtensionHost(new ExtensionHostOptions
+{
+    // ...基础配置
+    AutoUpdateEnabled = true,                 // 启用内建调度器
+    AutoUpdateCheckInterval = TimeSpan.FromHours(1),
+    PersistAutoUpdateSettings = true          // 自动更新开关持久化到 extensions/hostsettings.json
+});
+
+await host.StartAutoUpdateAsync();            // 启动周期检查；StopAutoUpdateAsync() 停止
+
+// 检测可用更新（不安装）
+var updates = await host.CheckForUpdatesAsync();
+foreach (var u in updates)
+    Console.WriteLine($"{u.ExtensionId}: {u.InstalledVersion} -> {u.AvailableVersion}");
+```
+
+- `CheckForUpdatesAsync` 分页拉取服务端全量列表，对每个已安装扩展做版本对比、兼容性与平台过滤，产出 `ExtensionUpdateInfo` 列表并通过 `ExtensionUpdatesChecked` 事件通知
+- 调度器仅自动更新"自动更新开关打开"的扩展（全局开关 `SetGlobalAutoUpdate` / 单扩展 `SetAutoUpdate`）
+- 开关状态按 `PersistAutoUpdateSettings` 写入宿主设置文件，重启后保留
+
+### 7.2 RSA 包签名校验
+
+```csharp
+options.SigningPublicKey = "<RSAKeyValue><Modulus>…</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
+```
+
+- 打包侧用私钥对扩展 ZIP 计算签名，随元数据下发；宿主配置 XML 公钥后，**每个安装的包都必须携带有效签名**，未签名/签名不符的包拒绝安装
+- 未配置公钥时行为与旧版一致（不校验签名）
+
+### 7.3 多版本并存（side-by-side）与版本回滚
+
+```csharp
+options.SideBySideVersions = true;            // {name}/{version}/ 目录布局 + .active 指针
+options.PreviousVersionBackupsToKeep = 2;     // 保留前 2 个版本备份供回滚
+
+// 回滚到上一版本
+await host.RollbackToAsync("report-extension");
+```
+
+- 安装目录从 `{name}/`（覆盖式）变为 `{name}/{version}/`，`.active` 指针记录当前激活版本；目录名/版本名/指针内容统一消毒，服务端下发的 `..` 等相对组件被中和为 `unknown`，不会写出扩展目录
+- 更新前把当前版本复制到 `.backup/` 目录，按 `PreviousVersionBackupsToKeep` 保留（0 = 安装成功即删，等价旧行为）；`ListBackupsAsync()` 查询可回滚版本
+- 关闭 `SideBySideVersions` 时保持旧的单目录布局
+
+### 7.4 ALC 扩展加载器（独立包，net8.0+）
+
+```xml
+<PackageReference Include="GeneralUpdate.Extension.Loader" Version="11.0.0" />
+```
+
+```csharp
+// 用 ALC 加载器替换默认的 Registry 加载器（ExtensionHostBuilder 场景）
+builder.ConfigureServices(services =>
+    services.AddSingleton<IExtensionLoader, AssemblyContextExtensionLoader>());
+
+// 激活/停用即真实的程序集加载与卸载
+await host.ActivateExtensionAsync("report-extension");
+await host.DeactivateExtensionAsync("report-extension");
+```
+
+- 每个扩展一个**可回收** `AssemblyLoadContext`：扩展本地依赖从扩展目录解析，其余回落宿主默认上下文
+- 宿主契约程序集（`GeneralUpdate.Extension.dll`）强制共享——扩展即使自带契约副本，入口点仍被识别
+- 扩展目录自动取绝对路径（支持文档中的 `./extensions` 相对配置）；同一扩展并发激活只产生一个加载上下文；入口点构造抛异常按**加载失败**处理（卸载上下文、不缓存记录、可重试）
+- 不引入该包时默认 `RegistryExtensionLoader` 仅注册元数据（兼容 .NET Framework）
+
+### 7.5 下载队列：重试与断点续传
+
+- `DownloadRetryAttempts`（默认 2）控制总尝试次数；重试带指数退避，且从本地已下载部分续传
+- 续传只在服务器应答 `206` 且 `Content-Range` 起始偏移与本地文件长度一致时进行；服务器忽略 Range（200）则从头重下，偏移不符同样重下——文件不会被追加损坏
+- 同一扩展的并发重复下载请求被拒绝（抛 `InvalidOperationException`）；完成任务按保留期（默认 5 分钟）可查询，之后自动清理
+- 队列 Dispose 时排队任务以失败完成（`TaskCompletionSource` 置 false），等待方不会悬挂
+
+### 7.6 加固项一览
+
+| 加固点 | 行为 |
+| --- | --- |
+| 路径消毒 | 服务端下发的扩展名/版本/指针统一消毒，`..`、绝对路径、非法字符中和为 `unknown`，catalog 写入与删除均不可能离开扩展目录 |
+| 跨进程锁 | catalog 读写经 `.catalog.lock` 独占句柄串行化；锁文件常驻不删除（避免句柄释放后第三进程重建同名文件的竞态） |
+| 单扩展写入 | 保存 catalog 只写当前扩展的 manifest 与指针，不再重写快照里的其它扩展（多主机场景不会把他人选的新版本写回旧版） |
+| Zip Slip / zip 炸弹 | 解压拒绝路径穿越条目；`MaxUncompressedBytes`（默认 512 MB）与 `MaxArchiveEntries`（默认 4096）限制总解压体积与条目数 |
+| 版本区间 | 依赖区间比较器恒取交集（`>=2.0.0 1.0.0` 不再放行 1.0.0）；不相容区间解析为合法空区间，依赖解析报"约束不可满足"而非语法错误 |
+| Tracer | `Configure(ILoggerFactory)` / `Configure(ITraceSink[])` 重定向全部跟踪输出；`EnableFileLogging` / `EnableConsoleListener` 开关真正生效（含已安装监听器的摘除），且只作用于本库自有监听器、不触碰宿主的 `Trace.Listeners` |
+| Builder 选项 | `Proxy` / `UseSystemProxy` / `HttpTimeout` / `UserAgent` 通过 `ExtensionHostBuilder` 构建的默认 HTTP 客户端同样生效 |
 
 ---
 

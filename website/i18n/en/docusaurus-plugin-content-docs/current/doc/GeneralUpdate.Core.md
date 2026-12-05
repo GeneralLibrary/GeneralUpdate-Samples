@@ -46,10 +46,14 @@ GeneralUpdate.Core is the **core engine** of the ecosystem. It doesn't generate 
 
 | Item | Description |
 | --- | --- |
-| **Version** | `10.5.0` |
-| **Target Framework** | `netstandard2.0` (.NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+) |
-| **Dependencies** | `GeneralUpdate.Differential`, `System.Text.Json`, `Microsoft.Extensions.Logging.Abstractions` |
+| **Version** | `11.0.0` |
+| **Target Framework** | `netstandard2.0`; `net8.0`; `net9.0`; `net10.0`; `net11.0` (.NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+; AOT/Trim on `net8.0`+; encrypted-package decryption requires `net8.0`+) |
+| **Dependencies** | `GeneralZip` (1.0.0, all-format archive kernel), `GeneralUpdate.Differential`, `System.Text.Json`, `Microsoft.AspNetCore.SignalR.Client` |
 | **Compatibility** | Windows (primary) / Linux / macOS; x86 / x64 / ARM64 |
+
+:::warning 11.0.0 breaking change
+The compression pipeline is rebuilt on GeneralZip 1.0.0: `ICompressionStrategy` now carries an optional password parameter, so custom compression strategy implementations need adjusting; update packages are no longer limited to ZIP (see [Update package formats & encrypted passwords](#7-update-package-formats-and-encrypted-passwords-1100-new)). Patch formats and the IPC contract stay compatible.
+:::
 
 ---
 
@@ -79,6 +83,11 @@ GeneralUpdate.Core is the **core engine** of the ecosystem. It doesn't generate 
 | SignalR Real-Time Push | Server proactively pushes version update notifications to connected clients | Extended | Optional | `UpgradeHubService`, namespace `GeneralUpdate.Core.Hubs` |
 | Push Reconnect Mechanism | Auto-reconnect on disconnect (random backoff strategy), connection lifecycle management | Extended | Optional | `RandomRetryPolicy` |
 | Push Event Subscription | Four events: receive message, online status, reconnect notification, close notification | Extended | Optional | Registered via `AddListener*` methods |
+| Multi-Format Packages | 15 formats: zip / 7z / rar / tar / tar.gz / tar.bz2 / gz / bz2 / xz / zst / lz4 / br / cpio / iso / cab (rar / iso / cab read-only) | Core | Optional | Powered by GeneralZip 1.0.0; decided by `Option.Format` or the per-version server `format` field |
+| Encrypted Package Password | AES-256-GCM ciphertext password delivered by the version API, decrypted client-side | Core | Optional | `SetAppSecretKey`; decryption needs .NET 8+; formats without encryption skip the password |
+| Package Name Normalization | Download, verification, extraction and cleanup always address the same file | Core | Automatic | `NormalizeArchiveFileName` strips stacked extensions and appends the target format extension |
+| File Tree Diff | Directory-level structural comparison producing an incremental file manifest | Core | Optional | `FileTree` / `FileTreeDiffer` / `FileTreeComparer` |
+| AOT/Trim Compatible | AOT publishing and trimming on `net8.0`+ targets, with source-generated JSON contexts | Core | Optional | 10 serialization contexts under the `JsonContext` namespace |
 
 ---
 
@@ -119,7 +128,7 @@ GeneralUpdate.Core is the **core engine** of the ecosystem. It doesn't generate 
 | `Option.AppType` | `AppType` | `Client` | Yes | `Client(1)`, `Upgrade(2)`, `OssClient(3)`, `OssUpgrade(4)` | Current process role |
 | `Option.DiffMode` | `DiffMode` | `Serial` | Optional | `Serial`, `Parallel` | Download execution mode |
 | `Option.Encoding` | `Encoding` | `UTF8` | Optional | `Encoding` instance | Archive processing encoding |
-| `Option.Format` | `Format` | `Zip` | Optional | `Zip` | Package format |
+| `Option.Format` | `Format` | `Zip` | Optional | `Zip`, `SevenZip`, `Tar`, `TarGz`, `TarBz2`, `GZip`, `BZip2`, `Xz`, `Zstd`, `Lz4`, `Brotli`, `Cpio` (`Rar`/`Iso`/`Cab` read-only, cannot pack) | Package compression format (15 formats since 11.0); the server's per-version `format` field wins over this global setting |
 | `Option.DownloadTimeout` | `int?` | `30` | Optional | Positive integer (sec) | Download timeout |
 | `Option.PatchEnabled` | `bool?` | `true` | Optional | `true` / `false` | Enable differential patching |
 | `Option.BackupEnabled` | `bool?` | `false` | Optional | `true` / `false` | Backup files before update (disabled by default) |
@@ -662,11 +671,13 @@ When `OssClient` finds a new version, it starts the upgrade app via `Process.Sta
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `PacketName` | `string` | Update package name, used to derive the local archive file name (`{PacketName}.zip`) |
+| `PacketName` | `string` | Update package name; the local archive file name = `NormalizeArchiveFileName(PacketName, format)` (11.0 appends the actual format's extension, e.g. `app-v2.7z`) |
 | `Hash` | `string` | SHA256 hash of the update package, verified against the downloaded file |
 | `Version` | `string` | Version number (SemVer 2.0 format), used for version comparison |
 | `Url` | `string` | Download URL of the update package (public or pre-signed object storage URL) |
 | `PubTime` | `DateTime` | Publish time; the OSS mode picks the latest version by this field in descending order |
+| `Format` | `string` | (new in 11.0) this package's archive format, e.g. `.zip`, `.7z`, `.tar.gz`; falls back to `Option.Format` when absent |
+| `Password` | `string` | (new in 11.0) encrypted-package password; OSS version files are packaged by the developer so the password is **plaintext** — the client marks it `passwordIsPlaintext` and uses it without decryption |
 
 :::info Manifest file naming
 After download, `versions.json` is saved into the install directory as `{MainAppName}_versions.json`, and the upgrade process reads it from the same location. The main app and the upgrade app must use consistent `MainAppName` / `UpdateAppName` configuration.
@@ -833,6 +844,78 @@ GeneralTracer.SetTracingEnabled(true);
 // Release logging resources
 GeneralTracer.Dispose();
 ```
+
+---
+
+## 7. Update package formats & encrypted passwords (11.0.0 new)
+
+### 7.1 Supported archive formats
+
+| Format | `Format` enum | Extension | Pack | Encrypted read | Notes |
+| --- | --- | --- | --- | --- | --- |
+| ZIP | `Zip` | `.zip` | yes | yes | default format |
+| 7-Zip | `SevenZip` | `.7z` | yes | yes (AES-256) | |
+| TAR | `Tar` | `.tar` | yes | — | archive only, no compression |
+| TAR+GZip | `TarGz` | `.tar.gz` / `.tgz` | yes | — | |
+| TAR+BZip2 | `TarBz2` | `.tar.bz2` / `.tbz2` | yes | — | |
+| GZip | `GZip` | `.gz` | yes | — | single-entry format; source must be a single file |
+| BZip2 | `BZip2` | `.bz2` | yes | — | single-entry format |
+| XZ (LZMA2) | `Xz` | `.xz` | yes | — | single-entry format |
+| Zstandard | `Zstd` | `.zst` | yes | — | single-entry format |
+| LZ4 | `Lz4` | `.lz4` | yes | — | single-entry format |
+| Brotli | `Brotli` | `.br` | yes | — | single-entry format, identified by extension |
+| CPIO | `Cpio` | `.cpio` | yes | — | |
+| RAR | `Rar` | `.rar` | read-only | — | |
+| ISO 9660 | `Iso` | `.iso` | read-only | — | |
+| CAB | `Cab` | `.cab` | read-only | — | |
+
+**Format decision order**: the server's per-version `format` field (`VersionEntry.Format` / OSS `Format` / push `Format`) → the global `Option.Format` → the default `Zip`. Format strings accept an optional leading dot and are case-insensitive; compound extensions (`.tar.gz`, `.tgz`, `.tbz2`, ...) map automatically.
+
+**Package file name rule**: every stage (download, hash verification, extraction, cleanup) resolves the name through `FormatExtensions.NormalizeArchiveFileName(name, format)` — stacked archive extensions are stripped, then the target format's extension is appended. A `release.tar` actually packaged as ZIP is `release.zip` across the whole flow; the old `release.zip` downloaded / `release.tar.zip` verified mismatch is gone.
+
+**Single-entry formats**: GZip / BZip2 / Xz / Zstd / Lz4 / Brotli are single-entry codecs. When `Option.Format` selects one of them the update package must be a **single file** (not a directory); a directory source is rejected before anything is touched.
+
+### 7.2 Encrypted package passwords
+
+Encrypted passwords protect the update package itself when it is distributed over public channels (CDN / OSS). Since 11.0 the flow is **server-issued ciphertext, client-side decryption** — the plaintext password never sits in the server database or on the wire:
+
+1. Set a password on the archive when packing (e.g. 7z AES-256);
+2. The server delivers the password as an **AES-256-GCM ciphertext** in the version record (`VersionEntry.Password`, encrypted under the client's `AppKey`);
+3. The client configures `UpdateRequestBuilder.SetAppSecretKey(appSecretKey)`; the Upgrade process carries `AppSecretKey` automatically through the IPC contract;
+4. On `net8.0+` the client decrypts the ciphertext and hands the plaintext to GeneralZip; a decryption failure (mismatched AppSecretKey or tampered payload) is reported as a failure and the password is **never logged**.
+
+| Scenario | Behavior |
+| --- | --- |
+| `Password` empty | Unencrypted package, extract directly |
+| Format without encryption support (tar / gz / xz ...) | Log and skip the password |
+| netstandard2.0 receives a ciphertext password | Log a warning and skip (decryption needs net8.0+ `AesGcm`); extraction fails with a clear password-required error |
+| OSS version file `Password` | The developer set a **plaintext** password when packing; the client honors `passwordIsPlaintext: true` and uses it without decrypting |
+
+```csharp
+// Server-issued ciphertext scenario (version API)
+var request = new UpdateRequestBuilder()
+    .SetAppSecretKey("your-app-secret-key")   // paired with the server's AppKey
+    // ...rest of the configuration
+    .Build();
+```
+
+```json
+// OSS versions.json: plaintext password + format field (the client flags passwordIsPlaintext automatically)
+[
+  {
+    "packetName": "app-v3",
+    "version": "3.0.0",
+    "url": "https://cdn.example.com/app-v3.7z",
+    "hash": "<sha256>",
+    "format": ".7z",
+    "password": "plain-secret"
+  }
+]
+```
+
+:::note Password vs authentication
+`BasicPassword` (HTTP Basic auth) protects the **download request**; the package `Password` protects the **archive content**. They are independent and can be combined.
+:::
 
 ---
 

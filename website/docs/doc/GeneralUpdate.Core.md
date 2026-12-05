@@ -47,10 +47,14 @@ GeneralUpdate.Core 是整个生态的**核心引擎**。它不负责生成补丁
 
 | 项目 | 说明 |
 | --- | --- |
-| **版本** | `10.5.0` |
-| **目标框架** | `netstandard2.0`; `net8.0`; `net10.0`（兼容 .NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+；`net8.0`+ 支持 AOT/Trim） |
-| **依赖包** | `GeneralUpdate.Differential`（差分算法）、`System.Text.Json`、`Microsoft.AspNetCore.SignalR.Client` |
+| **版本** | `11.0.0` |
+| **目标框架** | `netstandard2.0`; `net8.0`; `net9.0`; `net10.0`; `net11.0`（兼容 .NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+；`net8.0`+ 支持 AOT/Trim；加密包密码解密需 `net8.0`+） |
+| **依赖包** | `GeneralZip`（1.0.0，全格式压缩内核）、`GeneralUpdate.Differential`（差分算法）、`System.Text.Json`、`Microsoft.AspNetCore.SignalR.Client` |
 | **兼容性** | Windows / Linux / macOS；支持 x86 / x64 / ARM64 |
+
+:::warning 11.0.0 破坏性变更
+压缩管线整体重建于 GeneralZip 1.0.0 之上：`ICompressionStrategy` 接口新增可选密码参数，自定义压缩策略实现需要同步调整；更新包不再局限于 ZIP 格式（详见[更新包格式与加密密码](#7-更新包格式与加密密码1100-新增)）。差分补丁格式与 IPC 契约保持兼容。
+:::
 
 ---
 
@@ -83,6 +87,9 @@ GeneralUpdate.Core 是整个生态的**核心引擎**。它不负责生成补丁
 | 多协议认证 | 支持 HMAC-SHA256、Bearer Token、API Key、HTTP Basic 四种认证方案 | 基础 | 可选 | 通过 `AuthScheme` 枚举或 `HttpAuth<T>()` 自定义 |
 | 跨平台策略 | 内置 Windows / Linux / macOS 三种 OS 级更新策略，自动选择 | 基础 | 自动 | 根据运行时平台自动选择对应策略 |
 | 文件树比对 | 新旧版本目录结构级差异对比，生成增量文件清单 | 基础 | 可选 | `FileTree` / `FileTreeDiffer` / `FileTreeComparer` |
+| 多格式压缩包 | 15 种格式：zip / 7z / rar / tar / tar.gz / tar.bz2 / gz / bz2 / xz / zst / lz4 / br / cpio / iso / cab（rar / iso / cab 只读） | 基础 | 可选 | 基于 GeneralZip 1.0.0；`Option.Format` 或服务端逐版本 `format` 字段决定 |
+| 加密更新包密码 | AES-256-GCM 密文密码随版本 API 下发，客户端解密后解压加密包 | 基础 | 可选 | `SetAppSecretKey`；解密需 net8.0+；不支持加密的格式自动跳过 |
+| 包文件名统一解析 | 下载/校验/解压/清理各阶段指向同一文件，不再出现 `release.tar.zip` 类不一致 | 基础 | 自动 | `NormalizeArchiveFileName` 自动剥离叠加扩展名并追加目标格式扩展名 |
 | AOT/Trim 兼容 | `net8.0`+ 目标框架支持 AOT 发布和裁剪，含源生成 JSON 序列化上下文 | 基础 | 可选 | `JsonContext` 命名空间下 10 个序列化上下文 |
 
 ---
@@ -124,7 +131,7 @@ GeneralUpdate.Core 是整个生态的**核心引擎**。它不负责生成补丁
 | `Option.AppType` | `AppType` | `Client` | 是 | `Client(1)`, `Upgrade(2)`, `OssClient(3)`, `OssUpgrade(4)` | 当前进程角色 |
 | `Option.DiffMode` | `DiffMode` | `Serial` | 可选 | `Serial`, `Parallel` | 下载执行模式 |
 | `Option.Encoding` | `Encoding` | `UTF8` | 可选 | `Encoding` 实例 | 压缩包处理编码 |
-| `Option.Format` | `Format` | `Zip` | 可选 | `Zip` | 更新包格式 |
+| `Option.Format` | `Format` | `Zip` | 可选 | `Zip`, `SevenZip`, `Tar`, `TarGz`, `TarBz2`, `GZip`, `BZip2`, `Xz`, `Zstd`, `Lz4`, `Brotli`, `Cpio`（`Rar`/`Iso`/`Cab` 只读，不能打包） | 更新包压缩格式（11.0 起支持 15 种）；服务端逐版本 `format` 字段优先于此全局配置 |
 | `Option.DownloadTimeout` | `int?` | `30` | 可选 | 正整数（秒） | 下载超时时间 |
 | `Option.PatchEnabled` | `bool?` | `true` | 可选 | `true` / `false` | 是否启用差分补丁 |
 | `Option.BackupEnabled` | `bool?` | `false` | 可选 | `true` / `false` | 更新前是否备份被替换文件（默认关闭） |
@@ -960,11 +967,13 @@ OSS 模式需要**两个独立的可执行程序**，角色由各自代码中的
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `PacketName` | `string` | 更新包名称，用于生成本地压缩文件名（`{PacketName}.zip`） |
+| `PacketName` | `string` | 更新包名称，本地压缩文件名 = `NormalizeArchiveFileName(PacketName, format)`（11.0 起按实际格式追加扩展名，如 `app-v2.7z`） |
 | `Hash` | `string` | 更新包 SHA256 哈希，下载完成后与本地文件比对校验 |
 | `Version` | `string` | 版本号（SemVer 2.0 格式），用于版本对比 |
 | `Url` | `string` | 更新包下载地址（对象存储公开或预签名 URL） |
 | `PubTime` | `DateTime` | 发布时间，OSS 模式按此字段倒序选取最新版本 |
+| `Format` | `string` | （11.0 新增）该包的压缩格式，如 `.zip`、`.7z`、`.tar.gz`；缺省回退 `Option.Format` |
+| `Password` | `string` | （11.0 新增）加密包密码；OSS 版本文件由开发者打包，密码为**明文**，客户端以 `passwordIsPlaintext` 标志识别后直接使用、不做解密 |
 
 :::info 配置文件命名
 `versions.json` 下载后会以 `{MainAppName}_versions.json` 的名称保存在安装目录，升级程序从同一位置读取。主程序与升级程序必须使用一致的 `MainAppName` / `UpdateAppName` 配置。
@@ -1183,6 +1192,80 @@ Environments.SetEnvironmentVariable("UpgradeFail", "2.0.0");
 // 读取环境变量（Upgrade 端读取）
 var failedVersion = Environments.GetEnvironmentVariable("UpgradeFail");
 ```
+
+---
+
+## 7. 更新包格式与加密密码（11.0.0 新增）
+
+### 7.1 支持的压缩格式
+
+| 格式 | `Format` 枚举 | 扩展名 | 打包 | 读取加密 | 备注 |
+| --- | --- | --- | --- | --- | --- |
+| ZIP | `Zip` | `.zip` | ✅ | ✅ | 默认格式 |
+| 7-Zip | `SevenZip` | `.7z` | ✅ | ✅（AES-256） | |
+| TAR | `Tar` | `.tar` | ✅ | — | 仅打包，无压缩 |
+| TAR+GZip | `TarGz` | `.tar.gz` / `.tgz` | ✅ | — | |
+| TAR+BZip2 | `TarBz2` | `.tar.bz2` / `.tbz2` | ✅ | — | |
+| GZip | `GZip` | `.gz` | ✅ | — | 单文件格式，源必须是单个文件 |
+| BZip2 | `BZip2` | `.bz2` | ✅ | — | 单文件格式 |
+| XZ (LZMA2) | `Xz` | `.xz` | ✅ | — | 单文件格式 |
+| Zstandard | `Zstd` | `.zst` | ✅ | — | 单文件格式 |
+| LZ4 | `Lz4` | `.lz4` | ✅ | — | 单文件格式 |
+| Brotli | `Brotli` | `.br` | ✅ | — | 单文件格式，按扩展名识别 |
+| CPIO | `Cpio` | `.cpio` | ✅ | — | |
+| RAR | `Rar` | `.rar` | ❌ 只读 | — | |
+| ISO 9660 | `Iso` | `.iso` | ❌ 只读 | — | |
+| CAB | `Cab` | `.cab` | ❌ 只读 | — | |
+
+**格式决定优先级**：服务端逐版本 `format` 字段（`VersionEntry.Format` / OSS `Format` / 推送 `Format`）→ `Option.Format` 全局配置 → 默认 `Zip`。格式字符串支持带/不带前导点、大小写不敏感，复合扩展名（`.tar.gz`、`.tgz`、`.tbz2` 等）自动映射。
+
+**包文件名规则**：下载、Hash 校验、解压、清理各阶段统一由 `FormatExtensions.NormalizeArchiveFileName(name, format)` 解析——先剥离文件名末尾叠加的已知压缩扩展名，再追加目标格式的扩展名。服务端下发 `release.tar` 而实际打包为 ZIP 时，全流程都使用 `release.zip`，不会再出现下载为 `release.zip`、校验却找 `release.tar.zip` 的不一致。
+
+**单文件格式注意**：GZip / BZip2 / Xz / Zstd / Lz4 / Brotli 是单条目编码，`Option.Format` 设为这些值时更新包必须是**单个文件**（不能是目录）；目录源会在解压前被明确拒绝，不会破坏已有文件。
+
+### 7.2 加密更新包密码
+
+加密包密码用于保护分发在公开渠道（CDN / OSS）上的更新包本体。11.0 起采用**服务端下发密文、客户端解密**的方案，密码明文不出现在服务端数据库与传输链路：
+
+1. 打包时给压缩包设置密码（如 7z AES-256）；
+2. 服务端在版本记录中下发密码的 **AES-256-GCM 密文**（`VersionEntry.Password`，以客户端 `AppKey` 派生密钥加密）；
+3. 客户端配置 `UpdateRequestBuilder.SetAppSecretKey(appSecretKey)`，Upgrade 端通过 IPC 契约自动携带 `AppSecretKey`；
+4. 客户端在 `net8.0+` 上解密密文得到明文密码，交给 GeneralZip 解压；解密失败（AppSecretKey 不匹配或密文被篡改）按失败上报，密码内容**绝不写入日志**。
+
+规则与约束：
+
+| 场景 | 行为 |
+| --- | --- |
+| `Password` 为空 | 非加密包，直接解压 |
+| 格式不支持加密（tar / gz / xz 等） | 记录日志并跳过密码（要求：不支持密码的压缩格式可跳过） |
+| netstandard2.0 收到密文密码 | 记录警告并跳过密码（解密需要 net8.0+ 的 AesGcm），解压将因缺密码失败并明确提示 |
+| OSS 版本文件 `Password` | 开发者打包时设置的是**明文**密码，客户端按 `passwordIsPlaintext: true` 直接使用，不尝试解密 |
+
+```csharp
+// 服务端密文密码场景（版本 API 下发）
+var request = new UpdateRequestBuilder()
+    .SetAppSecretKey("your-app-secret-key")   // 与服务端 AppKey 配对
+    // ...其余配置
+    .Build();
+```
+
+```json
+// OSS versions.json：明文密码 + 格式字段（客户端自动标记 passwordIsPlaintext）
+[
+  {
+    "packetName": "app-v3",
+    "version": "3.0.0",
+    "url": "https://cdn.example.com/app-v3.7z",
+    "hash": "<sha256>",
+    "format": ".7z",
+    "password": "plain-secret"
+  }
+]
+```
+
+:::note 密码与认证的区别
+`BasicPassword`（HTTP Basic 认证）保护的是**下载请求**；`Password`（包密码）保护的是**压缩包内容**。两者相互独立，可同时使用。
+:::
 
 ---
 

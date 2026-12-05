@@ -7,6 +7,15 @@ tags: [log]
 
 # 📒Release log
 
+### 📍2026-12-05 — v11.0.0-beta.1
+
+- **GeneralUpdate.Core 11.0.0（破坏性变更）**: 压缩管线整体重建于 [GeneralZip 1.0.0](https://github.com/GeneralLibrary/GeneralZip) 之上——从仅支持 ZIP 扩展到 15 种格式（zip / 7z / rar / tar / tar.gz / tar.bz2 / gz / bz2 / xz / zst / lz4 / br / cpio / iso / cab，其中 rar / iso / cab 只读），`Option.Format` 与服务端逐版本 `format` 字段共同决定打包格式；包文件名经 `NormalizeArchiveFileName` 统一解析，下载、校验、解压、清理各阶段始终指向同一文件（`release.tar` 以 ZIP 分发即全程 `release.zip`，不再出现 `release.tar.zip`）；新增**加密更新包密码**——服务端经版本 API 下发 AES-256-GCM 密文密码，客户端以 `AppSecretKey` 派生密钥在 net8.0+ 解密（`UpdateRequestBuilder.SetAppSecretKey`），OSS 版本文件的明文密码以 `passwordIsPlaintext` 标志直传不解密；不支持加密的格式自动跳过密码；新增 net9.0 / net11.0 目标框架
+- **GeneralUpdate.Differential 10.6.0**: 新增**补丁完整性 footer**——新补丁携带 72 字节 `GUPATCH\x01` 尾部（基础文件与目标文件的 SHA256），应用时逐一验证，损坏的补丁转为 `PatchFormatException` 并触发全量回退；头部格式字节以 0x80 标志位显式版本化 seek 语义（旧客户端明确拒绝新补丁而非静默错应用），旧版无 footer 补丁（0x00–0x02）保持兼容；新增 **LZMA 压缩格式**（0x03，内嵌 LZMA SDK）与 **Brotli**（0x02，net8.0+）；新增 **GUBUNDLE1 多文件补丁容器**（单文件打包多补丁，条目数上限 100 万、路径穿越防护、逐条目 SHA256、原子解包）；diff/解压全链路支持取消（LZMA 压缩中亦可及时中断）
+- **GeneralUpdate.Drivelution（生产化加固）**: 统一更新管线（权限检查 → 下载 → 版本检查 → 校验 → 备份 → 安装 → 验证），失败自动回滚覆盖全部失败路径——步骤返回失败、安装命令抛出（pnputil/dpkg 失败）、超时与取消均触发回滚；备份单位改为**整个驱动包目录**（INF/.ko 连同同目录与子目录的全部文件），拒绝备份目录与驱动包互相嵌套；备份清单（backup_manifest.json，逐文件 SHA256）+ install_state.json 支持精确回滚，保留率清理以 Pin 机制保护并行更新中仍需回滚的备份；签名信任白名单语义修正——仅配置指纹时不再放行任意签名，选项级信任（证书指纹/GPG 密钥）参与校验；`CommandRunner` 修复超时竞态（超时命令不再偶发返回成功结果）；Windows 驱动库感知备份/回滚（pnputil export/add/delete）与 Linux（depmod/modprobe、DKMS、dpkg/apt、rpm/dnf）；新增 Windows 验收门禁脚本（可判定"门禁未评估"）；`GeneralTracer` 桥接 `Microsoft.Extensions.Logging`
+- **GeneralUpdate.Extension 11.0.0**: 新增**自动更新管线**——`CheckForUpdatesAsync` 检测可用更新，内建调度器（`AutoUpdateEnabled` / `AutoUpdateCheckInterval`）周期检查，自动更新设置可持久化到宿主设置文件；新增 **RSA 包签名校验**（`SigningPublicKey`，配置后未签名包拒绝安装）；新增**多版本并存**（`SideBySideVersions`，按版本目录安装 + `.active` 指针选择）与**版本回滚备份**（`PreviousVersionBackupsToKeep`，`RollbackToAsync`）；新增独立包 **GeneralUpdate.Extension.Loader 11.0.0**（net8.0+）——基于可回收 AssemblyLoadContext 的扩展加载/卸载，宿主契约程序集强制共享（扩展自带副本不影响激活），入口点构造失败按加载失败处理；下载队列支持失败重试（指数退避）与 HTTP Range 断点续传（校验 206 起始偏移）；查询传输自动回退（GET-with-body 失败转 POST）；路径名消毒（`../` 等相对组件中和）、跨进程目录锁、扩展包解压防护（zip-slip / zip 炸弹体积与条目上限）；`GeneralTracer` 支持 `ITraceSink` / `ILoggerFactory` 重定向，文件/控制台监听开关真正生效且不影响宿主监听器
+- **CI/工程**: 全工作流补齐 .NET SDK 11（配合新目标框架）；Ubuntu 参与跨平台测试（含 DrivelutionTest）；Windows 驱动验收测试改为带原因的 Skip（未执行不会伪装成通过）
+- **测试**: CoreTest 1192 / ExtensionTest 515（另 net48 冒烟 6） / DifferentialTest 228×2（net8+net10） / DrivelutionTest 361+2×2 全部通过
+
 ### 📍2026-11-20 — 更新自检与崩溃诊断体系（待发布）
 
 *以下变更位于主仓库 `feature/diagnostics-server-contract-alignment` 分支（PR #538），尚未随版本发布；正式发布后此处将标注版本号。*

@@ -47,10 +47,15 @@ It's suited for scenarios where the main app and optional capabilities are distr
 
 | Item | Description |
 | --- | --- |
-| **Version** | `10.5.0` |
+| **Version** | `11.0.0` |
 | **Target Framework** | `netstandard2.0` (.NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+) |
 | **Dependencies** | `Microsoft.Extensions.DependencyInjection`, `Microsoft.Extensions.Logging.Abstractions`, `Microsoft.Extensions.Options`, `Newtonsoft.Json`, `System.Net.Http`, `System.IO.Compression`, `System.IO.Compression.ZipFile` |
-| **Compatibility** | All .NET Standard 2.0 platforms |
+| **Optional companion package** | `GeneralUpdate.Extension.Loader` `11.0.0` (`net8.0`+, collectible AssemblyLoadContext loading/unloading) |
+| **Compatibility** | All .NET Standard 2.0 platforms; the Loader package requires .NET 8+ |
+
+:::info New in 11.0.0
+This release completes the production toolkit: an **auto-update pipeline with a scheduler**, **RSA package signature verification**, **side-by-side versions with rollback backups**, a standalone **ALC loader package**, download-queue **retries and resume**, a cross-process catalog lock and path sanitizing. See the [11.0.0 new features](#7-new-features-in-1100) section.
+:::
 
 ---
 
@@ -70,10 +75,18 @@ It's suited for scenarios where the main app and optional capabilities are distr
 | Circular Dependency Detection | Detect cycles during topological sort | Core | Automatic | `DependencyResolver` |
 | SHA256 Verification | Verify downloaded file integrity | Core | Automatic | When server `Hash` is non-empty |
 | Local Catalog Management | Per-extension `manifest.json` with atomic write | Core | Automatic | Stored in extension directory |
-| Auto-Update Policy | Global/per-extension auto-update toggles | Extended | Optional | In-memory only; no background polling |
+| Auto-Update Policy | Global/per-extension auto-update toggles | Extended | Optional | Persistable to the host settings file (`PersistAutoUpdateSettings`) |
+| Auto-Update Scheduler | Periodically calls `CheckForUpdatesAsync` and updates extensions with auto-update enabled | Core | Optional | `AutoUpdateEnabled` + `AutoUpdateCheckInterval` (default 1 hour) |
+| Available-Update Detection | `CheckForUpdatesAsync` compares installed/server versions and filters incompatible updates | Core | Optional | `ExtensionUpdatesChecked` event |
+| RSA Package Signature Verification | with `SigningPublicKey` configured, unsigned packages are refused | Core | Optional | `PackageSignatureVerifier`, RSA XML public key |
+| Side-by-Side Versions | `SideBySideVersions` installs into per-version directories + an `.active` pointer | Core | Optional | directory/version/pointer names sanitized; the pointer cannot escape the extension directory |
+| Version Rollback Backups | keeps the previous version before updating (default 2), `RollbackToAsync` to roll back | Core | Optional | `PreviousVersionBackupsToKeep`; 0 = delete after install (legacy behavior) |
+| Download Retry & Resume | queue retries failures with exponential backoff; HTTP Range resume | Core | Automatic | `DownloadRetryAttempts`; 206 start-offset validation prevents misaligned appends |
+| ALC Extension Loading | collectible AssemblyLoadContext isolates load/unload (real unload) | Extended | Optional | `GeneralUpdate.Extension.Loader` package (.NET 8+) |
 | Lifecycle Hooks | Business logic before/after install/activate/deactivate/uninstall | Extended | Optional | Implement `IExtensionLifecycleHooks` or extend `DefaultExtensionLifecycleHooks` |
 | DI Builder | `ExtensionHostBuilder` registers and replaces all services | Extended | Optional | Custom `IExtensionServiceFactory` supported |
-| Download Queue Management | Concurrent download control (default 3) | Extended | Optional | `DownloadQueueManager` |
+| Download Queue Management | Concurrent download control (default 3) + finished-task retention queries | Extended | Optional | `DownloadQueueManager`; failed tasks complete their signal without hanging |
+| Cross-Process Catalog Lock | serializes catalog reads/writes when several processes share one extensions directory | Extended | Automatic | `FileLock` (exclusive handle; the lock file stays) |
 
 ---
 
@@ -475,7 +488,7 @@ Authorization: {Scheme} {Token}
 Body: ExtensionQueryDTO (JSON)
 ```
 
-> Note: Current implementation uses GET + JSON Body, which is non-standard HTTP. If going through proxies/gateways, may need to switch to POST or query string.
+> Transport note: the default transport is GET + JSON Body (non-standard HTTP style). When a proxy/gateway drops GET request bodies set `UsePostForQuery = true` to switch to POST; with `AutoFallbackToPost = true` (default) a failed or unparseable GET automatically retries once via POST.
 
 **Download Endpoint:**
 
@@ -484,6 +497,8 @@ GET {ServerUrl}/Download/{extensionId}
 Authorization: {Scheme} {Token}
 Range: bytes={existingLength}-
 ```
+
+> The server should support HTTP Range for resume: the client only appends on a `206 PartialContent` whose `Content-Range` start matches the local file length; otherwise it deletes the local file and restarts (a misaligned append would corrupt the file).
 
 ### Package Structure
 
@@ -517,7 +532,97 @@ Per-extension setting > Global setting > Default (false)
 
 ---
 
-## Related Resources
+## 7. New features in 11.0.0
+
+### 7.1 Auto-update pipeline & scheduler
+
+```csharp
+var host = new GeneralExtensionHost(new ExtensionHostOptions
+{
+    // ...base configuration
+    AutoUpdateEnabled = true,                 // enable the built-in scheduler
+    AutoUpdateCheckInterval = TimeSpan.FromHours(1),
+    PersistAutoUpdateSettings = true          // persist toggles to extensions/hostsettings.json
+});
+
+await host.StartAutoUpdateAsync();            // StopAutoUpdateAsync() to stop
+
+// Detect available updates (does not install)
+var updates = await host.CheckForUpdatesAsync();
+foreach (var u in updates)
+    Console.WriteLine($"{u.ExtensionId}: {u.InstalledVersion} -> {u.AvailableVersion}");
+```
+
+- `CheckForUpdatesAsync` pages through the server list and, per installed extension, applies version comparison plus compatibility/platform filtering, producing `ExtensionUpdateInfo` entries and raising the `ExtensionUpdatesChecked` event
+- The scheduler only auto-updates extensions whose auto-update toggle is on (global `SetGlobalAutoUpdate` / per-extension `SetAutoUpdate`)
+- Toggles persist to the host settings file per `PersistAutoUpdateSettings` and survive restarts
+
+### 7.2 RSA package signature verification
+
+```csharp
+options.SigningPublicKey = "<RSAKeyValue><Modulus>...</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
+```
+
+- The packing side signs the extension ZIP with the private key and ships the signature with the metadata; with the XML public key configured, **every installed package must carry a valid signature** — unsigned or mismatching packages are refused
+- Without the public key the behavior matches previous versions (no verification)
+
+### 7.3 Side-by-side versions & rollback
+
+```csharp
+options.SideBySideVersions = true;            // {name}/{version}/ layout + .active pointer
+options.PreviousVersionBackupsToKeep = 2;     // keep the last 2 versions for rollback
+
+// Roll back to the previous version
+await host.RollbackToAsync("report-extension");
+```
+
+- The install layout changes from `{name}/` (overwrite) to `{name}/{version}/`, with an `.active` pointer selecting the active version; directory/version/pointer names are sanitized — server-supplied `..` components become `unknown` and cannot escape the extension directory
+- Before updating, the current version is copied to `.backup/`, keeping `PreviousVersionBackupsToKeep` copies (0 = delete after a successful install, legacy behavior); `ListBackupsAsync()` lists rollback candidates
+- With `SideBySideVersions` off, the legacy single-directory layout is kept
+
+### 7.4 ALC loader (standalone package, .NET 8+)
+
+```xml
+<PackageReference Include="GeneralUpdate.Extension.Loader" Version="11.0.0" />
+```
+
+```csharp
+// Replace the default registry loader (ExtensionHostBuilder scenario)
+builder.ConfigureServices(services =>
+    services.AddSingleton<IExtensionLoader, AssemblyContextExtensionLoader>());
+
+// Activate/deactivate become real assembly loads and unloads
+await host.ActivateExtensionAsync("report-extension");
+await host.DeactivateExtensionAsync("report-extension");
+```
+
+- One **collectible** `AssemblyLoadContext` per extension: extension-local dependencies resolve from the extension directory, everything else falls back to the host's default context
+- The host contract assembly (`GeneralUpdate.Extension.dll`) is always shared — an extension shipping its own copy is still recognized
+- The extension directory is made absolute (the documented `./extensions` relative configuration works); concurrent activations of one ID produce a single context; a throwing entry-point constructor is a **failed load** (context unloaded, nothing cached, retry allowed)
+- Without the package the default `RegistryExtensionLoader` registers metadata only (.NET Framework compatible)
+
+### 7.5 Download queue: retries & resume
+
+- `DownloadRetryAttempts` (default 2) caps total attempts; retries back off exponentially and resume from the locally downloaded bytes
+- Resume only happens on a `206` whose `Content-Range` start matches the local file length; a server ignoring the Range (200) or a mismatched offset restarts the file from scratch — the file is never appended corrupt
+- Concurrent duplicate downloads for one extension are rejected (`InvalidOperationException`); finished tasks stay queryable for the retention window (default 5 minutes) and are cleaned up afterwards
+- Disposing the queue completes queued tasks as failed (`TaskCompletionSource` set to false); awaiters never hang
+
+### 7.6 Hardening overview
+
+| Area | Behavior |
+| --- | --- |
+| Path sanitizing | server-supplied names/versions/pointers are sanitized; `..`, absolute paths and invalid characters become `unknown` — catalog writes and deletes cannot leave the extension directory |
+| Cross-process lock | catalog reads/writes serialize on the `.catalog.lock` exclusive handle; the lock file stays (no recreate-and-relock race after handle release) |
+| Per-extension writes | saving the catalog writes only the affected extension's manifest and pointer, not the whole snapshot (multi-host setups no longer push another host's new pointer back to the old version) |
+| Zip Slip / zip bombs | extraction rejects traversal entries; `MaxUncompressedBytes` (512 MB default) and `MaxArchiveEntries` (4096 default) cap the extraction |
+| Version ranges | dependency comparators always intersect (`>=2.0.0 1.0.0` no longer accepts 1.0.0); incompatible comparator sets parse to a legal empty range — resolution reports "constraint unsatisfiable" instead of a syntax error |
+| Tracer | `Configure(ILoggerFactory)` / `Configure(ITraceSink[])` redirect all trace output; `EnableFileLogging` / `EnableConsoleListener` take effect (including detaching installed listeners) and only touch listeners this library owns, never the host's `Trace.Listeners` |
+| Builder options | `Proxy` / `UseSystemProxy` / `HttpTimeout` / `UserAgent` now also apply to the default HTTP client built by `ExtensionHostBuilder` |
+
+---
+
+## Related Resources## Related Resources
 
 - [Extension Management Sample](https://github.com/GeneralLibrary/GeneralUpdate-Samples/tree/main/src/Hub/Samples/ExtensionSample.cs)
 - [GeneralUpdate Repository](https://github.com/GeneralLibrary/GeneralUpdate)
