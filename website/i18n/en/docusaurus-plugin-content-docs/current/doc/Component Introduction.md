@@ -2,7 +2,8 @@
 sidebar_position: 2
 ---
 
-![](imgs/GeneralUpdate_h2.png)
+<img src="/img/generalupdate_banner_light.png" alt="GeneralUpdate" className="banner-light" />
+<img src="/img/generalupdate_banner_dark.png" alt="GeneralUpdate" className="banner-dark" />
 
 ## 1. What is GeneralUpdate?
 
