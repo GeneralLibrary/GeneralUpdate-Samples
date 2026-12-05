@@ -33,6 +33,16 @@
   --docusaurus-highlighted-code-line-bg: rgba(52, 152, 219, 0.1);
 }
 
+/* ── Themed Banner Images ──────────────────────────────────────── */
+/* Each banner ships a light & dark variant; only the one matching
+   the active color mode is displayed. */
+html[data-theme='light'] img.banner-dark {
+  display: none;
+}
+html[data-theme='dark'] img.banner-light {
+  display: none;
+}
+
 /* ── Dark Mode Variables ───────────────────────────────────────── */
 [data-theme='dark'] {
   --ifm-color-primary: #5dade2;
@@ -747,4 +757,89 @@
 .menu__list-item > li .navbar__menu-group,
 ul.menu__list li .navbar__menu-group {
   cursor: default;
+}
+
+/* ── 文档下拉：双栏面板（左产品 / 右版本，无浮动子菜单） ────────── */
+ul.dropdown__menu.products-versions-panel {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  min-width: 400px;
+  padding: 0;
+}
+.pvm-products,
+.pvm-versions {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+}
+.pvm-products {
+  min-width: 185px;
+  border-right: 1px solid var(--ifm-color-emphasis-200);
+}
+.pvm-products-list,
+.pvm-versions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pvm-product {
+  display: block;
+  width: 100%;
+  padding: 0.45rem 1rem;
+  border: none;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ifm-font-color-base);
+  white-space: nowrap;
+}
+.pvm-product:hover,
+.pvm-product--active {
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+.pvm-versions {
+  flex: 1 1 auto;
+  min-width: 200px;
+}
+.pvm-versions-header {
+  display: block;
+  padding: 0.4rem 1rem 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ifm-color-emphasis-600);
+  user-select: none;
+  white-space: nowrap;
+}
+.pvm-version {
+  display: block;
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ifm-font-color-base);
+  white-space: nowrap;
+}
+.pvm-version:hover {
+  background: var(--ifm-color-emphasis-100);
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+.pvm-version--active {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+html[data-theme='dark'] .pvm-products {
+  border-right-color: var(--ifm-color-emphasis-300);
+}
+html[data-theme='dark'] .pvm-product:hover,
+html[data-theme='dark'] .pvm-product--active,
+html[data-theme='dark'] .pvm-version:hover {
+  background: var(--ifm-color-emphasis-200);
 }
