@@ -5,7 +5,7 @@ authors: juster
 tags: [log]
 ---
 
-# 📒Release log
+# 📒 发布日志
 
 ### 📍2026-11-20 — 更新自检与崩溃诊断体系（待发布）
 
@@ -55,18 +55,18 @@ tags: [log]
 
 ### 📍2026-06-21 — v10.5.0-beta.7
 
-- chore: bump version to v10.5.0-beta.7
+- chore：版本号升级至 v10.5.0-beta.7
 
 ### 📍2026-06-20 — v10.5.0-beta.6
 
-- fix(core): resolve 16 audit findings — race conditions, design flaws, glue code, and performance issues
-- feat(core): PackageType enum migration + chain/full fallback mechanism
-- feat(core): unified HTTP auth provider + custom headers + CVP fix
-- fix(core): skip redundant chain packages after full fallback
-- fix(core): eliminate all AOT-incompatible patterns for Native AOT support
-- fix: resolve CI failures and address Copilot review comments
-- feat: align all components to SemVer 2.0 for version comparison (#521)
-- chore: bump version to v10.5.0-beta.6 and fix CI pipeline
+- fix(core)：解决代码审计发现的 16 处问题——竞态条件、设计缺陷、胶水代码与性能问题
+- feat(core)：PackageType 枚举迁移 + 链式/全量回退机制
+- feat(core)：统一 HTTP 认证提供器 + 自定义请求头 + CVP 修复
+- fix(core)：全量回退后跳过冗余的链式包
+- fix(core)：消除所有 AOT 不兼容写法，支持 Native AOT
+- fix：修复 CI 失败并处理 Copilot 评审意见
+- feat：所有组件对齐 SemVer 2.0 进行版本比较 (#521)
+- chore：版本号升级至 v10.5.0-beta.6 并修复 CI 流水线
 
 ### 📍2026-06-14
 
@@ -92,52 +92,42 @@ tags: [log]
 
 ### 📍2026-04-10
 
-- Add `AddListenerUpdatePrecheck(Func<UpdateInfoEventArgs, bool>)` to `GeneralClientBootstrap` — unified entry that receives the full version info and returns `true` to skip or `false` to proceed; replaces the combined use of `AddListenerUpdateInfo` + `SetCustomSkipOption`. Forced-update (`IsForcibly`) versions always proceed regardless of the callback return value.
-- Remove deprecated `SetCustomSkipOption` from `GeneralClientBootstrap`.
-- Add `AddListenerUpdateInfo(Action<object, UpdateInfoEventArgs>)` to `GeneralClientBootstrap` and `GeneralUpdateBootstrap` — dispatched immediately after version validation; each `VersionInfo` entry now carries a new `UpdateLog` field for release notes.
-- Add opt-in silent update mode (`UpdateOption.EnableSilentUpdate`) to `GeneralClientBootstrap` — polls every 20 minutes in the background, prepares the update package silently, and launches the updater only after the host process exits.
-- Add `ConfiginfoBuilder` — zero-configuration builder for `Configinfo`; only `UpdateUrl`, `Token`, and `Scheme` are required; all other fields are auto-detected from the `.csproj` file and the runtime platform (Windows / Linux / macOS).
-- Add `DriverDirectory` field to `Configinfo` / `BaseConfigInfo` and propagate it through `ConfigurationMapper`, `ProcessInfo`, and `PipelineContext` to `DrivelutionMiddleware` for driver update support.
-- Remove `SetFieldMappings` from `GeneralUpdateBootstrap`.
-- Add full lifecycle tracing (`GeneralTracer`) across `GeneralUpdate.Bowl`, `GeneralUpdate.Extension`, `GeneralUpdate.Core`, `GeneralUpdate.ClientCore`, and `GeneralUpdate.Drivelution`.
-- Fix `DefaultCleanMatcher.Match` incorrectly returning `null` for same-name files in different directories.
-- Fix orphaned temp files in `BinaryHandler.Dirty` causing patch failures on repeated update runs.
-
-
+- `GeneralClientBootstrap` 新增 `AddListenerUpdatePrecheck(Func<UpdateInfoEventArgs, bool>)`——统一入口，接收完整版本信息，返回 `true` 跳过 / `false` 继续；替代 `AddListenerUpdateInfo` + `SetCustomSkipOption` 组合使用。强制更新（`IsForcibly`）版本无视回调返回值始终继续
+- 从 `GeneralClientBootstrap` 移除已弃用的 `SetCustomSkipOption`
+- `GeneralClientBootstrap` 与 `GeneralUpdateBootstrap` 新增 `AddListenerUpdateInfo(Action<object, UpdateInfoEventArgs>)`——版本校验通过后立即派发；每条 `VersionInfo` 携带新的 `UpdateLog` 字段用于发布说明
+- `GeneralClientBootstrap` 新增可选静默更新模式（`UpdateOption.EnableSilentUpdate`）——后台每 20 分钟轮询，静默准备更新包，宿主进程退出后才拉起更新程序
+- 新增 `ConfiginfoBuilder`——`Configinfo` 零配置构建器；仅需 `UpdateUrl`、`Token`、`Scheme`，其余字段从 `.csproj` 文件与运行平台（Windows / Linux / macOS）自动探测
+- `Configinfo` / `BaseConfigInfo` 新增 `DriverDirectory` 字段，经 `ConfigurationMapper`、`ProcessInfo`、`PipelineContext` 透传至 `DrivelutionMiddleware` 以支持驱动更新
+- 从 `GeneralUpdateBootstrap` 移除 `SetFieldMappings`
+- 全生命周期追踪（`GeneralTracer`）覆盖 `GeneralUpdate.Bowl`、`GeneralUpdate.Extension`、`GeneralUpdate.Core`、`GeneralUpdate.ClientCore` 与 `GeneralUpdate.Drivelution`
+- 修复 `DefaultCleanMatcher.Match` 对不同目录下同名文件错误返回 `null` 的问题
+- 修复 `BinaryHandler.Dirty` 遗留临时文件导致重复更新时补丁应用失败的问题
 
 ### 📍2026-01-06 10.0.0
 
-- Adapt to .NET 10 upgrade and update the versions of referenced components.
-- Add scripted execution of GeneralUpdate via `dotnet run x.cs` for .NET 10.
-- Refactor part of the functions.
-
-
+- 适配 .NET 10 升级，并更新所引用组件的版本
+- 支持 .NET 10 下通过 `dotnet run x.cs` 脚本化执行 GeneralUpdate
+- 重构部分函数
 
 ### 📍2026-01-01 9.5.10
 
-- Fix the file occupation issue in `BinaryHandler` caused by `File.Move(_newfilePath, _oldfilePath)`.
-- Fix the null value issue of `Environments.GetEnvironmentVariable("ProcessInfo")` on Linux.
-- Add the function to set executable permissions for updated files on Linux.
-- Refactor part of the functions.
-
-
+- 修复 `BinaryHandler` 中 `File.Move(_newfilePath, _oldfilePath)` 引发的文件占用问题
+- 修复 Linux 上 `Environments.GetEnvironmentVariable("ProcessInfo")` 返回空值的问题
+- 新增 Linux 上为更新文件设置可执行权限的功能
+- 重构部分函数
 
 ## 📍2025-02-20 9.1.6
 
-- Fix OSS to directly terminate the current process when no update is required.
-
-
+- 修复 OSS 模式在无需更新时直接终止当前进程的问题
 
 ## 📍2025-01-14 9.1.5
 
-- Fix the issue with incorrect value retrieval for LastVersion. 
-
-
+- 修复 LastVersion 取值不正确的问题
 
 ## 📍2025-01-13 9.1.4
 
-- Fix the execution slowness issue caused by the `Environment.SetEnvironmentVariable` function.
-- Added the following files common to ClientCore and Core to the blacklist (these files will not be operated on during the entire packaging and upgrade process):
+- 修复 `Environment.SetEnvironmentVariable` 导致的执行缓慢问题
+- 将以下 ClientCore 与 Core 公共文件加入黑名单（整个打包与升级过程中不会操作这些文件）：
 
 ```c#
 "Microsoft.Bcl.AsyncInterfaces.dll",
@@ -147,230 +137,218 @@ tags: [log]
 "System.Text.Json.dll"
 ```
 
-
-
 ## 📍2025-01-05 Version 9.1.2
 
-- Fixed the issue where updates would continue despite hash verification exceptions.
-- Removed the references of the Common and Differential components from Bowl / ClientCore / Core to resolve the DLL usage issue during mutual upgrades.
+- 修复哈希校验异常后更新仍然继续的问题
+- 从 Bowl / ClientCore / Core 中移除对 Common 与 Differential 组件的引用，解决相互升级时的 DLL 使用问题
 
-- Note: The Common and Differential components will only be updated and iterated within the GeneralUpdate solution and will no longer be updated on the NuGet platform. The capabilities provided by the Common and Differential components will continue to exist in the Bowl / ClientCore / Core components through code file references. Developers no longer need to worry about whether the Common and Differential components are referenced.
-
-
+- 说明：Common 与 Differential 组件今后仅在 GeneralUpdate 解决方案内更新迭代，不再在 NuGet 平台上更新。二者提供的能力将以源码文件引用的方式继续存在于 Bowl / ClientCore / Core 组件中，开发者无需再关心是否引用了 Common 与 Differential 组件
 
 ## 📍2025-01-04 9.1.0
 
-- Add a feature to skip specified folders (specified parameters will be passed through Client and Upgrade).
-- Add Scheme and Token parameters to the HTTP request headers.
-- Fix the issue of OSS Samples failing to update.
-- Modify the OSS feature to not delete the update package upon completion.
-- Fix the issue in Samples where only the Client updates, not the Upgrade. (The looping update occurred because the local version number was not changed)
-- Upgrade all Samples from version 9.0.0 to 9.1.0.
-
-
+- 新增跳过指定文件夹的功能（指定参数经 Client 与 Upgrade 传递）
+- HTTP 请求头新增 Scheme 与 Token 参数
+- 修复 OSS Samples 无法更新的问题
+- 调整 OSS 功能：更新完成后不再删除更新包
+- 修复 Samples 中只有 Client 更新、Upgrade 不更新的问题（循环更新源于本地版本号未变更）
+- 全部 Samples 从 9.0.0 升级到 9.1.0
 
 ## 📍2024-11-28 9.0.0
 
-- Upgrade all components to C# 13 syntax.
+- 全部组件升级至 C# 13 语法
 
-- Optimize, refactor, and simplify code to achieve functionality with minimal code, reducing the difficulty of code reading.
+- 优化、重构并简化代码，以最少的代码实现功能，降低代码阅读难度
 
-- Simplified the complexity of input parameters for GeneralClientBootstrap.
+- 简化 GeneralClientBootstrap 的输入参数复杂度
 
-- Removed Strategys parameter settings; these are now built into the component, automatically deducing the operating system platform to switch update strategies, so developers no longer need to manage update strategy settings.
+- 移除 Strategys 参数设置；策略已内置于组件中，自动推断操作系统平台切换更新策略，开发者无需再管理更新策略设置
 
-- Added features for driver updates, backups, and installations.
+- 新增驱动更新、备份与安装功能
 
-- Optimized the automatic upgrade process with four types of update workflows:
+- 优化自动升级流程，支持四类更新工作流：
 
-  1. Client needs an upgrade, update server needs an upgrade.
-  
-  2. Client does not need an upgrade, update server does not need an upgrade.
-  
-  3. Client does not need an upgrade, update server needs an upgrade.
-  
-  4. Client needs an upgrade, update server does not need an upgrade.
+  1. Client 需要升级，更新服务端也需要升级
 
-- If an update fails, the version will be stored locally, and upon rollback, the failed version will be skipped on subsequent attempts.
+  2. Client 不需要升级，更新服务端也不需要升级
 
-- GeneralUpdate's OSS feature currently supports only Windows and only the zip compression format.
+  3. Client 不需要升级，更新服务端需要升级
 
-- Removed all event notifications from GeneralUpdateOSS.
+  4. Client 需要升级，更新服务端不需要升级
 
-- Introduced the GeneralUpdate.Bowl component.
+- 更新失败时版本将记录在本地，回滚后后续尝试会跳过该失败版本
 
-- GeneralUpdate.Bowl includes rollback, monitoring, and dump export functionalities (Only for Windows; Linux support will be added gradually).
+- GeneralUpdate 的 OSS 功能目前仅支持 Windows，且仅支持 zip 压缩格式
 
-- Introduced the GeneralUpdate.Common component.
+- 移除 GeneralUpdateOSS 的全部事件通知
 
-- Removed the GeneralUpdate.Zip component.
+- 引入 GeneralUpdate.Bowl 组件
 
-- Removed the GeneralUpdate.AspnetCore component.
+- GeneralUpdate.Bowl 包含回滚、监控与 dump 导出功能（仅支持 Windows；Linux 支持将逐步加入）
 
-- Removed the MultiDownloadProgressChangedEvent, merging its notification content into the MultiDownloadStatisticsEvent.
+- 引入 GeneralUpdate.Common 组件
 
-- Removed the legacy feature, replaced by GeneralUpdate.Bowl.
+- 移除 GeneralUpdate.Zip 组件
 
-- Removed support for the 7z compression format; only zip compression is supported now.
+- 移除 GeneralUpdate.AspnetCore 组件
 
-- Removed ProgressType notification event parameters for various working modes.
+- 移除 MultiDownloadProgressChangedEvent，其通知内容并入 MultiDownloadStatisticsEvent
 
-- Replaced VersionHub with UpgradeHubService (push functionality).
+- 移除旧版功能，由 GeneralUpdate.Bowl 取代
 
-- Updated all hash value-related checks and generation within components to the SHA256 algorithm, removing the MD5 algorithm.
+- 移除 7z 压缩格式支持，现仅支持 zip 压缩
 
-- Added functionality to back up all current program files before updating.
+- 移除各工作模式下的 ProgressType 通知事件参数
 
-- Added support for the Ubuntu operating system.
+- VersionHub 替换为 UpgradeHubService（推送功能）
 
-- Compatible with and supports AOT compilation, removing or refactoring all code detrimental to AOT compilation or usage.
+- 组件内所有哈希值相关校验与生成统一更新为 SHA256 算法，移除 MD5 算法
 
-- All component version numbers follow the .NET Core framework version number, sharing a unified version number instead of maintaining separate ones.
+- 新增更新前备份当前全部程序文件的功能
 
-- Updated Sample example updates, allowing for one-click generation using bat scripts.
+- 新增 Ubuntu 操作系统支持
 
-- Fixed several bugs reported in issues.
+- 兼容并支持 AOT 编译，移除或重构所有不利于 AOT 编译与使用的代码
 
-- Moved GeneralUpdate.Maui.OSS and GeneralUpdate.OSS libraries to a new repository GeneralUpdate.Maui.
+- 所有组件版本号遵循 .NET Core 框架版本号，共享统一版本号而不再各自维护
 
-- GeneralUpdate.Differential removed the GeneralUpdate.Zip reference and all compression package handling capabilities.
+- 更新 Sample 示例，支持使用 bat 脚本一键生成
 
-- Added reporting of the upgrade process to the server with statuses like pending update, update failed, and update successful.
+- 修复 issues 中反馈的若干缺陷
 
-- Refactored GeneralUpdate.Tools to an Avalonia version, adapting it for creating differential patch packages on Linux operating systems.
+- 将 GeneralUpdate.Maui.OSS 与 GeneralUpdate.OSS 类库迁移至新仓库 GeneralUpdate.Maui
 
+- GeneralUpdate.Differential 移除对 GeneralUpdate.Zip 的引用及全部压缩包处理能力
 
+- 新增升级过程上报服务端功能，状态包括待更新、更新失败、更新成功等
+
+- 将 GeneralUpdate.Tools 重构为 Avalonia 版本，适配 Linux 操作系统上的差分补丁包创建
 
 ## 📍2023-08-05
 
-Before releasing an enterprise product to the market, it's crucial to test its features. In many companies, the auto-update feature often lacks documentation such as requirement documents or business specifications, unlike other product features. Typically, the main requirement is that the product can be updated smoothly or incrementally to save bandwidth. For testers with insufficient experience, this can lead to inadequate testing or overlooked issues, causing numerous problems. (This is just a testing approach and not professional testing guidance, so please consider it critically.)
+企业产品上市前，功能测试至关重要。在许多公司，自动更新功能往往缺乏需求文档或业务说明等配套文档，这一点与其他产品功能不同。通常主要需求就是产品能够平滑或增量更新以节省带宽。对于经验不足的测试人员，这容易导致测试不充分或遗漏问题，进而引发大量故障。（这只是一种测试思路，并非专业测试指南，请批判性地参考。）
 
-1. **Testing Version Upgrade Order**
+1. **测试版本升级顺序**
 
-   Assume all customers are currently using version v1.0.0.0, and we are about to release v2.0.0.0. Before release, both versions need to be tested in a test environment.
+   假设所有客户当前都在使用 v1.0.0.0 版本，我们即将发布 v2.0.0.0。发布前两个版本都需要在测试环境中进行测试。
 
-   - While downloading the update package
-   - During file updates
-   - Simulate program interruption, network disconnection, power outages, weak network conditions, crashes, etc.
+   - 下载更新包时
+   - 文件更新过程中
+   - 模拟程序中断、断网、断电、弱网、崩溃等情况
 
-2. **Encrypted Files Cannot Be Upgraded**
+2. **加密文件无法升级**
 
-   In GeneralUpdate, when extracting binary differential update patches between two versions, encrypted files may not be recognized by the differential algorithm. Consider adding encrypted files to a blacklist (SetBlacklist) or directly including them in the compressed package.
+   在 GeneralUpdate 中对两个版本提取二进制差分更新补丁时，加密文件可能无法被差分算法识别。建议将加密文件加入黑名单（SetBlacklist），或直接放入压缩包中。
 
-3. **Failure Rollback or Re-upgrade?**
+3. **失败回滚还是重新升级？**
 
-   This is a major concern in enterprises. While auto-updates offer many benefits, a failed update can render the client unusable, which is critical. I plan to add two strategies in GeneralUpdate to address this issue.
+   这是企业非常关心的问题。自动更新带来诸多好处的同时，一次失败的更新可能导致客户端不可用，这一点至关重要。我计划在 GeneralUpdate 中增加两种策略来应对该问题。
 
-   - **Strategy One:** 
-     Back up files or directories to be updated before the upgrade. If the update fails, the backup files will be restored upon the second startup, and the auto-update will be disabled to prevent further updates after restoration.
+   - **策略一：**
+     升级前备份待更新的文件或目录。若更新失败，第二次启动时恢复备份文件，并禁用自动更新以防止恢复后再次更新。
 
-   - **Strategy Two:** 
-     This is my preferred method. The essence of auto-updates is to upgrade, not roll back. The initial idea is to introduce a "last words" mechanism. To handle exceptions during updates that may corrupt files, the program should report the update status to the server after each update. If the client doesn't respond within 30 minutes, it is considered a destructive update failure (file corruption). Upon each startup, the upgrade program reads the last update's status. If the previous update failed, it automatically downloads and installs the client package (compressed package). Alternatively, introduce an update daemon process to receive real-time push notifications for automated downloads and installations.
+   - **策略二：**
+     这是我更倾向的方式。自动更新的本质是升级而非回滚。最初的想法是引入“遗言”机制：为应对更新过程中可能损坏文件的异常，程序应在每次更新后向服务端上报更新状态。若客户端 30 分钟内无响应，则视为破坏性更新失败（文件损坏）。每次启动时，升级程序读取上一次更新的状态，若上次更新失败，则自动下载并安装客户端整包（压缩包）。也可以引入更新守护进程，接收实时推送以自动完成下载与安装。
 
-4. **Project Structure Adjustments**
+4. **项目结构调整**
 
-   If developers make structural changes to the project, such as moving or renaming modules in a client program based on IoC principles (e.g., Prism framework), it may lead to exceptions where the IoC container can't find the DLL after an update. Consider file path changes during updates, and testers should routinely inquire about such changes.
+   如果开发者对项目结构做出调整，例如基于 IoC 原则（如 Prism 框架）对客户端程序中的模块进行移动或重命名，更新后可能出现 IoC 容器找不到 DLL 的异常。更新过程中需考虑文件路径的变化，测试人员应主动询问此类变更。
 
-5. **Final Testing as a Closed-Loop Process**
+5. **将最终测试作为闭环流程**
 
-   This is crucial. If auto-updates are tested early, subsequent bug fixes or changes may introduce unknown issues. Therefore, conducting tests as the final closed-loop process is recommended (adjust as needed for special cases).
+   这一点至关重要。如果过早测试自动更新，后续的缺陷修复或变更可能引入未知问题。因此建议将测试作为最终的闭环流程执行（特殊情况可酌情调整）。
 
-6. **Weak Network Environment Testing**
+6. **弱网环境测试**
 
-   Use tools like NetLimiter and Clumsy to simulate weak network conditions. For detailed usage, refer to my article: [Link](https://mp.weixin.qq.com/s?__biz=MzI5MTg4NzIyNg==&mid=2247486705&idx=1&sn=b2eac543ea7f738bdbe8c3cc63da3488&chksm=ec088de4db7f04f25e5603d2309d61279b0f94ee6eef34129801755a86cf406f863896214b3c&token=1809721461&lang=zh_CN#rd).
+   使用 NetLimiter、Clumsy 等工具模拟弱网环境。详细用法可参阅我的文章：[链接](https://mp.weixin.qq.com/s?__biz=MzI5MTg4NzIyNg==&mid=2247486705&idx=1&sn=b2eac543ea7f738bdbe8c3cc63da3488&chksm=ec088de4db7f04f25e5603d2309d61279b0f94ee6eef34129801755a86cf406f863896214b3c&token=1809721461&lang=zh_CN#rd)。
 
-7. **Gray Release**
+7. **灰度发布**
 
-   Before releasing a version, thorough testing is necessary.
+   发布版本前需要进行充分测试。
 
-   - For large customer bases, conduct a small-scale gray release before full release to all customers.
-   - For gray upgrades, avoid setting the version as mandatory; let users choose whether to upgrade.
+   - 对于客户量较大的情况，先进行小规模灰度发布，再向全部客户完整发布。
+   - 灰度升级时避免将版本设为强制更新，让用户自行选择是否升级。
 
-8. **Targeted Upgrades**
+8. **定向升级**
 
-   GeneralUpdate currently supports receiving push notifications of the latest version updates via Signal R. If a client with multiple devices has one device experiencing issues due to hardware or software environment problems, targeted fixes are necessary. In this case, use one-to-one upgrades for precise updates on the problematic device.
+   GeneralUpdate 目前支持通过 Signal R 接收最新版本更新推送。当多设备客户端中某台设备因硬件或软件环境问题出现异常时，需要进行定向修复。此时可采用一对一升级，对问题设备进行精确更新。
 
-9. **Compatibility of Old Configurations with New Versions**
+9. **旧配置与新版本的兼容性**
 
-   When different branches of a version exist in the market, consider local configuration files during auto-update upgrades. If the new version's program requires reading configuration files, incompatible old version configurations may cause issues. Testers should be aware of this scenario.
+   当同一版本存在不同分支时，自动更新升级需考虑本地配置文件。若新版程序需要读取配置文件，不兼容的旧版配置可能引发问题。测试人员应关注该场景。
 
-   To avoid such issues, store frequently changing configurations on the server to be read at each login, while storing stable configurations locally.
+   为避免此类问题，可将频繁变化的配置存放在服务端、每次登录时读取，将稳定的配置存储在本地。
 
-10. **Automated Testing**
+10. **自动化测试**
 
-   Writing scripts for automated testing of auto-updates is crucial. It saves time and increases accuracy in multi-branch and multi-version upgrade testing.
-
-
+   为自动更新编写自动化测试脚本至关重要。在多分支、多版本的升级测试中，它可以节省时间并提高准确性。
 
 ## 📍2023-07-23
 
-Developer Questions:
+开发者提问：
 
-1. **What should be done if unexpected situations like network disconnection, power outage, computer crash, sudden blue screen, or program freeze occur during the update process, causing the application to fail to update or start properly? Can the update program roll back to the previous version?**
+1. **更新过程中如果出现断网、断电、电脑死机、突然蓝屏或程序卡死等意外情况，导致应用未能正常更新或无法正常启动，该怎么办？更新程序能否回滚到上一版本？**
 
-   **Answer:** This question can be divided into two parts: 
-   
-   (1) In the event of unexpected situations, you can try restarting the application to resume the update download from the breakpoint. Currently, if files become corrupted during the update, reinstallation is the only option. In the future, we plan to introduce a mechanism to handle situations where the client application cannot start due to update anomalies.
-   
-   (2) Rolling back is not possible because the core purpose of the auto-update program is to facilitate updates. Rolling back could negate the purpose of the update. It is preferable to quickly identify issues and urgently release a safe update package to allow clients to update incrementally until successful.
+   **答：** 该问题可以分为两部分：
 
-2. **What if the update package itself contains issues (e.g., abnormal files), causing the program to fail to start after the update? Can it roll back or back up?**
+   (1) 遇到意外情况时，可以尝试重启应用，从断点恢复更新下载。目前若更新过程中文件损坏，只能重新安装。未来我们计划引入一种机制，处理因更新异常导致客户端无法启动的情况。
 
-   **Answer:** No, comprehensive testing must be conducted before the version is released. For a large customer base, a small-scale gray release should be conducted first. If no issues arise, then the release can be extended to all customers in the market.
+   (2) 无法回滚。自动更新程序的核心目的是完成更新，回滚可能使更新失去意义。更好的做法是快速定位问题并紧急发布安全的更新包，让客户端逐步更新直至成功。
 
-3. **If the client locally stores some data files and needs to add new content while retaining previous data (e.g., updating a SQLite .db file without overwriting the old .db file), how can this be resolved? Can incremental updates handle such files?**
+2. **如果更新包本身存在问题（如文件异常），导致更新后程序无法启动，能否回滚或备份？**
 
-   **Answer:** We previously developed such a feature, but it was ineffective and has been temporarily discontinued. It will require a redesign before being reinstated. Currently, the component's functionality cannot address this issue, and the only option is to overwrite. Incremental updates are also unlikely to handle this situation effectively.
+   **答：** 不能。版本发布前必须进行全面测试；对于客户量较大的情况，应先进行小规模灰度发布，确认无问题后再向全部客户推送。
 
+3. **如果客户端本地存储了一些数据文件，更新时既需要新增内容又希望保留原有数据（例如更新 SQLite .db 文件而不覆盖旧的 .db 文件），如何解决？增量更新能处理这类文件吗？**
 
+   **答：** 我们此前开发过该功能，但效果不理想，已暂时中止，需要重新设计后才会恢复。目前组件的能力无法解决该问题，只能覆盖。增量更新也难以有效处理这种情况。
 
 ## 📍2023-04-23
 
-### Technical Update Overview
+### 技术更新概览
 
-**New Features: Blacklist Functionality and OSS Support for Windows and .NET MAUI Android Versions**
+**新功能：黑名单功能，以及面向 Windows 与 .NET MAUI Android 版本的 OSS 支持**
 
-This update focuses on bug fixes and a complete refactoring of the event management notification system across components.
+本次更新以缺陷修复为核心，并对各组件的事件管理通知系统进行了完整重构。
 
-#### Release Details
+#### 发布详情
 
-| Component Name             | Version (Old) | Version (New) | Status  |
+| 组件名称                   | 旧版本        | 新版本        | 状态    |
 | -------------------------- | ------------- | ------------- | ------- |
 | GeneralUpdate.AspNetCore   | 1.4.1         | -             | -       |
-| GeneralUpdate.ClientCore   | 2.8.9         | 2.12.9        | Updated |
-| GeneralUpdate.Core         | 4.11.18       | 4.14.18       | Updated |
-| GeneralUpdate.Differential | 1.3.0         | 1.4.1         | Updated |
+| GeneralUpdate.ClientCore   | 2.8.9         | 2.12.9        | 更新    |
+| GeneralUpdate.Core         | 4.11.18       | 4.14.18       | 更新    |
+| GeneralUpdate.Differential | 1.3.0         | 1.4.1         | 更新    |
 | GeneralUpdate.Zip          | 1.3.0         | -             | -       |
-| GeneralUpdate.Tool         | 2.2.5         | 2.3.5         | Updated |
+| GeneralUpdate.Tool         | 2.2.5         | 2.3.5         | 更新    |
 | GeneralUpdate.Single       | 1.0.0         | -             | -       |
-| GeneralUpdate.Maui.OSS     | 1.0.0         | 1.0.0         | New     |
+| GeneralUpdate.Maui.OSS     | 1.0.0         | 1.0.0         | 新增    |
 
-#### Component Updates
+#### 组件更新
 
 **1. GeneralUpdate.ClientCore**
 
-- Added OSS update functionality.
-- Introduced blacklist functionality.
-- Refactored events with a new event management mechanism.
-- Fixed issue where incremental packages could only recognize additions, not deletions.
+- 新增 OSS 更新功能。
+- 引入黑名单功能。
+- 以全新的事件管理机制重构事件系统。
+- 修复增量包只能识别新增、无法识别删除的问题。
 
 **2. GeneralUpdate.Core**
 
-- Added OSS update functionality.
-- Refactored events with a new event management mechanism.
-- Fixed issue where incremental packages could only recognize additions, not deletions.
+- 新增 OSS 更新功能。
+- 以全新的事件管理机制重构事件系统。
+- 修复增量包只能识别新增、无法识别删除的问题。
 
 **3. GeneralUpdate.Differential**
 
-- Fixed issue where incremental packages could only recognize additions, not deletions.
+- 修复增量包只能识别新增、无法识别删除的问题。
 
-#### Changes in GeneralUpdate.ClientCore and GeneralUpdate.Core
+#### GeneralUpdate.ClientCore 与 GeneralUpdate.Core 的变更
 
-1. **Event Subscription Mechanism**
-   - The event subscription mechanism is refactored. Instead of using `event +=`, events are now managed through an `EventManager`. This requires minimal code changes for developers and reduces the component's codebase by favoring composition over inheritance.
+1. **事件订阅机制**
+   - 事件订阅机制已重构：不再使用 `event +=`，改由 `EventManager` 统一管理。开发者所需代码改动极小，组件通过组合优于继承的方式精简了代码量。
 
-2. **Blacklist Management**
-   - Added the `SetBlacklist` method to manage files you don't want to update. The component has built-in default blacklist files: `{ "Newtonsoft.Json.dll" }` and default blacklist file extensions: `{ ".patch", ".7z", ".zip", ".rar", ".tar" , ".json" }`.
+2. **黑名单管理**
+   - 新增 `SetBlacklist` 方法管理不希望被更新的文件。组件内置默认黑名单文件：`{ "Newtonsoft.Json.dll" }` 与默认黑名单扩展名：`{ ".patch", ".7z", ".zip", ".rar", ".tar" , ".json" }`。
 
 ```csharp
 Task.Run(async () =>
@@ -394,13 +372,13 @@ Task.Run(async () =>
 });
 ```
 
-#### New OSS Functionality
+#### 全新的 OSS 功能
 
-**OSS (Object Storage Service)** is a familiar concept for backend developers, provided by major cloud service providers like Alibaba Cloud OSS, Tencent Cloud COS, and Huawei Cloud OBS. The update component adopts OSS for its naming and functionality, making it intuitive for developers to understand its purpose.
+**OSS（对象存储服务）** 对后端开发者并不陌生，由阿里云 OSS、腾讯云 COS、华为云 OBS 等主流云服务商提供。更新组件借鉴 OSS 进行命名与功能设计，开发者可以直观理解其用途。
 
-**GeneralUpdate.OSS Operation Principle:**
+**GeneralUpdate.OSS 工作原理：**
 
-1. Prepare a `version.json` configuration file and an update file (`update.zip`) as usual.
+1. 照常准备 `version.json` 配置文件与更新文件（`update.zip`）。
 
 ```json
 [
@@ -421,16 +399,16 @@ Task.Run(async () =>
 ]
 ```
 
-2. The client requests the OSS server or file server to download the `version.json` file at startup.
-3. Upon downloading, it parses the version information to decide if an update is necessary. If so, it passes the info through the process to start `Upgrade` (the client self-closes).
-4. `Upgrade` then downloads `update.zip`, extracts it, and overwrites local files.
-5. Once the update completes, `Upgrade` restarts the client and self-closes. The update is finished.
+2. 客户端启动时向 OSS 服务端或文件服务器请求下载 `version.json` 文件。
+3. 下载后解析版本信息，判断是否需要更新；若需要，则将信息经进程传递启动 `Upgrade`（客户端自行关闭）。
+4. `Upgrade` 随后下载 `update.zip`，解压并覆盖本地文件。
+5. 更新完成后 `Upgrade` 重启客户端并自行退出，更新结束。
 
-**GeneralUpdateOSS** is easier to use compared to GeneralUpdateBootstrap. It downloads `version.json` and updates incrementally based on its content.
+与 GeneralUpdateBootstrap 相比，**GeneralUpdateOSS** 更易用：它下载 `version.json` 并按其内容进行增量更新。
 
-#### Quick Start
+#### 快速开始
 
-**Client (Main Client) Code Example:**
+**Client（主客户端）代码示例：**
 
 ```csharp
 Task.Run(async () =>
@@ -444,7 +422,7 @@ Task.Run(async () =>
 });
 ```
 
-**Upgrade (Upgrade Assistant) Code Example:**
+**Upgrade（升级辅助程序）代码示例：**
 
 ```csharp
 private static void Main(string[] args)
@@ -457,7 +435,7 @@ private static void Main(string[] args)
 }
 ```
 
-**Event Notification Subscription:**
+**事件通知订阅：**
 
 ```csharp
 GeneralUpdateOSS.AddListenerMultiDownloadStatistics(OnMultiDownloadStatistics);
@@ -470,9 +448,9 @@ private static void OnMultiDownloadStatistics(object sender, MultiDownloadStatis
 
 #### .NET MAUI OSS
 
-The MAUI OSS functionality is similar to the OSS described above but is specifically for .NET MAUI, focusing on the Android platform.
+MAUI OSS 功能与上述 OSS 类似，但专门面向 .NET MAUI，聚焦 Android 平台。
 
-1. Prepare a `version.json` configuration file and an update file (`update.apk`), which is the new version's APK.
+1. 准备 `version.json` 配置文件与更新文件（`update.apk`），即新版本的 APK。
 
 ```json
 {
@@ -484,12 +462,12 @@ The MAUI OSS functionality is similar to the OSS described above but is specific
 }
 ```
 
-2. The client requests the OSS server or file server to download the `version.json` file at startup.
-3. After downloading, it parses the version information to decide if an update is necessary.
-4. If an update is needed, it downloads `update.apk`.
-5. Upon download completion, the Android OS handles the installation, and the new app version runs.
+2. 客户端启动时向 OSS 服务端或文件服务器请求下载 `version.json` 文件。
+3. 下载后解析版本信息，判断是否需要更新。
+4. 若需要更新，则下载 `update.apk`。
+5. 下载完成后由 Android 系统处理安装，新版本应用随即运行。
 
-**Quick Start:**
+**快速开始：**
 
 ```csharp
 string url = "http://192.168.50.203";
@@ -501,7 +479,7 @@ GeneralUpdateOSS.AddListenerException(OnException);
 await GeneralUpdateOSS.Start<Strategy>(new ParamsAndroid(url, appName, "123456789", currentVersion, versionFileName));
 ```
 
-**Event Notification Subscription:**
+**事件通知订阅：**
 
 ```csharp
 GeneralUpdateOSS.AddListenerDownloadProcess(OnOSSDownload);
@@ -518,193 +496,183 @@ private void OnException(object sender, ExceptionEventArgs exception)
 }
 ```
 
-**Guidance Articles for .NET MAUI Android Related Queries:**
+**.NET MAUI Android 相关问题的指导文章：**
 
-- [Blog Post on .NET MAUI Android](https://www.cnblogs.com/MASA/p/16612541.html)
-- [Microsoft Documentation on .NET MAUI Android Deployment](https://learn.microsoft.com/zh-cn/dotnet/maui/android/deployment/?view=net-maui-7.0)
-- [Stack Overflow: Android 8 Cleartext HTTP Traffic Not Permitted](https://stackoverflow.com/questions/45940861/android-8-cleartext-http-traffic-not-permitted)
-- [Youdao Note](https://note.youdao.com/ynoteshare/mobile.html?id=5c5d5cf8fe1d67419b09024255ff239c)
+- [.NET MAUI Android 博客文章](https://www.cnblogs.com/MASA/p/16612541.html)
+- [Microsoft 关于 .NET MAUI Android 部署的文档](https://learn.microsoft.com/zh-cn/dotnet/maui/android/deployment/?view=net-maui-7.0)
+- [Stack Overflow：Android 8 Cleartext HTTP Traffic Not Permitted](https://stackoverflow.com/questions/45940861/android-8-cleartext-http-traffic-not-permitted)
+- [有道云笔记](https://note.youdao.com/ynoteshare/mobile.html?id=5c5d5cf8fe1d67419b09024255ff239c)
 
-**Current Testing Devices and Platforms:**
+**当前测试设备与平台：**
 
-1. Huawei Honor Px30 (non-HarmonyOS) - operational.
-2. Visual Studio 2022 Preview on Pixel 5 - API 33 (Android 13.0 - API 33) - operational.
-
-
+1. 华为荣耀 Px30（非鸿蒙）——可正常运行。
+2. Pixel 5 上的 Visual Studio 2022 Preview —— API 33（Android 13.0 - API 33）——可正常运行。
 
 ## 📍2023-01-17
 
-### Open Source Project Reorganization
+### 开源项目重组
 
-We have established the "General" open source organization on both GitHub and Gitee platforms. Contributors with significant code contributions will be invited to join the organization and receive rewards.
+我们已在 GitHub 与 Gitee 平台建立 "General" 开源组织。有重大代码贡献的贡献者将获邀加入该组织并获得奖励。
 
-The original GeneralUpdate project has been split into three separate projects:
+原 GeneralUpdate 项目已拆分为三个独立项目：
 
-1. **GeneralLibrary on Gitee:**
-   - Main organization page: [GeneralLibrary](https://gitee.com/GeneralLibrary)
+1. **Gitee 上的 GeneralLibrary：**
+   - 组织主页面：[GeneralLibrary](https://gitee.com/GeneralLibrary)
 
-2. **Projects under GeneralLibrary:**
-   - **Automatic Update Project:** [GeneralUpdate](https://gitee.com/GeneralLibrary/GeneralUpdate)
-   - **Differential Patch Packaging Tool:** [GeneralUpdate.Tools](https://gitee.com/GeneralLibrary/GeneralUpdate.Tools)
-   - **Usage Examples:** [GeneralUpdate-Samples](https://gitee.com/GeneralLibrary/GeneralUpdate-Samples)
-
-
+2. **GeneralLibrary 下的项目：**
+   - **自动更新项目：** [GeneralUpdate](https://gitee.com/GeneralLibrary/GeneralUpdate)
+   - **差分补丁打包工具：** [GeneralUpdate.Tools](https://gitee.com/GeneralLibrary/GeneralUpdate.Tools)
+   - **使用示例：** [GeneralUpdate-Samples](https://gitee.com/GeneralLibrary/GeneralUpdate-Samples)
 
 ## 📍2022-10-09
 
-Release Notes
+发布说明
 
-| Component Name             | Version (old) | Version (new) | Status |
+| 组件名称                   | 旧版本        | 新版本        | 状态   |
 | -------------------------- | ------------- | ------------- | ------ |
-| GeneralUpdate.AspNetCore   | 1.1.0         | 1.4.1         | Normal |
-| GeneralUpdate.ClientCore   | 2.3.6         | 2.8.9         | Normal |
-| GeneralUpdate.Core         | 4.10.12       | 4.11.18       | Normal |
-| GeneralUpdate.Differential | 1.0.0         | 1.3.0         | Normal |
-| GeneralUpdate.Zip          | 1.0.0         | 1.3.0         | Normal |
-| GeneralUpdate.Tool         | 1.0.0         | 2.1.5         | Normal |
-| GeneralUpdate.Single       | 1.0.0         | -             | Normal |
+| GeneralUpdate.AspNetCore   | 1.1.0         | 1.4.1         | 正常   |
+| GeneralUpdate.ClientCore   | 2.3.6         | 2.8.9         | 正常   |
+| GeneralUpdate.Core         | 4.10.12       | 4.11.18       | 正常   |
+| GeneralUpdate.Differential | 1.0.0         | 1.3.0         | 正常   |
+| GeneralUpdate.Zip          | 1.0.0         | 1.3.0         | 正常   |
+| GeneralUpdate.Tool         | 1.0.0         | 2.1.5         | 正常   |
+| GeneralUpdate.Single       | 1.0.0         | -             | 正常   |
 
-**[1] Component GeneralUpdate.AspNetCore**
+**[1] 组件 GeneralUpdate.AspNetCore**
 
-1. Refactor: Merged previous version and validate methods into a single Update method to perform version validation and return update information.
-2. New: Added an upload method to support the automatic upload release function of GeneralUpdate.PacktTool. This method completes the storage of version information and the placement of update packages on the file server.
-3. New: Added a push method to support immediate push of important versions or updates between server services to the client, using Signal R to push update information after a single call.
+1. 重构：将原先的版本与校验方法合并为单一的 Update 方法，完成版本校验并返回更新信息。
+2. 新增：增加上传方法，支持 GeneralUpdate.PacktTool 的自动上传发布功能。该方法完成版本信息的存储以及更新包在文件服务器上的存放。
+3. 新增：增加推送方法，支持服务端服务之间向客户端即时推送重要版本或更新，调用一次即通过 Signal R 推送更新信息。
 
-**[2] Component GeneralUpdate.ClientCore**
+**[2] 组件 GeneralUpdate.ClientCore**
 
-1. Fix: Resolved file conflict issue between AutoUpdate.Core and AutoUpdate.ClientCore.
-2. Fix: Resolved error when components do not require an update.
-3. Refactor: Updated mechanism to support multiple operating system platforms.
-4. Refactor: Refactored version validation mechanism.
-5. New: Configuration adaptation for MAUI - Windows machine.
-6. Fix: When the main program is already the latest, should it first check to avoid launching the upgrade software unnecessarily?
-7. Refactor: Changed the method signature for configuration from `public GeneralClientBootstrap Config(ClientParmeter info)` to `public GeneralClientBootstrap Config(Configinfo info)`, removing the fields validaterul and versionurl.
-8. New: Added a user-defined method to decide whether to skip the current update using a Task version method.
-9. New: Added an enumeration to the update configuration, changing the original string ".zip" to the enumeration Format.ZIP to prevent user input errors.
+1. 修复：解决 AutoUpdate.Core 与 AutoUpdate.ClientCore 的文件冲突问题。
+2. 修复：解决组件无需更新时的报错。
+3. 重构：更新机制支持多操作系统平台。
+4. 重构：重构版本校验机制。
+5. 新增：MAUI 的配置适配 —— Windows 机器。
+6. 修复：主程序已是最新时应先进行判断，避免不必要地拉起升级程序。
+7. 重构：配置方法签名由 `public GeneralClientBootstrap Config(ClientParmeter info)` 改为 `public GeneralClientBootstrap Config(Configinfo info)`，移除 validaterul 与 versionurl 字段。
+8. 新增：增加由用户自定义决定是否跳过本次更新的方法（Task 版本）。
+9. 新增：更新配置增加枚举，将原来的字符串 ".zip" 改为枚举 Format.ZIP，避免用户输入错误。
 
-**[3] Component GeneralUpdate.Core**
+**[3] 组件 GeneralUpdate.Core**
 
-1. Refactor: Updated mechanism to support multiple operating system platforms.
-2. Refactor: Refactored version validation mechanism.
-3. Fix: When the main program is already the latest, should it first check to avoid launching the upgrade software unnecessarily?
-4. Fix: Bug in "GeneralUpdate.Core\Utils\FileUtil.cs" GetFileMD5 function.
-5. Fix: Issue with multi-level folder structure updates failing.
-6. New: Added a unique client identifier in the update system.
-7. Offline: JSON configuration file update function will be directly overwritten. Will be back online after refactoring. Affected areas include:
-   - Suggestions from users.
-   - Error reports.
-8. Research: Feasibility of running normally in a Mac environment.
-9. Fix: Bug in "GeneralUpdate\src\GeneralUpdate.Core\Download\AbstractTask.cs" at line 143.
+1. 重构：更新机制支持多操作系统平台。
+2. 重构：重构版本校验机制。
+3. 修复：主程序已是最新时应先进行判断，避免不必要地拉起升级程序。
+4. 修复："GeneralUpdate.Core\Utils\FileUtil.cs" 中 GetFileMD5 函数的缺陷。
+5. 修复：多级目录结构更新失败的问题。
+6. 新增：更新系统中增加唯一客户端标识。
+7. 下线：JSON 配置文件更新功能将直接覆盖。重构完成后重新上线。影响范围包括：
+   - 用户建议。
+   - 错误报告。
+8. 调研：在 Mac 环境下正常运行的可行性。
+9. 修复："GeneralUpdate\src\GeneralUpdate.Core\Download\AbstractTask.cs" 第 143 行的缺陷。
 
-**[4] Component GeneralUpdate.Differential**
+**[4] 组件 GeneralUpdate.Differential**
 
-- Refactor: Recursively search for files to update to prevent missing update detections. Added a tree structure to manage the update file directory structure.
-- Fix: Bug where only the first layer of files could be updated. Now all directories and subdirectories can be recursively updated.
-- Fix: Error when the packaging tool includes two files with the same name but different extensions.
+- 重构：递归搜索待更新文件，防止更新检测遗漏；新增树形结构管理更新文件的目录结构。
+- 修复：此前只能更新第一层文件的缺陷，现可递归更新所有目录与子目录。
+- 修复：打包工具包含同名但扩展名不同的两个文件时的报错。
 
-**[5] Component GeneralUpdate.Zip**
+**[5] 组件 GeneralUpdate.Zip**
 
-1. Fix: Several issues related to file compression.
-2. Fix: Garbled characters in Word files.
-3. Fix: Permission issues when extracting downloaded packages in C:\Program Files (x86).
+1. 修复：文件压缩相关的若干问题。
+2. 修复：Word 文件乱码问题。
+3. 修复：在 C:\Program Files (x86) 解压已下载包时的权限问题。
 
 **[6] GeneralUpdate.PacketTool**
 
-1. Fix: Packaging tool did not consider subfolder issues during packaging.
-2. Refactor: Refactored the file functionality system.
-3. Refactor: Migrated packaging tool to MAUI.
-4. New: Added upload functionality to GeneralUpdate.Tool.
-5. Fix: PacketTool's packaging function was ineffective when only file content was modified.
-6. Fix: Garbled characters in Chinese filenames after file extraction.
+1. 修复：打包工具打包时未考虑子文件夹的问题。
+2. 重构：重构文件功能体系。
+3. 重构：打包工具迁移至 MAUI。
+4. 新增：GeneralUpdate.Tool 增加上传功能。
+5. 修复：仅修改文件内容时 PacketTool 打包功能失效的问题。
+6. 修复：文件解压后中文文件名乱码的问题。
 
-**[7] Test Cases and Example Code**
+**[7] 测试用例与示例代码**
 
-Example Code:
+示例代码：
 - src/GeneralUpdate.Api/Program.cs
 - src/GeneralUpdate.Client/MainPage.xaml.cs
 - src/GeneralUpdate.Upgrad/Program.cs
 
-Test Cases (still in progress):
+测试用例（仍在完善中）：
 - src/TestClientCore/UnitTest1.cs
 - src/TestDifferential/UnitTest1.cs
 - src/TestMD5/UnitTest1.cs
 - src/TestService/Program.cs
 - src/TestZIP/UnitTest1.cs
 
-
-
 ## 📍2022-04-03
 
-(1) Does the main program support mutual upgrades with the update program?
+(1) 主程序是否支持与更新程序相互升级？
 
-Answer: Yes, it does.
+答：支持。
 
-(2) Do developers need to write code to manage the timing of process closure or any other code?
+(2) 开发者是否需要编写代码来管理进程关闭时机或其他代码？
 
-Answer: No, they don't. The component already considers the entire update process, so developers don't need to write any additional auxiliary code beyond the component code.
+答：不需要。组件已经考虑了整个更新流程，除组件代码外，开发者无需编写任何额外的辅助代码。
 
-(3) Does the update program need to be in the same directory as the main program?
+(3) 更新程序是否需要与主程序位于同一目录？
 
-Answer: Yes, it does. However, make sure that the update program does not reference any code from the main program; otherwise, the update will fail.
+答：需要。但请确保更新程序不引用主程序的任何代码，否则更新会失败。
 
-(4) Will the update package's patch files be deleted after the update is complete?
+(4) 更新完成后，更新包的补丁文件会被删除吗？
 
-Answer: Yes, they will. The component ensures a clean file list after the update, avoiding redundant files and unnecessary disk space usage.
+答：会。组件确保更新后文件列表干净，避免冗余文件与不必要的磁盘占用。
 
-(5) Can this be used on the server side, for instance, for upgrades between services?
+(5) 能否在服务端使用，例如服务之间的升级？
 
-Answer: Theoretically, it is supported, although the author has not used it this way personally. Feedback indicates that some users have done this. This sharing is focused on C/S architecture scenarios.
+答：理论上支持，不过作者本人未这样使用过。有反馈表明部分用户这样做过。本分享主要面向 C/S 架构场景。
 
-(6) How can I get the MD5 checksum of the update package?
+(6) 如何获取更新包的 MD5 校验值？
 
-Answer: Use the AutoUpdate.MD5 project from the source code.
+答：使用源码中的 AutoUpdate.MD5 项目。
 
-(7) How do I create an update package?
+(7) 如何创建更新包？
 
-Answer: Use the GeneralUpdate.PacketTool to generate it. You can find the packaged installation program in the release section of the source code repository.
+答：使用 GeneralUpdate.PacketTool 生成。打包好的安装程序可在源码仓库的 release 区找到。
 
-(8) How can I learn more about other aspects of the component?
+(8) 如何进一步了解组件的其他方面？
 
-Answer: You can learn more through the official website, relevant QQ groups, or by discussing with me on Gitee or GitHub issues.
+答：可通过官方网站、相关 QQ 群，或在 Gitee / GitHub issues 上与我讨论。
 
-(9) How to handle lack of permissions when extracting the download package in C:\Program Files (x86)?
+(9) 在 C:\Program Files (x86) 解压下载包时权限不足如何处理？
 
-Answer: [Link to issue](https://gitee.com/Juster-zhu/GeneralUpdate/issues/I4ZKQ4)
+答：[issue 链接](https://gitee.com/Juster-zhu/GeneralUpdate/issues/I4ZKQ4)
 
-(10) When the update file is small, the download speed shows as 0B/S.
+(10) 更新文件较小时，下载速度显示为 0B/S。
 
-Answer: [Link to issue](https://gitee.com/Juster-zhu/GeneralUpdate/issues/I3POMG)
-
-
-
-
+答：[issue 链接](https://gitee.com/Juster-zhu/GeneralUpdate/issues/I3POMG)
 
 ## 📍2022-03-23
 
-Instructions
+说明
 
-- Online Help Documentation: [http://justerzhu.cn/](http://justerzhu.cn/) (Will be divided into separate documents by component in the future)
-- NuGet Versioning Standards Reference: [NuGet Package Versioning](https://docs.microsoft.com/en-us/nuget/concepts/package-versioning)
-- Application Assembly Versioning Standards Reference: [Assembly Versioning](https://docs.microsoft.com/en-us/dotnet/standard/assembly/versioning) (The client program updated by the component is essentially your company's product; the component's operations will follow this standard.)
-- This release includes many changes and is not a smooth upgrade (use with caution if stability is crucial or if modifications are undesirable). The project is gradually stabilizing, and future updates will aim for smooth upgrades to avoid requiring further developer modifications.
-- In case of a "blunder" such as incorrect update package content or unforeseen events during the update, rollback is not currently supported. The current solutions are (1) request the update again, or (2) send an emergency fix update package via the push mechanism.
-- Regarding the "non-rollback" issue, if you have better solutions, please share your thoughts in the issues section. Currently, there are two opinions in the community: (1) In case of unexpected events, the component should roll back the local program to the previous version to ensure usability even if the update fails. (2) The purpose of the update component is to push the component to a new version, making the release effective. If the update fails, it should continue until it succeeds; only forward, no retreat.
+- 在线帮助文档：[http://justerzhu.cn/](http://justerzhu.cn/)（后续将按组件拆分为独立文档）
+- NuGet 版本标准参考：[NuGet 包版本控制](https://docs.microsoft.com/en-us/nuget/concepts/package-versioning)
+- 应用程序程序集版本标准参考：[程序集版本控制](https://docs.microsoft.com/en-us/dotnet/standard/assembly/versioning)（组件更新的客户端程序本质上是贵公司的产品，组件的操作将遵循该标准。）
+- 本次版本包含大量变更，并非平滑升级（若稳定性至关重要或不希望做改动，请谨慎使用）。项目正逐步趋于稳定，后续更新将以平滑升级为目标，避免开发者再做修改。
+- 若出现"严重失误"（如更新包内容有误或更新过程中的意外事件），目前不支持回滚。当前解决方案：(1) 重新请求更新；(2) 通过推送机制下发紧急修复更新包。
+- 关于"不回滚"的问题，如果你有更好的方案，欢迎在 issues 中分享你的想法。目前社区有两种观点：(1) 遇到意外情况时，组件应将本地程序回滚到上一版本，即使更新失败也保证可用性。(2) 更新组件的目的是推动程序到达新版本、使发布生效；若更新失败应继续尝试直至成功——只进不退。
 
-Release Content
+发布内容
 
-Let's first look at the version numbers and the changes made in this major release (8 sections in total).
+先来看本次大版本的版本号与变更内容（共 8 个部分）。
 
-| Component Name             | Version (old) | Version (new) | Status  |
+| 组件名称                   | 旧版本        | 新版本        | 状态    |
 | -------------------------- | ------------- | ------------- | ------- |
-| GeneralUpdate.AspNetCore   | 1.0.0         | 1.1.0         | Normal  |
-| GeneralUpdate.ClientCore   | 1.1.2         | 2.3.6         | Normal  |
-| GeneralUpdate.Core         | 3.6.10        | 4.10.12       | Normal  |
-| GeneralUpdate.Differential | -             | 1.0.0         | Normal  |
-| GeneralUpdate.Common       | 1.0.0         | -             | Removed |
+| GeneralUpdate.AspNetCore   | 1.0.0         | 1.1.0         | 正常    |
+| GeneralUpdate.ClientCore   | 1.1.2         | 2.3.6         | 正常    |
+| GeneralUpdate.Core         | 3.6.10        | 4.10.12       | 正常    |
+| GeneralUpdate.Differential | -             | 1.0.0         | 正常    |
+| GeneralUpdate.Common       | 1.0.0         | -             | 已移除  |
 
-**[1] Component GeneralUpdate.AspNetCore**
+**[1] 组件 GeneralUpdate.AspNetCore**
 
-1. [NEW] Added latest version push functionality with the VersionHub object. This primarily addresses the need to push urgent bug fix versions temporarily.
+1. [新增] 通过 VersionHub 对象新增最新版本推送功能，主要用于临时推送紧急缺陷修复版本。
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
@@ -730,44 +698,44 @@ async Task CommonHubContextMethod(IHubContext context)
 }
 ```
 
-**[2] Component GeneralUpdate.ClientCore**
+**[2] 组件 GeneralUpdate.ClientCore**
 
-1. [NEW] Overloaded configuration method in GeneralClientBootstrap, simplifying it to require only the remote server address, such as http://127.0.0.1, and the update program name, reducing developer concern over parameters as they are automatically obtained within the component.
+1. [新增] GeneralClientBootstrap 的配置方法重载，简化为只需远程服务器地址（如 http://127.0.0.1）与更新程序名，参数由组件内部自动获取，减少开发者在参数上的负担。
 
 ```csharp
 public GeneralClientBootstrap Config(string url, string appName = "AutoUpdate.Core");
 ```
 
-2. [NEW] Added latest version reception push functionality with the VersionHub object. This primarily addresses the need to receive urgent bug fix versions temporarily, allowing update operations in the GetMessage callback function.
+2. [新增] 通过 VersionHub 对象新增最新版本接收推送功能，主要用于临时接收紧急缺陷修复版本，可在 GetMessage 回调函数中进行更新操作。
 
 ```csharp
 VersionHub<string>.Instance.Subscribe($"{ baseUrl }/{ hubName }", "TESTNAME", new Action<string>(GetMessage));
 ```
 
-**[3] Component GeneralUpdate.Core**
+**[3] 组件 GeneralUpdate.Core**
 
-1. [FIX] Fixed issue where a download interruption due to network disconnection did not throw an exception after the timeout period.
-2. [REFACTOR] Refactored multi-task download design.
-3. [FIX] Fixed issue where FileUtil.Update32Or64Libs would throw exceptions under certain conditions.
-4. [REFACTOR] Refactored default update strategy design.
-5. [NEW] Added latest version reception push functionality with the VersionHub object. This primarily addresses the need to receive urgent bug fix versions temporarily, allowing update operations in the GetMessage callback function.
+1. [修复] 修复断网导致下载中断后，超时期满仍未抛出异常的问题。
+2. [重构] 重构多任务下载设计。
+3. [修复] 修复 FileUtil.Update32Or64Libs 在特定条件下抛出异常的问题。
+4. [重构] 重构默认更新策略设计。
+5. [新增] 通过 VersionHub 对象新增最新版本接收推送功能，主要用于临时接收紧急缺陷修复版本，可在 GetMessage 回调函数中进行更新操作。
 
 ```csharp
 VersionHub<string>.Instance.Subscribe($"{ baseUrl }/{ hubName }", "TESTNAME", new Action<string>(GetMessage));
 ```
 
-6. [NEW] Added support for extracting 7z compressed files.
-7. [REMOVE] Removed duplicate code between GeneralUpdate.Core and GeneralUpdate.ClientCore, addressing redundancy through linked files.
-8. [NEW] Added support for incremental updates. For example, if only one file is updated, only that file will be packaged.
-9. [NEW] Added support for binary differential functionality. For example, if a file like temp.dll is modified to create a new version, a .patch file will be created from the differences between the new and old versions. With normal project iteration, this .patch file will typically be only a few kilobytes. Combined with 7z's high compression, the update package size is minimized to save bandwidth and data usage. It should be noted that if new files are added in the new version, they will be included in the update package as they are.
+6. [新增] 支持解压 7z 压缩文件。
+7. [移除] 移除 GeneralUpdate.Core 与 GeneralUpdate.ClientCore 之间的重复代码，通过链接文件解决冗余。
+8. [新增] 支持增量更新。例如只更新了一个文件，则只打包该文件。
+9. [新增] 支持二进制差分功能。例如修改 temp.dll 生成新版本时，将根据新旧版本差异生成 .patch 文件。正常项目迭代下，该 .patch 文件通常只有几 KB；结合 7z 的高压缩率，更新包体积可降到最低，节省带宽与流量。注意：若新版本新增了文件，这些文件会原样打入更新包。
 
-**[4] Component [NEW] GeneralUpdate.Differential**
+**[4] 组件 [新增] GeneralUpdate.Differential**
 
-Added the Differential component in GeneralUpdate, which mainly provides the following functionalities:
+GeneralUpdate 中新增 Differential 组件，主要提供以下功能：
 
-1. [NEW] Added binary differential updates, generating .patch files.
-2. [NEW] Added incremental updates. For example, if version 1.1.1.1 originally had 10 files and this release modified 3 of them, only the modified files will be packaged.
-3. [NEW] Updated configuration files (currently only supports .json configuration files with a depth of 1 level). For example, if the client program uses a .json file as a configuration file, the original configuration content will be preserved while updating the configuration file. Assuming the client's original configuration file (.json) contains:
+1. [新增] 支持二进制差分更新，生成 .patch 文件。
+2. [新增] 支持增量更新。例如版本 1.1.1.1 原有 10 个文件，本次发布修改了其中 3 个，则只打包修改的文件。
+3. [新增] 更新配置文件（当前仅支持层级为 1 的 .json 配置文件）。例如客户端程序使用 .json 文件作为配置文件，更新配置文件时会保留原有配置内容。假设客户端原配置文件（.json）内容为：
 
 ```json
 {
@@ -776,7 +744,7 @@ Added the Differential component in GeneralUpdate, which mainly provides the fol
 }
 ```
 
-The server's new configuration file structure is:
+服务端新配置文件结构为：
 
 ```json
 {
@@ -786,7 +754,7 @@ The server's new configuration file structure is:
 }
 ```
 
-The "path" field will be updated into the client's local configuration file, preserving the original content as:
+"path" 字段将更新进客户端本地配置文件，并保留原有内容，结果如下：
 
 ```json
 {
@@ -796,22 +764,22 @@ The "path" field will be updated into the client's local configuration file, pre
 }
 ```
 
-**[5] Component GeneralUpdate.Zip**
+**[5] 组件 GeneralUpdate.Zip**
 
-1. [REFACTOR] Refactored compression component design to support .zip and .7z archive formats.
-2. [NEW] Added 7z extraction functionality.
+1. [重构] 重构压缩组件设计，支持 .zip 与 .7z 归档格式。
+2. [新增] 增加 7z 解压功能。
 
-**[6] Component [REMOVE] GeneralUpdate.Common**
+**[6] 组件 [移除] GeneralUpdate.Common**
 
-1. Removed this component, decoupling GeneralUpdate.Core and GeneralUpdate.ClientCore as it was deemed unnecessary for the current version.
+1. 移除该组件，解除 GeneralUpdate.Core 与 GeneralUpdate.ClientCore 的耦合——就当前版本而言它已无存在的必要。
 
-**[7] Component GeneralUpdate.Single**
+**[7] 组件 GeneralUpdate.Single**
 
-No functional updates in this release.
+本版本无功能更新。
 
-**[8] Test Cases Example**
+**[8] 测试用例示例**
 
-To simplify developers' work in writing test cases during validation and testing, the following test cases have been added to the GeneralUpdate solution:
+为简化开发者在验证与测试期间编写测试用例的工作，GeneralUpdate 解决方案中新增了以下测试用例：
 
 - AutoUpdate.ClientCore
 - AutoUpdate.Core
@@ -821,121 +789,117 @@ To simplify developers' work in writing test cases during validation and testing
 - AutoUpdate.MinimalService
 - AutoUpdate.Test
 
-
-
 ## 📍2022-02-16
 
-Current Framework Support
+当前框架支持
 
-Theoretical Support: [Microsoft .NET Standard Documentation](https://docs.microsoft.com/en-us/dotnet/standard/net-standard)
+理论支持：[Microsoft .NET Standard 文档](https://docs.microsoft.com/en-us/dotnet/standard/net-standard)
 
-| Framework Name                        | Support Status                      |
-| ------------------------------------- | ----------------------------------- |
-| .NET Core 2.0                         | Supported                           |
-| .NET 5, 6, 7                          | Supported                           |
-| .NET Framework 4.6.1                  | Supported                           |
-| Mono 5.4                              | Theoretically supported, unverified |
-| Xamarin.iOS                           | Theoretically supported, unverified |
-| Xamarin.Mac                           | Theoretically supported, unverified |
-| Xamarin.Android                       | Theoretically supported, unverified |
-| Universal Windows Platform 10.0.16299 | Theoretically supported, unverified |
-| Unity 2018.1                          | Theoretically supported, unverified |
+| 框架名称                              | 支持状态          |
+| ------------------------------------- | ----------------- |
+| .NET Core 2.0                         | 支持              |
+| .NET 5, 6, 7                          | 支持              |
+| .NET Framework 4.6.1                  | 支持              |
+| Mono 5.4                              | 理论支持，未验证  |
+| Xamarin.iOS                           | 理论支持，未验证  |
+| Xamarin.Mac                           | 理论支持，未验证  |
+| Xamarin.Android                       | 理论支持，未验证  |
+| Universal Windows Platform 10.0.16299 | 理论支持，未验证  |
+| Unity 2018.1                          | 理论支持，未验证  |
 
-| UI Framework Name | Support Status                               |
-| ----------------- | -------------------------------------------- |
-| WPF               | Supported                                    |
-| UWP               | Unverified, awaiting feedback                |
-| MAUI              | Not supported, in progress for compatibility |
-| Avalonia          | Unverified, awaiting feedback                |
-| WinUI             | Unverified, awaiting feedback                |
-| Console           | Supported                                    |
+| UI 框架名称       | 支持状态             |
+| ----------------- | -------------------- |
+| WPF               | 支持                 |
+| UWP               | 未验证，等待反馈     |
+| MAUI              | 暂不支持，正在适配   |
+| Avalonia          | 未验证，等待反馈     |
+| WinUI             | 未验证，等待反馈     |
+| Console           | 支持                 |
 
-| Operating System Name | Support Status |
-| --------------------- | -------------- |
-| Windows               | Supported      |
-| Linux                 | Unverified     |
-| Mac                   | Unverified     |
-| iOS                   | Not supported  |
-| Android               | Not supported  |
-
-
+| 操作系统名称 | 支持状态 |
+| ------------ | -------- |
+| Windows      | 支持     |
+| Linux        | 未验证   |
+| Mac          | 未验证   |
+| iOS          | 不支持   |
+| Android      | 不支持   |
 
 ## 📍2021-08-14
 
-Notice
+通知
 
-- The GeneralUpdate website is expected to be developed using Blazor. It will introduce component structure, update processes, quick start guides, parameters, and more.
+- GeneralUpdate 网站预计使用 Blazor 开发，将介绍组件结构、更新流程、快速上手指南、参数说明等内容。
 
 ![Image](imgs/udpate_flow.jpg)
 
-  1. When the main program starts, it checks if the updater needs to be updated.
-  2. If an update is needed, it uploads the version number of the updater and updates it incrementally.
-  3. Once the updater is updated or if no update is needed, it checks if the main program needs an update. If so, the updater is launched.
-  4. Requests the main program update version.
-  5. Receives multiple update packages for the main version and updates incrementally.
-  6. After updating, the updater is closed, and the main program is started.
+  1. 主程序启动时，检查更新程序自身是否需要更新。
+  2. 若需要更新，上报更新程序的版本号并进行增量更新。
+  3. 更新程序更新完成或无需更新后，检查主程序是否需要更新；若需要则拉起更新程序。
+  4. 请求主程序的更新版本。
+  5. 接收主版本的多个更新包并进行增量更新。
+  6. 更新完成后关闭更新程序，启动主程序。
 
 ![Image](imgs/supporting_relationships.jpg)
 
-- The above update and download processes support resuming from breakpoints and incremental updates.
-- Incremental download functionality is sorted by the release date of versions, with earlier versions being updated first (see the SQL script field content in the source code for details).
-- The maximum tested update content for incremental downloads is 1GB.
+- 上述更新与下载流程均支持断点续传与增量更新。
+- 增量下载功能按版本发布日期排序，先更新较早的版本（详见源码中 SQL 脚本字段内容）。
+- 增量下载实测最大更新内容为 1GB。
 
-2. Nuget
+2. NuGet
 
-- (New) https://www.nuget.org/packages/GeneralUpdate.Common/
-- (New) https://www.nuget.org/packages/GeneralUpdate.ClientCore/
-- (New) https://www.nuget.org/packages/GeneralUpdate.AspNetCore/
+- （新增）https://www.nuget.org/packages/GeneralUpdate.Common/
+- （新增）https://www.nuget.org/packages/GeneralUpdate.ClientCore/
+- （新增）https://www.nuget.org/packages/GeneralUpdate.AspNetCore/
 - https://www.nuget.org/packages/GeneralUpdate.Zip/
 - https://www.nuget.org/packages/GeneralUpdate.Single/
-- (Update) https://www.nuget.org/packages/GeneralUpdate.Core/
+- （更新）https://www.nuget.org/packages/GeneralUpdate.Core/
 
-3. Issues & Git, Gitee
+3. Issues 与 Git / Gitee
 
-Feel free to raise issues at the following addresses. Please describe the cause of the anomaly or defect details as clearly as possible. The checking cycle is every Friday.
+欢迎在以下地址提交 issue。请尽量清晰描述异常或缺陷的成因与细节。排查周期为每周五。
 
 - https://gitee.com/Juster-zhu/GeneralUpdate
 - https://github.com/WELL-E/AutoUpdater/tree/autoupdate2
 - https://github.com/WELL-E/AutoUpdater/issues
 - https://gitee.com/Juster-zhu/GeneralUpdate/issues
 
-4. New
+4. 新增
 
-- GeneralUpdate.Core adds incremental update functionality.
-- GeneralUpdate.Core introduces new events: ExceptionEvent, MutiDownloadStatisticsEvent, MutiDownloadErrorEvent, MutiDownloadCompletedEvent, MutiDownloadProgressEvent, MutiAllDownloadCompletedEvent.
-- GeneralUpdate.Core adds the RemoteAddressBase64 method.
-- A new ClientParameter class is added for inter-process communication to pass parameters between components.
-- A new component, GeneralUpdate.AspNetCore, is added, which provides update version information based on update type and supports pipeline dependency injection. However, you need to write your own methods for database queries.
-- A new component, GeneralUpdate.ClientCore, is added:
-  - (1) It can update the version of the update component itself.
-  - (2) It supports incremental updates for update components (multiple update packages can be downloaded simultaneously).
-  - (3) It simplifies the launch of the updater, eliminating the previous cumbersome process of starting and passing parameters.
-- A new component, GeneralUpdate.Common, is added. This library integrates all common classes and helper methods used within the components (this component is mandatory, and its update frequency is very low, so it's not recommended to package it in update packages).
-- A new MySQL script is added to create the update_version table for the GeneralUpdate.AspNetCore server.
+- GeneralUpdate.Core 新增增量更新功能。
+- GeneralUpdate.Core 引入新事件：ExceptionEvent、MutiDownloadStatisticsEvent、MutiDownloadErrorEvent、MutiDownloadCompletedEvent、MutiDownloadProgressEvent、MutiAllDownloadCompletedEvent。
+- GeneralUpdate.Core 新增 RemoteAddressBase64 方法。
+- 新增 ClientParameter 类，用于进程间通信在组件之间传递参数。
+- 新增 GeneralUpdate.AspNetCore 组件，可根据更新类型提供更新版本信息并支持管道依赖注入；但数据库查询需要自行编写方法实现。
+- 新增 GeneralUpdate.ClientCore 组件：
+  - （1）可更新更新组件自身的版本。
+  - （2）支持更新组件的增量更新（可同时下载多个更新包）。
+  - （3）简化更新程序的启动，免去以往繁琐的启动与传参流程。
+- 新增 GeneralUpdate.Common 组件。该类库整合组件内通用的类与辅助方法（该组件为必需项，更新频率极低，不建议打包进更新包）。
+- 新增 MySQL 脚本，为 GeneralUpdate.AspNetCore 服务端创建 update_version 表。
 
-5. Remove
+5. 移除
 
-- All notification events in GeneralUpdate.Core are replaced with MutiXXXXEvent.
-- The method RemoteAddress in GeneralUpdateBootstrap for passing parameters through processes is removed from GeneralUpdate.Core.
-- The feature for rolling back failed updates is removed, as it caused fatal exceptions due to insufficient permissions when rolling back updates on the C drive. This feature may be reopened in the future.
+- GeneralUpdate.Core 中所有通知事件统一替换为 MutiXXXXEvent。
+- 从 GeneralUpdate.Core 移除 GeneralUpdateBootstrap 中用于进程传参的 RemoteAddress 方法。
+- 移除更新失败回滚功能——在 C 盘回滚更新时曾因权限不足引发致命异常。该功能未来可能重新开放。
 
-6. Fix
+6. 修复
 
-- Fixed the issue with HTTPS SSL access failures.
-- Fixed notification exceptions related to event registration with begininvoke in other .NET framework versions.
-- Corrected multiple class name spelling errors.
-- Removed unnecessary fields from several Model classes.
+- 修复 HTTPS SSL 访问失败的问题。
+- 修复其他 .NET Framework 版本中 begininvoke 事件注册相关的通知异常。
+- 修正多处类名拼写错误。
+- 移除若干 Model 类中多余的字段。
 
-7. Quick Start
+7. 快速开始
 
-**(1) Example GeneralUpdate.ClientCore**
+**（1）GeneralUpdate.ClientCore 示例**
 
 ```csharp
-// Client version.
+// 客户端版本
 var mainVersion = "1.1.1";
 var mianType = 1;
 
-// Updater version
+// 更新程序版本
 clientParameter = new ClientParameter();
 clientParameter.ClientVersion = "1.1.1";
 clientParameter.ClientType = 2;
@@ -960,7 +924,7 @@ generalClientBootstrap.Config(clientParameter).
 await generalClientBootstrap.LaunchTaskAsync();
 ```
 
-**(2) Example GeneralUpdate.Core**
+**（2）GeneralUpdate.Core 示例**
 
 ```csharp
 static void Main(string[] args)
@@ -980,7 +944,7 @@ static void Main(string[] args)
 }
 ```
 
-**(3) Example GeneralUpdate.AspNetCore**
+**（3）GeneralUpdate.AspNetCore 示例**
 
 ```csharp
 Startup.cs
@@ -1031,31 +995,29 @@ public async Task<IActionResult> GetUpdateValidate(int clientType, string client
 }
 ```
 
-
-
 ## 📍2021-03-18
 
-Statement
+声明
 
-1. This component will support applications developed with the following frameworks: .NET Framework 4.6.1, .NET Core 2.0, and .NET 5.
-2. The GeneralUpdate.Single component currently only supports WPF and the .NET Framework.
+1. 本组件将支持以下框架开发的应用：.NET Framework 4.6.1、.NET Core 2.0 与 .NET 5。
+2. GeneralUpdate.Single 组件目前仅支持 WPF 与 .NET Framework。
 
-Additions
+新增
 
-1. GeneralUpdate.Core version 3.2.1 introduces a new feature for rollback on update failure.
-2. A new component, GeneralUpdate.Zip version 1.0.0, has been added, providing functionality for compressing and decompressing files, and it can be used independently.
+1. GeneralUpdate.Core 3.2.1 版本引入更新失败回滚的新功能。
+2. 新增 GeneralUpdate.Zip 1.0.0 组件，提供文件压缩与解压功能，可独立使用。
 
-Fixes and Modifications
+修复与调整
 
-1. Fixed the issue where events were not being notified during multithreaded operations.
-2. The component framework version has been changed from .NET Framework 4.5.2 to .NET Standard 2.0. (Supported frameworks reference: https://docs.microsoft.com/en-us/dotnet/standard/net-standard)
+1. 修复多线程操作时事件未通知的问题。
+2. 组件框架版本由 .NET Framework 4.5.2 变更为 .NET Standard 2.0。（支持的框架参考：https://docs.microsoft.com/en-us/dotnet/standard/net-standard）
 
-Removals
+移除
 
-1. Removed the dependency on the third-party component 7zip.
-2. Removed the RegistryUtil utility class.
+1. 移除对第三方组件 7zip 的依赖。
+2. 移除 RegistryUtil 工具类。
 
-GeneralUpdate Quick start
+GeneralUpdate 快速开始
 
 ```c#
         args = new string[6] {
@@ -1078,28 +1040,26 @@ GeneralUpdate Quick start
             Launch();
 ```
 
-
-
 ## 📍2020-08-30
 
-New Additions
+新增内容
 
-1. In the new release, GeneralUpdate.Core version 2.1.0 adds support for resuming downloads.
-2. In the new release, a new component, GeneralUpdate.Single version 1.0.0, has been added. It provides singleton functionality to prevent multiple instances of the auto-update program from starting.
+1. 新版本中 GeneralUpdate.Core 2.1.0 新增断点续传下载支持。
+2. 新版本中新增 GeneralUpdate.Single 1.0.0 组件，提供单例功能，防止自动更新程序多实例启动。
 
-Update Process
+更新流程
 
-1. The client program starts and retrieves update information from the server, then parses and compares it to determine if an update is needed.
+1. 客户端程序启动后从服务端获取更新信息，解析并比较以判断是否需要更新。
 
-2. Parses process parameters, such as local version number, latest version number, download URL, extraction path, installation path, etc.
+2. 解析进程参数，如本地版本号、最新版本号、下载地址、解压路径、安装路径等。
 
-3. The client program launches the updater (GeneralUpdate) and closes itself.
+3. 客户端程序拉起更新程序（GeneralUpdate）并自行关闭。
 
-4. The auto-update program (GeneralUpdate) performs the following based on the passed update information: (1) download, (2) MD5 checksum, (3) extraction, (4) delete update files, (5) replace update files, (6) close the update program itself, (7) start the client program.
+4. 自动更新程序（GeneralUpdate）根据传入的更新信息依次执行：(1) 下载；(2) MD5 校验；(3) 解压；(4) 删除更新文件；(5) 替换更新文件；(6) 关闭更新程序自身；(7) 启动客户端程序。
 
-5. Update is completed.
+5. 更新完成。
 
-Inter-process Communication
+进程间通信
 
 ```
 using System;
@@ -1143,8 +1103,6 @@ namespace MyProcessSample
             Process.Start(startInfo);
 
             startInfo.Arguments = "www.northwindtraders.com";
-
-            Process.Start(startInfo);
         }
 
         static void Main()
@@ -1154,7 +1112,6 @@ namespace MyProcessSample
                 Environment.GetFolderPath(Environment.SpecialFolder.Favorites);
 
             MyProcess myProcess = new MyProcess();
-
             myProcess.OpenApplication(myFavoritesPath);
             myProcess.OpenWithArguments();
             myProcess.OpenWithStartInfo();
@@ -1163,7 +1120,7 @@ namespace MyProcessSample
 }
 ```
 
-Using GeneralUpdate.Core-2.1.0
+使用 GeneralUpdate.Core-2.1.0
 
 ```csharp
 #region Launch1
@@ -1176,32 +1133,32 @@ args = new string[6] {
     "509f0ede227de4a662763a4abe3d8470",
 };
 
-GeneralUpdateBootstrap bootstrap = new GeneralUpdateBootstrap(); // Auto-update bootstrap class
-bootstrap.DownloadStatistics += OnDownloadStatistics; // Download progress notification event
-bootstrap.ProgressChanged += OnProgressChanged; // Update progress notification event
-bootstrap.Strategy<DefultStrategy>() // Register strategy, can customize update process
-    .Option(UpdateOption.Format, "zip") // Specify the format of the update package, currently only zip is supported
-    .Option(UpdateOption.MainApp, "your application name") // Specify the main program name to start after the update, no need to add .exe, just the name
-    .Option(UpdateOption.DownloadTimeOut, 60) // Download timeout (seconds), default is 30 seconds if not specified
-    .RemoteAddress(args) // Use the previous parameter array
-    .Launch(); // Start the update
+GeneralUpdateBootstrap bootstrap = new GeneralUpdateBootstrap(); // 自动更新引导类
+bootstrap.DownloadStatistics += OnDownloadStatistics; // 下载进度通知事件
+bootstrap.ProgressChanged += OnProgressChanged; // 更新进度通知事件
+bootstrap.Strategy<DefultStrategy>() // 注册策略，可自定义更新流程
+    .Option(UpdateOption.Format, "zip") // 指定更新包格式，当前仅支持 zip
+    .Option(UpdateOption.MainApp, "your application name") // 指定更新完成后启动的主程序名，无需加 .exe，仅名称
+    .Option(UpdateOption.DownloadTimeOut, 60) // 下载超时（秒），未指定时默认 30 秒
+    .RemoteAddress(args) // 使用前述参数数组
+    .Launch(); // 启动更新
 #endregion
 
 #region Launch2
 
 /*
  * Launch2
- * Added a second launch method
- * Process:
- * 1. Specify the update address, e.g., https://api.com/GeneralUpdate?version=1.0.0.1, passing the current client version in the web API
- * 2. If an update is needed, the API returns all update information (details in /Models/UpdateInfo.cs)
- * 3. After obtaining the update information, start the HTTP request for the update package
- * 4. Download
- * 5. Extract
- * 6. Update local files
- * 7. Close the update program
- * 8. Start the configured main program
- * The update program must be placed in the same directory as the main program
+ * 新增第二种启动方式
+ * 流程：
+ * 1. 指定更新地址，如 https://api.com/GeneralUpdate?version=1.0.0.1，在 web API 中传入当前客户端版本
+ * 2. 若需要更新，API 返回全部更新信息（详见 /Models/UpdateInfo.cs）
+ * 3. 获取更新信息后，发起更新包的 HTTP 请求
+ * 4. 下载
+ * 5. 解压
+ * 6. 更新本地文件
+ * 7. 关闭更新程序
+ * 8. 启动配置的主程序
+ * 更新程序必须与主程序放在同一目录
  */
 
 //GeneralUpdateBootstrap bootstrap2 = new GeneralUpdateBootstrap();
@@ -1210,8 +1167,8 @@ bootstrap.Strategy<DefultStrategy>() // Register strategy, can customize update 
 //bootstrap2.Strategy<DefultStrategy>()
 //    .Option(UpdateOption.Format, "zip")
 //    .Option(UpdateOption.MainApp, "")
-//    .Option(UpdateOption.DownloadTimeOut, 60) // Download timeout (seconds), default is 30 seconds if not specified
-//    .RemoteAddress(@"https://api.com/GeneralUpdate?version=1.0.0.1") // Specify update address
+//    .Option(UpdateOption.DownloadTimeOut, 60) // 下载超时（秒），未指定时默认 30 秒
+//    .RemoteAddress(@"https://api.com/GeneralUpdate?version=1.0.0.1") // 指定更新地址
 //    .Launch();
 
 #endregion
@@ -1236,7 +1193,7 @@ private static void OnDownloadStatistics(object sender, DownloadStatisticsEventA
 }
 ```
 
-Using GeneralUpdate.Single-1.0.0
+使用 GeneralUpdate.Single-1.0.0
 
 ```csharp
 /// <summary>
@@ -1294,50 +1251,46 @@ public partial class App : Application, ISingleInstanceApp
 }
 ```
 
-Q&A
+常见问答
 
-1. What should be done if there are multiple version iterations and cross-version updates?
+1. 存在多个版本迭代、需要跨版本更新时怎么办？
 
-   As long as it's not a framework-level update, updates can be applied. Regardless of how many iterations or versions you cross, you just need to place the final package on the server. There is no incremental update involved here, so if there are many updates, you can simply overwrite all the new files.
+   只要不是框架级更新，就可以应用更新。无论跨多少次迭代或版本，只需将最终的包放到服务端即可。这里不涉及增量更新，因此如果更新内容很多，直接覆盖所有新文件即可。
 
-2. Is GeneralUpdate integrated with the client as a whole?
+2. GeneralUpdate 是否与客户端集成为一体？
 
-   No, GeneralUpdate is a program independent of the client.
+   不是，GeneralUpdate 是独立于客户端的程序。
 
-3. Can it perform incremental updates, automatic rollback on failure, or update local data or configuration files?
+3. 它能进行增量更新、失败自动回滚，或更新本地数据或配置文件吗？
 
-   Currently, it cannot. (This feature is in the development plan.)
+   目前不能。（该功能在开发计划中。）
 
-4. How does GeneralUpdate perform updates?
+4. GeneralUpdate 如何执行更新？
 
-   The update method involves overwriting the existing client files locally.
-
-
+   更新方式为覆盖本地现有的客户端文件。
 
 ## 📍2020-05-03
 
-Here is the translation of your content into English:
+1. 精简的启动代码如下：Launch1、Launch2
 
-1. Concise launch code as follows: Launch1 Launch2
+| 名称                   | 类型     | 说明                                             |
+| ---------------------- | -------- | ------------------------------------------------ |
+| UpdateOption.Format    | 配置参数 | 更新包的压缩格式（当前仅支持 zip）                |
+| UpdateOption.MainApp   | 配置参数 | 更新完成后启动的主应用程序名称                    |
+| DownloadStatistics     | 事件     | 更新包下载的事件通知                              |
+| ProgressChanged        | 事件     | 更新进度的事件通知                                |
+| Strategy()             | 方法     | 策略注入                                          |
+| RemoteAddress()        | 方法     | 远程地址配置，无值时传入 args[]                   |
+| Launch                 | 方法     | 启动更新                                          |
+| GeneralUpdateBootstrap | 类       | 更新引导类                                        |
 
-| Name                   | Type             | Remarks                                                      |
-| ---------------------- | ---------------- | ------------------------------------------------------------ |
-| UpdateOption.Format    | Config Parameter | Compression format of the update package (currently only supports zip) |
-| UpdateOption.MainApp   | Config Parameter | Name of the main application to launch after the update      |
-| DownloadStatistics     | Event            | Event notification for update package download               |
-| ProgressChanged        | Event            | Event notification for update progress                       |
-| Strategy()             | Method           | Strategy injection                                           |
-| RemoteAddress()        | Method           | Remote address configuration, pass in args[] if not available |
-| Launch                 | Method           | Start update                                                 |
-| GeneralUpdateBootstrap | Class            | Update bootstrap class                                       |
+2. 新增 Strategy（更新策略），任何人都可以在不修改源码的情况下自由扩展更新方式，不限于默认更新策略。
 
-2. Added Strategy (update strategy), which is open for everyone to freely extend the update method without modifying the source code, not limited to the default update strategy.
+3. 更新本地文件时会触发更新通知事件，明确指示待更新的文件总数与当前正在更新的文件。
 
-3. When updating local files, there will be an update notification event, clearly indicating the total number of files to update and the current file being updated.
+4. 新增更新状态：Check（检查更新）、Download（下载更新包）、UpdateFile（更新文件）、Done（更新完成）、Fail（更新失败）。开发者可直接使用这组枚举值判断当前运行状态并做相应处理。
 
-4. Added new update statuses: Check (check for updates), Download (download update package), UpdateFile (update files), Done (update completed), Fail (update failed). Developers can directly use a series of enumeration values to determine the current running status and make corresponding handling.
-
-5. Added validation for several startup configuration parameters.
+5. 新增对多个启动配置参数的校验。
 
 ```csharp
 if (args != null)
@@ -1374,7 +1327,7 @@ if (string.IsNullOrWhiteSpace(MD5))
 }
 ```
 
-6. Download update progress notification event will provide remaining download time (Remaining) and download speed (Speed).
+6. 下载更新进度通知事件将提供剩余下载时间（Remaining）与下载速度（Speed）。
 
 ```csharp
 #region Launch1
@@ -1392,9 +1345,9 @@ GeneralUpdateBootstrap bootstrap = new GeneralUpdateBootstrap();
 bootstrap.DownloadStatistics += OnDownloadStatistics;
 bootstrap.ProgressChanged += OnProgressChanged;
 bootstrap.Strategy<DefultStrategy>().
-    Option(UpdateOption.Format, "zip"). // Specify the format of the update package, currently only supports zip
-    Option(UpdateOption.MainApp, "your application name"). // Specify the name of the main application to launch after the update, no need to add .exe, just the name
-    RemoteAddress(args). // Retains the previous parameter array collection
+    Option(UpdateOption.Format, "zip"). // 指定更新包格式，当前仅支持 zip
+    Option(UpdateOption.MainApp, "your application name"). // 指定更新完成后启动的主应用程序名，无需加 .exe，仅名称
+    RemoteAddress(args). // 保留前述参数数组集合
     Launch();
 
 #endregion
@@ -1403,27 +1356,27 @@ bootstrap.Strategy<DefultStrategy>().
 
 /*
  * Launch2
- * Added a second launch method
- * Process:
- * 1. Specify the update address, e.g., https://api.com/GeneralUpdate?version=1.0.0.1, passing the current client version to the web API
- * 2. If an update is needed, the API returns all update information (refer to /Models/UpdateInfo.cs for details)
- * 3. After obtaining the update information, start an HTTP request for the update package
- * 4. Download
- * 5. Unzip
- * 6. Update local files
- * 7. Close the update program
- * 8. Start the configured main program
- * The update program must be in the same directory as the main program
+ * 新增第二种启动方式
+ * 流程：
+ * 1. 指定更新地址，如 https://api.com/GeneralUpdate?version=1.0.0.1，在 web API 中传入当前客户端版本
+ * 2. 若需要更新，API 返回全部更新信息（详见 /Models/UpdateInfo.cs）
+ * 3. 获取更新信息后，发起更新包的 HTTP 请求
+ * 4. 下载
+ * 5. 解压
+ * 6. 更新本地文件
+ * 7. 关闭更新程序
+ * 8. 启动配置的主程序
+ * 更新程序必须与主程序放在同一目录
  */
 
 // GeneralUpdateBootstrap bootstrap2 = new GeneralUpdateBootstrap();
 // bootstrap2.DownloadStatistics += OnDownloadStatistics;
 // bootstrap2.ProgressChanged += OnProgressChanged;
 // bootstrap2.Strategy<DefultStrategy>().
-//     Option(UpdateOption.Format, "zip").
-//     Option(UpdateOption.MainApp, "KGS.CPP").
-//     RemoteAddress(@"https://api.com/GeneralUpdate?version=1.0.0.1"). // Specify the update address
-//     Launch();
+//     .Option(UpdateOption.Format, "zip").
+//     .Option(UpdateOption.MainApp, "KGS.CPP").
+//     .RemoteAddress(@"https://api.com/GeneralUpdate?version=1.0.0.1"). // 指定更新地址
+//     .Launch();
 
 #endregion
 
@@ -1446,5 +1399,3 @@ private static void OnDownloadStatistics(object sender, DownloadStatisticsEventA
     Console.WriteLine($"Download speed: {e.Speed}, Remaining time: {e.Remaining.Minutes}:{e.Remaining.Seconds}");
 }
 ```
-
-Let me know if you need further assistance!
