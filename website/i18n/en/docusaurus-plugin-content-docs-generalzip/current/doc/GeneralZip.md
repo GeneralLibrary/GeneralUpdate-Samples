@@ -2,6 +2,9 @@
 sidebar_position: 11
 ---
 
+<img src="/img/generalzip_banner_light.png" alt="GeneralZip" className="banner-light" />
+<img src="/img/generalzip_banner_dark.png" alt="GeneralZip" className="banner-dark" />
+
 # GeneralZip
 
 **Namespace:** `GeneralZip`, `GeneralZip.Abstractions` | **Main Entry Points:** `GeneralZip.CompressAsync / ExtractAsync`, `GeneralZipReader`, `GeneralZipWriter` | **NuGet Package:** `GeneralZip`
@@ -12,7 +15,7 @@ sidebar_position: 11
 
 **GeneralZip** is a cross-format, encryption-capable (including Chinese national crypto), event-driven compression library for .NET. It covers a dozen-plus common archive/compression formats — ZIP, 7z, RAR, TAR, GZ, BZ2, XZ, Zstd, LZ4, Brotli, CPIO, ISO9660, and CAB — with one unified API, detecting formats automatically by magic bytes when opening an archive. The whole compress/extract pipeline is event-driven (progress, interactive password prompts, overwrite decisions, error policies), every API accepts a `CancellationToken`, and parallel compress/extract, stream-to-stream operations, and `IAsyncEnumerable` entry enumeration are supported. For encryption, it ships with WinZip AES (universal interoperability), SM4-GM (Chinese national crypto, implemented as a documented custom ZIP extension), and the SM2-GM national-crypto envelope (public-key sealing, no shared password), switchable via a single `EncryptionAlgorithm` switch. The core package has zero third-party NuGet dependencies: the SM3/SM4/SM2 cryptographic primitives and the TAR/CPIO containers are pure C# implementations locked by GB/T standard test vectors, while 7z/bzip2/xz/zstd/lz4/brotli come from an optional Rust native core that degrades gracefully when missing.
 
-:::info v2.0.0 capability highlights
+:::info v1.0.0 capability highlights
 One-line `Append` / `Remove` / `Convert`, stream-to-stream overloads, parallel compress/extract, glob entry filters, ZIP extended compression methods (BZip2/Zstd/LZMA), SM2-GM envelope encryption, a pluggable KDF registry, split-volume ZIP, Unix attributes/symlinks, the CPIO/ISO9660/CAB/Brotli formats, and the `gz` command-line tool — see the [release log](../releaselog/GeneralZipReleaselog.md) for the full list.
 :::
 
@@ -53,7 +56,7 @@ GeneralZip is a general-purpose compression component **independent of GeneralUp
 
 | Item | Description |
 | --- | --- |
-| **Version** | `2.0.0` |
+| **Version** | `1.0.0` |
 | **Target Frameworks** | `netstandard2.0`, `net8.0` (netstandard2.0 supports .NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+) |
 | **NuGet Dependencies** | Only Microsoft-maintained packages: `Microsoft.Bcl.AsyncInterfaces`, `System.Text.Json` (both netstandard2.0 only); **zero third-party NuGet dependencies in the core package** |
 | **Native Core** | Bundled Rust cdylib `generalzip_native` (provides 7z / RAR / BZ2 / XZ / ZSTD / LZ4 / Brotli); the NuGet package ships prebuilt binaries for win-x64, linux-x64, linux-musl-x64, linux-arm64, win-arm64, win-x86, osx-x64, osx-arm64 |
@@ -102,12 +105,12 @@ GeneralZip is a general-purpose compression component **independent of GeneralUp
 | BZ2 / XZ / ZSTD / LZ4 / Brotli | ✓ | ✓ | — | — | Rust native core (callback streaming, zero temp files) |
 | CPIO (newc/odc/binary) | ✓ | ✓ (newc) | — | — | In-house container (pure C#) |
 | ISO9660 (+Joliet/Rock Ridge) | ✓ | — (read-only) | — | — | In-house engine (pure C#) |
-| CAB | ✓ (NONE-stored) | — (read-only) | — | — | In-house engine (pure C#) |
+| CAB (NONE/MSZIP/LZX) | ✓ | — (read-only) | — | — | In-house engine (pure C#) |
 
 **Why some cells are "—":**
 - **RAR cannot be written** — the RAR compression algorithm is proprietary to RARLAB, and the public unrar license explicitly forbids using it to implement a compressor. Reading (including password decryption) is fully supported via the native core.
 - **TAR / GZ / BZ2 / XZ / ZSTD / LZ4 / Brotli / CPIO have no encryption column** — these format specifications have no encryption mechanism at all: there is nowhere to store KDF parameters, IVs, or authentication tags. When encryption is needed, encrypt-then-compress at the application layer, or switch to ZIP + WinZip AES / SM4-GM / SM2-GM.
-- **ISO9660 / CAB are read-only** — write support is not implemented; only NONE-stored CAB folders are readable (MSZIP/LZX compressed folders are explicitly unsupported).
+- **ISO9660 / CAB are read-only** — write support is not implemented; CAB supports NONE / MSZIP / LZX compressed folders.
 - **SM4-GM is ZIP-only by design** — ZIP's extra field mechanism naturally supports third-party extensions, and the container binary spec is fully documented in [docs/CRYPTO-SPEC.md](https://github.com/GeneralLibrary/GeneralZip/blob/main/docs/CRYPTO-SPEC.md). Injecting custom encryption into a standardized container like 7z would produce archives no other tool can open.
 - **ZipCrypto writing is off by default** — legacy 56-bit weak encryption, legacy-compatibility only; enable explicitly with `AllowWeakZipCrypto = true`.
 
@@ -680,7 +683,7 @@ NativeCoreLoader.TryLoad();
 Known limitations:
 - RAR is **read-only** — the compression algorithm is proprietary; no compliant implementation can create RAR archives
 - 7z archives do not support appending; each write produces a complete new archive
-- ISO9660 / CAB are read-only; CAB supports only NONE-stored folders (MSZIP/LZX explicitly unsupported)
+- ISO9660 / CAB are read-only; CAB supports NONE / MSZIP / LZX compressed folders
 - SM4-GM and the SM2-GM envelope are custom specifications (ZIP has no official national-crypto standard); interop is limited to this component and third parties implementing the same specs
 
 ### Performance Reference

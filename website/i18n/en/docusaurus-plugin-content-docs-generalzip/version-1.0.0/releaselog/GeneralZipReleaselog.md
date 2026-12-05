@@ -7,9 +7,23 @@ tags: [log]
 
 # 📒Release log
 
-### 📍2026-11-20 — v0.0.2-beta capability expansion (unreleased)
+### 📍2026-12-03 — v1.0.0 (first stable release)
 
-*These changes are merged to the [`main` branch of the GeneralZip repository](https://github.com/GeneralLibrary/GeneralZip) (PR #1, PR #2) and correspond to version `0.0.2-beta`; the NuGet version will be noted here once published.*
+*The first stable release, published on NuGet as [GeneralZip 1.0.0](https://www.nuget.org/packages/GeneralZip). The 0.0.2-beta capability expansion merged to `main` on 2026-11-20 was never released as a separate beta package — it ships in this release.*
+
+- **CAB compressed folders**: added MSZIP / LZX compressed folder reading (previously NONE-stored only)
+- **7z**: added streaming read/write and explicit header encryption, completing full AES-256 content + header encryption coverage
+- **RAR**: release coverage completed — the native build matrix covers RAR read across all 8 RIDs (RAR disabled on win-x86 only, due to toolchain limits)
+- **CPIO**: new odc and portable binary write variants (previously newc write only)
+- **Split-volume rewrite with per-entry encryption preservation**: the split-volume ZIP write path was rewritten; conversion/append scenarios inherit the original encryption per entry
+- **Write-side hardening**: enforced encryption / compression level / KDF correctness (P0 audit items)
+- **Interop hardening (PR #3)**: expanded 7z codec coverage, UTF-8 marshaling, real-world TAR/gzip format samples
+- **Robustness**: SharpFuzz CI fuzzing, CPIO malformed-header hardening, SM2 scalar blinding, corrupted 7z headers no longer trigger native aborts
+- **Release engineering**: NuGet.org Trusted Publishing (OIDC) with conventional-commit changelog generation; fixed Windows native build failures (llvm-mingw / dlltool); added osx-arm64 cross-compilation
+
+### 📍2026-11-20 — v0.0.2-beta capability expansion
+
+*These changes are merged to the [`main` branch of the GeneralZip repository](https://github.com/GeneralLibrary/GeneralZip) (PR #1, PR #2); they were never released as a separate beta package — they ship in v1.0.0.*
 
 - **Implicit bootstrap (breaking refactor)**: the Rust native core is now assembled automatically when `GeneralZipFormatRegistry.Default` is first constructed — the core is loaded, 7z/RAR providers are registered per capability bits, and the native codec delegates are injected; custom registries are covered by the codec router's `EnsureBridge()` fallback. `GeneralZip.Initialize()` and `GeneralZipNative.Initialize()` have been removed — use `NativeCoreLoader.TryLoad()` to probe core availability
 - **One-line archive operations**: the facade gains `Append/AppendAsync` (append entries to an existing ZIP archive), `Remove/RemoveAsync` (delete entries by name) and `Convert/ConvertAsync` (cross-format conversion) — read→rewrite semantics; converting an encrypted archive automatically inherits its algorithm and password, never silently producing a plaintext output

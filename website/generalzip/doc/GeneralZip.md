@@ -2,6 +2,9 @@
 sidebar_position: 11
 ---
 
+<img src="/img/generalzip_banner_light.png" alt="GeneralZip" className="banner-light" />
+<img src="/img/generalzip_banner_dark.png" alt="GeneralZip" className="banner-dark" />
+
 # GeneralZip
 
 **命名空间:** `GeneralZip`、`GeneralZip.Abstractions` | **主要入口:** `GeneralZip.CompressAsync / ExtractAsync`、`GeneralZipReader`、`GeneralZipWriter` | **NuGet 包:** `GeneralZip`
@@ -12,7 +15,7 @@ sidebar_position: 11
 
 **GeneralZip** 是一个跨格式、可加密（含国密）、事件驱动的 .NET 压缩组件。它用一套统一的 API 覆盖 ZIP、7z、RAR、TAR、GZ、BZ2、XZ、Zstd、LZ4、Brotli、CPIO、ISO9660、CAB 等十余种常见归档/压缩格式，打开归档时按魔数自动探测格式；压缩与解压全程提供事件系统（进度、交互式取密、覆盖决策、错误策略），全 API 支持 `CancellationToken`，并支持并行压缩/解压、流到流操作与 `IAsyncEnumerable` 条目枚举。加密方面内置 WinZip AES（通用互通）、SM4-GM 国密（文档化自定义 ZIP 扩展）与 SM2-GM 国密信封（公钥封装、无共享口令）三套方案，一个 `EncryptionAlgorithm` 开关切换。核心包零第三方 NuGet 依赖：SM3/SM4/SM2 密码学原语与 TAR/CPIO 容器为纯 C# 实现（GB/T 标准向量锁定），7z/bzip2/xz/zstd/lz4/brotli 由可选的 Rust 原生核心提供，核心缺失时优雅降级。
 
-:::info v2.0.0 新增能力速览
+:::info v1.0.0 新增能力速览
 一行式 `Append` / `Remove` / `Convert`、流到流重载、并行压缩/解压、Glob 条目过滤、ZIP 扩展压缩方法（BZip2/Zstd/LZMA）、SM2-GM 信封加密、可插拔 KDF 注册表、分卷 ZIP、Unix 属性/符号链接、CPIO/ISO9660/CAB/Brotli 格式与 `gz` 命令行工具——完整清单见[发布日志](../releaselog/GeneralZipReleaselog.md)。
 :::
 
@@ -53,7 +56,7 @@ GeneralZip 是 GeneralLibrary 家族中**独立于 GeneralUpdate** 的通用压�
 
 | 项目 | 说明 |
 | --- | --- |
-| **版本** | `2.0.0` |
+| **版本** | `1.0.0` |
 | **目标框架** | `netstandard2.0`、`net8.0`（netstandard2.0 兼容 .NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+） |
 | **NuGet 依赖** | 仅微软官方维护的包：`Microsoft.Bcl.AsyncInterfaces`、`System.Text.Json`（均仅 netstandard2.0）；**核心包零第三方 NuGet 依赖** |
 | **原生核心** | 内置 Rust cdylib `generalzip_native`（提供 7z / RAR / BZ2 / XZ / ZSTD / LZ4 / Brotli），NuGet 包捆绑 win-x64、linux-x64、linux-musl-x64、linux-arm64、win-arm64、win-x86、osx-x64、osx-arm64 八个平台的预编译产物 |
@@ -102,12 +105,12 @@ GeneralZip 是 GeneralLibrary 家族中**独立于 GeneralUpdate** 的通用压�
 | BZ2 / XZ / ZSTD / LZ4 / Brotli | ✓ | ✓ | — | — | Rust 原生核心（回调式流式转码） |
 | CPIO（newc/odc/binary） | ✓ | ✓（newc） | — | — | 自研容器（纯 C#） |
 | ISO9660（+Joliet/Rock Ridge） | ✓ | —（只读） | — | — | 自研引擎（纯 C#） |
-| CAB | ✓（NONE 存储） | —（只读） | — | — | 自研引擎（纯 C#） |
+| CAB（NONE/MSZIP/LZX） | ✓ | —（只读） | — | — | 自研引擎（纯 C#） |
 
 **部分 "—" 的原因：**
 - **RAR 不可写** —— RAR 压缩算法为 RARLAB 专有，公开的 unrar 许可证明确禁止用于实现压缩器；读取（含密码解密）由原生核心完整支持。
 - **TAR / GZ / BZ2 / XZ / ZSTD / LZ4 / Brotli / CPIO 无加密列** —— 这些格式的规范中不存在加密机制，没有存放 KDF 参数、IV 或认证标签的位置；需要加密时可在应用层"先加密后压缩"，或改用 ZIP + WinZip AES / SM4-GM / SM2-GM。
-- **ISO9660 / CAB 只读** —— 写支持未实现；CAB 仅 NONE 存储文件夹可读（MSZIP/LZX 压缩文件夹明确不支持）。
+- **ISO9660 / CAB 只读** —— 写支持未实现；CAB 支持 NONE / MSZIP / LZX 压缩文件夹读取。
 - **SM4-GM 仅落地于 ZIP 是刻意设计** —— ZIP 的 extra field 机制天生支持第三方扩展，容器二进制规范已在 [docs/CRYPTO-SPEC.md](https://github.com/GeneralLibrary/GeneralZip/blob/main/docs/CRYPTO-SPEC.md) 完整文档化；向 7z 这类标准化容器注入自定义加密会产出其他工具无法打开的归档。
 - **ZipCrypto 写入默认关闭** —— 56 位弱加密，仅限遗留兼容，需显式设置 `AllowWeakZipCrypto = true`。
 
@@ -679,7 +682,7 @@ NativeCoreLoader.TryLoad();
 已知限制：
 - RAR **仅读取**——压缩算法专有，任何合规实现均无法创建 RAR 归档
 - 7z 归档不支持追加，每次写入生成完整新包
-- ISO9660 / CAB 仅读取；CAB 仅支持 NONE 存储文件夹（MSZIP/LZX 明确不支持）
+- ISO9660 / CAB 仅读取；CAB 支持 NONE / MSZIP / LZX 压缩文件夹
 - SM4-GM 与 SM2-GM 信封为自定义规范（ZIP 无官方国密标准），互通限于本组件与实现同一规范的第三方
 
 ### 性能参考

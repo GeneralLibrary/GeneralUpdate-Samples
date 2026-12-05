@@ -7,9 +7,23 @@ tags: [log]
 
 # 📒Release log
 
-### 📍2026-11-20 — v0.0.2-beta 能力扩展（待发布）
+### 📍2026-12-03 — v1.0.0（首个正式版）
 
-*以下变更已合入 [GeneralZip 仓库](https://github.com/GeneralLibrary/GeneralZip) `main` 分支（PR #1、PR #2），对应版本为 `0.0.2-beta`；正式发布后此处将标注 NuGet 版本号。*
+*首个正式稳定版，已在 NuGet 发布 [GeneralZip 1.0.0](https://www.nuget.org/packages/GeneralZip)。2026-11-20 合入 `main` 的 0.0.2-beta 能力扩展未单独发布 beta 包，随本版本一并正式发布。*
+
+- **CAB 压缩文件夹**: 新增 MSZIP / LZX 压缩文件夹读取（此前仅 NONE 存储）
+- **7z**: 新增流式读写与显式头加密，补全 AES-256 内容加密 + 头加密完整覆盖
+- **RAR**: 发布覆盖补全——原生构建矩阵覆盖全部 8 个 RID 的 RAR 读取（仅 win-x86 因工具链限制禁用 RAR）
+- **CPIO**: 新增 odc 与 portable binary 写变体（此前仅 newc 写）
+- **分卷重写与逐条目加密保留**: 分卷 ZIP 写出链路重写；转换/追加场景逐条目继承原加密
+- **写侧加固**: 强制加密 / 压缩级别 / KDF 正确性（P0 审计项）
+- **互操作加固（PR #3）**: 7z codec 覆盖扩展、UTF-8 编组、TAR/gzip 真实世界格式样本
+- **健壮性**: SharpFuzz CI 模糊测试、CPIO 畸形头加固、SM2 标量盲化、7z 畸形头不再触发原生 abort
+- **发布工程**: NuGet.org Trusted Publishing（OIDC）+ conventional-commit changelog 自动生成；修复 Windows 原生构建失败（llvm-mingw / dlltool）；新增 osx-arm64 交叉编译
+
+### 📍2026-11-20 — v0.0.2-beta 能力扩展
+
+*以下变更已合入 [GeneralZip 仓库](https://github.com/GeneralLibrary/GeneralZip) `main` 分支（PR #1、PR #2）；该批能力未单独发布 beta 包，已随 v1.0.0 一并正式发布。*
 
 - **隐式引导（破坏性重构）**: Rust 原生核心改为在 `GeneralZipFormatRegistry.Default` 首次构造时自动装配——自动加载核心、按能力位注册 7z/RAR 提供者、注入原生编解码委托，自定义注册表场景由编解码路由 `EnsureBridge()` 兜底；`GeneralZip.Initialize()` 与 `GeneralZipNative.Initialize()` 已移除，改用 `NativeCoreLoader.TryLoad()` 探测核心可用性
 - **一行式归档操作**: 门面新增 `Append/AppendAsync`（向已有 ZIP 归档追加条目）、`Remove/RemoveAsync`（按条目名删除）、`Convert/ConvertAsync`（跨格式转换）——读出→重写语义；加密归档转换时自动继承原加密算法与口令，杜绝静默产出明文包
