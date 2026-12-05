@@ -1,16 +1,16 @@
 ---
-sidebar_position: 3
+sidebar_position: 1
 ---
 
-# GeneralUpdate.Bowl
+# Bowl
 
-**命名空间:** `GeneralUpdate.Bowl` | **主要入口:** `new BowlBootstrap().LaunchAsync(BowlContext, CancellationToken)` | **NuGet 包:** `GeneralUpdate.Bowl`
+**命名空间:** `GeneralUpdate.Bowl` | **主要入口:** `new BowlBootstrap().LaunchAsync(BowlContext, CancellationToken)` | **NuGet 包:** `GeneralUpdate.Bowl` | **独立仓库:** [GeneralLibrary/Bowl](https://github.com/GeneralLibrary/Bowl)
 
 ## 1. 组件简介
 
 ### 1.1 组件概述
 
-**GeneralUpdate.Bowl** 是升级完成后的启动守护组件（入口类 `Bowl` 自 10.5.0-rc.1 起更名为 `BowlBootstrap`）。它不负责下载、解压或替换升级包，而是在新版本文件落地后、主程序即将启动或已启动时，监控目标进程是否在启动阶段崩溃。如果捕获到崩溃，它会生成 Dump 内存快照、写出失败报告 JSON、导出系统诊断信息，并在升级模式下自动将备份目录恢复回安装目录，避免用户一直停留在不可启动的新版本上。
+**Bowl**（NuGet 包 `GeneralUpdate.Bowl`）是 GeneralLibrary 家族中**独立于 GeneralUpdate** 维护的启动守护组件——自 GeneralUpdate 11.0.0 起外置至 [GeneralLibrary/Bowl](https://github.com/GeneralLibrary/Bowl) 独立仓库维护，包含 `GeneralUpdate.Bowl` 诊断类库（.NET Standard 2.0）与 `Bowl.Host` 独立守护宿主（.NET 8）两部分。它是升级完成后的启动守护组件（入口类 `Bowl` 自 10.5.0-rc.1 起更名为 `BowlBootstrap`）。它不负责下载、解压或替换升级包，而是在新版本文件落地后、主程序即将启动或已启动时，监控目标进程是否在启动阶段崩溃。如果捕获到崩溃，它会生成 Dump 内存快照、写出失败报告 JSON、导出系统诊断信息，并在升级模式下自动将备份目录恢复回安装目录，避免用户一直停留在不可启动的新版本上。
 
 **核心能力：**
 
@@ -43,8 +43,8 @@ Bowl **不负责**下载、解压或替换升级包。它的唯一职责是：�
 
 | 项目 | 说明 |
 | --- | --- |
-| **版本** | `10.5.0` |
-| **目标框架** | `netstandard2.0`（兼容 .NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+） |
+| **版本** | 开发中（独立仓库，尚未发布正式版） |
+| **目标框架** | 类库 `netstandard2.0`（兼容 .NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+）；`Bowl.Host` 宿主 `net8.0` |
 | **依赖包** | `System.Collections.Immutable`, `System.Text.Json` |
 | **内置工具** | Windows: `procdump.exe` / `procdump64.exe` / `procdump64a.exe`；Linux: `procdump` deb/rpm 包 + `install.sh` |
 | **兼容性** | Windows（完整支持）/ Linux（deb/rpm 发行版）；其他平台抛 `PlatformNotSupportedException` |
@@ -133,7 +133,7 @@ Bowl **不负责**下载、解压或替换升级包。它的唯一职责是：�
 
 ### 4.1 组件可扩展能力总览
 
-Bowl 的主要扩展点是 `BowlContext.OnCrash` 回调。内部策略接口（`IBowlStrategy`、`ICrashReporter`、`ISystemInfoProvider`）为 internal，如需新增平台支持或自定义报告逻辑，可在 GeneralUpdate 仓库贡献代码。
+Bowl 的主要扩展点是 `BowlContext.OnCrash` 回调。内部策略接口（`IBowlStrategy`、`ICrashReporter`、`ISystemInfoProvider`）为 internal，如需新增平台支持或自定义报告逻辑，可在 [Bowl 独立仓库](https://github.com/GeneralLibrary/Bowl) 贡献代码。
 
 | 扩展点 | 类型 | 说明 |
 | --- | --- | --- |
@@ -419,4 +419,5 @@ MyApp/
 ## 相关资源
 
 - [Bowl 示例代码](https://github.com/GeneralLibrary/GeneralUpdate-Samples/tree/main/src/Bowl)
+- [Bowl 独立仓库](https://github.com/GeneralLibrary/Bowl)
 - [GeneralUpdate 仓库](https://github.com/GeneralLibrary/GeneralUpdate)

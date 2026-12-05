@@ -5,7 +5,7 @@
  *
  * Pages are grouped by role:
  *   1. Quick Start          — Beginner cookbook & Tools reference
- *   2. Components           — non-firmware component reference (Core, Bowl,
+ *   2. Components           — non-firmware component reference (Core,
  *                              Differential, Drivelution, Extension, GeneralZip)
  *   3. Help                 — operational / platform-specific guides
  *   4. Release Log          — changelog and roadmap
@@ -31,8 +31,7 @@ const sidebars = {
       collapsed: false,
       items: [
         'doc/Component Introduction',
-        'doc/GeneralUpdate.Core',
-        'doc/GeneralUpdate.Bowl',
+        'doc/GeneralUpdate.Core',
         'doc/GeneralUpdate.Differential',
         'doc/GeneralUpdate.Drivelution',
         'doc/GeneralUpdate.Extension',
@@ -42,8 +41,7 @@ const sidebars = {
           collapsible: true,
           collapsed: true,
           items: [
-            'doc/Core-flow',
-            'doc/Bowl-flow',
+            'doc/Core-flow',
             'doc/Drivelution-flow',
             'doc/Extension-flow',
           ],

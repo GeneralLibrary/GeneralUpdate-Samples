@@ -382,7 +382,7 @@ After this flow works, read these pages in order:
 
 1. [GeneralUpdate.Core](../doc/GeneralUpdate.Core): update strategies, event notifications, silent updates, and manifest-based minimal configuration
 2. [GeneralUpdate.Differential](../doc/GeneralUpdate.Differential): differential algorithms, parallel processing, and Clean/Dirty
-3. [GeneralUpdate.Bowl](../doc/GeneralUpdate.Bowl): crash monitoring, backup, and failure recovery
+3. [GeneralUpdate.Bowl](https://github.com/GeneralLibrary/Bowl): crash monitoring, backup, and failure recovery (externalized into its own repository since 11.0.0)
 4. [GeneralUpdate.Tools](/tools/quickstart/GeneralUpdate.PacketTool): complete guides for patches, hashes, OSS config, and simulation
 
 ## Installation directory notes

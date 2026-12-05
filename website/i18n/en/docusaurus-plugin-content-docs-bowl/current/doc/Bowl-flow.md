@@ -1,9 +1,9 @@
 ---
-sidebar_position: 1
+sidebar_position: 2
 sidebar_label: Bowl Execution Flow
 ---
 
-# GeneralUpdate.Bowl — Execution Flow Deep Dive
+# Bowl — Execution Flow Deep Dive
 
 > **Target Audience:** Developers who need to understand Bowl's crash surveillance mechanism
 >

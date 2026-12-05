@@ -1,9 +1,9 @@
 ---
-sidebar_position: 1
+sidebar_position: 2
 sidebar_label: Bowl 执行流程
 ---
 
-# GeneralUpdate.Bowl — 执行流程详解
+# Bowl — 执行流程详解
 
 > **目标读者：** 需要理解 Bowl 崩溃守护机制的开发者
 >

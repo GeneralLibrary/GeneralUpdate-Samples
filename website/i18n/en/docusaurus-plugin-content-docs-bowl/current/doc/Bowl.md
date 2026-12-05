@@ -1,16 +1,16 @@
 ---
-sidebar_position: 3
+sidebar_position: 1
 ---
 
-# GeneralUpdate.Bowl
+# Bowl
 
-**Namespace:** `GeneralUpdate.Bowl` | **Main Entry Point:** `new BowlBootstrap().LaunchAsync(BowlContext, CancellationToken)` | **NuGet Package:** `GeneralUpdate.Bowl`
+**Namespace:** `GeneralUpdate.Bowl` | **Main Entry Point:** `new BowlBootstrap().LaunchAsync(BowlContext, CancellationToken)` | **NuGet Package:** `GeneralUpdate.Bowl` | **Standalone Repository:** [GeneralLibrary/Bowl](https://github.com/GeneralLibrary/Bowl)
 
 ## 1. Component Overview
 
 ### 1.1 Introduction
 
-**GeneralUpdate.Bowl** is a startup watchdog component that runs after an upgrade completes (the entry class `Bowl` was renamed to `BowlBootstrap` as of 10.5.0-rc.1). It does not download, extract, or replace update packages. Instead, after new version files are deployed and the main process is about to start or has started, it monitors the target process for startup crashes. If a crash is detected, it generates a memory dump, writes a failure report JSON, exports system diagnostics, and in Upgrade mode automatically restores the backup directory to the install directory, preventing users from being stuck on a non-bootable new version.
+**Bowl** (NuGet package `GeneralUpdate.Bowl`) is a startup watchdog component maintained by the GeneralLibrary family **independently of GeneralUpdate** — externalized from the main repository into its own [GeneralLibrary/Bowl](https://github.com/GeneralLibrary/Bowl) repository as of GeneralUpdate 11.0.0. It consists of two parts: the `GeneralUpdate.Bowl` diagnostics library (.NET Standard 2.0) and the `Bowl.Host` standalone guardian host (.NET 8). It runs after an upgrade completes (the entry class `Bowl` was renamed to `BowlBootstrap` as of 10.5.0-rc.1). It does not download, extract, or replace update packages. Instead, after new version files are deployed and the main process is about to start or has started, it monitors the target process for startup crashes. If a crash is detected, it generates a memory dump, writes a failure report JSON, exports system diagnostics, and in Upgrade mode automatically restores the backup directory to the install directory, preventing users from being stuck on a non-bootable new version.
 
 **Core Capabilities:**
 
@@ -39,8 +39,8 @@ sidebar_position: 3
 
 | Item | Description |
 | --- | --- |
-| **Version** | `10.5.0` |
-| **Target Framework** | `netstandard2.0` (.NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+) |
+| **Version** | In development (standalone repository, no stable release yet) |
+| **Target Framework** | Library `netstandard2.0` (.NET Framework 4.6.1+ / .NET Core 2.0+ / .NET 5+); `Bowl.Host` host `net8.0` |
 | **Dependencies** | `System.Collections.Immutable`, `System.Text.Json` |
 | **Bundled Tools** | Windows: `procdump.exe` / `procdump64.exe` / `procdump64a.exe`; Linux: `procdump` deb/rpm + `install.sh` |
 | **Compatibility** | Windows (full) / Linux (deb/rpm distros); other platforms throw `PlatformNotSupportedException` |
@@ -120,7 +120,7 @@ sidebar_position: 3
 
 ### 4.1 Extension Points Overview
 
-Bowl's primary extension point is the `BowlContext.OnCrash` callback. Internal strategy interfaces (`IBowlStrategy`, `ICrashReporter`, `ISystemInfoProvider`) are internal; contribute to the GeneralUpdate repository for new platform support or custom report logic.
+Bowl's primary extension point is the `BowlContext.OnCrash` callback. Internal strategy interfaces (`IBowlStrategy`, `ICrashReporter`, `ISystemInfoProvider`) are internal; contribute to the [standalone Bowl repository](https://github.com/GeneralLibrary/Bowl) for new platform support or custom report logic.
 
 | Extension Point | Type | Description |
 | --- | --- | --- |
@@ -360,4 +360,5 @@ MyApp/
 ## Related Resources
 
 - [Bowl Sample Code](https://github.com/GeneralLibrary/GeneralUpdate-Samples/tree/main/src/Bowl)
+- [Bowl Standalone Repository](https://github.com/GeneralLibrary/Bowl)
 - [GeneralUpdate Repository](https://github.com/GeneralLibrary/GeneralUpdate)

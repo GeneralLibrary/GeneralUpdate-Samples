@@ -82,7 +82,7 @@ const config = {
         // 启用英文与中文分词（中文基于 nodejieba）
         language: ['en', 'zh'],
         // 覆盖所有 docs 实例的路由（默认只索引 "docs"）
-        docsRouteBasePath: ['docs', 'zip', 'maui', 'avalonia', 'tools', 'agent-skills', 'spacestation'],
+        docsRouteBasePath: ['docs', 'zip', 'bowl', 'maui', 'avalonia', 'tools', 'agent-skills', 'spacestation'],
         // 仅索引 docs（默认），不索引独立页面
         indexPages: false,
       },
@@ -95,6 +95,23 @@ const config = {
         path: 'generalzip',
         routeBasePath: 'zip',
         sidebarPath: './sidebars.generalzip.js',
+        editUrl:
+          'https://github.com/GeneralLibrary/GeneralUpdate-Samples/tree/main/website',
+        versions: {
+          current: {
+            label: 'Next',
+          },
+        },
+      },
+    ],
+    // ── Bowl 独立 docs 实例（独立版本线）──────────────────────────
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'bowl',
+        path: 'bowl',
+        routeBasePath: 'bowl',
+        sidebarPath: './sidebars.bowl.js',
         editUrl:
           'https://github.com/GeneralLibrary/GeneralUpdate-Samples/tree/main/website',
         versions: {
@@ -206,6 +223,7 @@ const config = {
             groups: [
               { label: 'GeneralUpdate', docsPluginId: 'default', basePath: '/docs' },
               { label: 'GeneralZip', docsPluginId: 'generalzip', basePath: '/zip' },
+              { label: 'Bowl', docsPluginId: 'bowl', basePath: '/bowl', showCurrentVersion: true },
               { label: 'GeneralUpdate.Maui', docsPluginId: 'gumaui', basePath: '/maui' },
               { label: 'GeneralUpdate.Avalonia', docsPluginId: 'guavalonia', basePath: '/avalonia' },
               { label: 'GeneralUpdate.Tools', docsPluginId: 'tools', basePath: '/tools', showCurrentVersion: true },

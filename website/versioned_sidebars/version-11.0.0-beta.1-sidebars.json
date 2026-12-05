@@ -15,7 +15,6 @@
       "items": [
         "doc/Component Introduction",
         "doc/GeneralUpdate.Core",
-        "doc/GeneralUpdate.Bowl",
         "doc/GeneralUpdate.Differential",
         "doc/GeneralUpdate.Drivelution",
         "doc/GeneralUpdate.Extension",
@@ -26,7 +25,6 @@
           "collapsed": true,
           "items": [
             "doc/Core-flow",
-            "doc/Bowl-flow",
             "doc/Drivelution-flow",
             "doc/Extension-flow"
           ]

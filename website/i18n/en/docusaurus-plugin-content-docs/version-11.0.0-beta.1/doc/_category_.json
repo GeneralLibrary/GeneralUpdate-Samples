@@ -3,6 +3,6 @@
   "position": 2,
   "link": {
     "type": "generated-index",
-    "description": "GeneralLibrary component reference — covering the seven non-firmware components Core, Bowl, Differential, Drivelution, Extension, Avalonia.Android, and Maui.Android, plus the general-purpose compression component GeneralZip."
+    "description": "GeneralLibrary component reference — covering the six non-firmware components Core, Differential, Drivelution, Extension, Avalonia.Android, and Maui.Android, plus the general-purpose compression component GeneralZip."
   }
 }
