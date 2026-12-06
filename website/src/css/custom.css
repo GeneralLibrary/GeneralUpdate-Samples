@@ -68,37 +68,11 @@ html[data-theme='dark'] img.banner-light {
   background-color: #0f0b1a;
   border-top: 1px solid rgba(93, 173, 226, 0.15);
 }
-[data-theme='dark'] .featuresSection {
-  background: linear-gradient(180deg, #1a1130 0%, #0f0b1a 100%);
-}
-[data-theme='dark'] .featureCard {
-  background: #1a1130;
-  border-color: rgba(93, 173, 226, 0.3);
-  box-shadow: 8px 8px 0 rgba(93, 173, 226, 0.12);
-}
-[data-theme='dark'] .featureCard:hover {
-  box-shadow: 12px 12px 0 rgba(93, 173, 226, 0.22);
-  border-color: #5dade2;
-}
-[data-theme='dark'] .cardTitle { color: #e0e8f0; }
-[data-theme='dark'] .cardDesc { color: #98b8d8; }
-[data-theme='dark'] .sectionTitle { color: #e0e8f0; }
-[data-theme='dark'] .techSection { background: #0f0b1a; }
-[data-theme='dark'] .techTitle { color: #e0e8f0; }
-[data-theme='dark'] .techBadge {
-  background: #1a1130;
-  box-shadow: 4px 4px 0 rgba(93, 173, 226, 0.15);
-}
-[data-theme='dark'] .techBadge:hover {
-  box-shadow: 6px 6px 0 rgba(93, 173, 226, 0.25);
-}
-
 /* ── Smooth Theme Transitions ──────────────────────────────────── */
-.cosmicHero, .cosmicHero *,
-.featuresSection, .featuresSection *,
-.techSection, .techSection *,
-.navbar, .footer,
-.markdown, .markdown * {
+.navbar,
+.footer,
+.markdown,
+.markdown * {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 

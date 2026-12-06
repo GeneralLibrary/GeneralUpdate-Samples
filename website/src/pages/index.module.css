@@ -1,623 +1,977 @@
 /**
- * Cosmic Pixel Art Homepage Styles
+ * Homepage — 参照 avaloniaui.net 的卡片化设计 · 精修版
+ *
+ * 高级感来源：
+ *   1. 多层渐变光影：基础对角渐变之上叠加 2~3 个大光斑 + 顶部高光内描边 + 极淡网格纹理
+ *   2. 阴影体系：渐变卡大柔影 / 卡片双层影 / 按钮彩色微影 / 终端深影，全部带 inset 高光
+ *   3. 间距节奏：区块大留白（6rem），卡内 8px 基线，标题紧字距（-0.02em 以下）
+ *   4. 微细节：毛玻璃 chips（blur+saturate+inset 高光）、macOS 三色终端点、
+ *      命令语法双色、渐变图标容器、eyebrow 短线
  */
 
-/* ============================================
-   COSMIC HERO SECTION
-   ============================================ */
+/* ============================================================
+   页面容器：暖灰白底衬托白卡（深色主题交给站点底色）
+   ============================================================ */
 
-.cosmicHero {
+.pageWrap {
+  padding: 1.25rem 0 0;
+}
+
+:global(html[data-theme="light"]) .pageWrap {
+  background: #f7f6f2;
+}
+
+/* ============================================================
+   Hero：蓝色渐变大圆角卡（多层光影精修）
+   ============================================================ */
+
+.heroShell {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.hero {
   position: relative;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
-  background: linear-gradient(180deg, #1a0f2e 0%, #2d1b4e 25%, #1f1539 50%, #2d1b4e 75%, #1a0f2e 100%);
-}
-
-.cosmicBackground {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-/* Multi-layered animated starfield */
-.stars {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-
-.stars::before,
-.stars::after {
-  content: '';
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-
-.stars::before {
-  background-image:
-    radial-gradient(2px 2px at 10% 20%, #fff, transparent),
-    radial-gradient(2px 2px at 90% 80%, #c3d9f0, transparent),
-    radial-gradient(1px 1px at 50% 50%, #fff, transparent),
-    radial-gradient(1px 1px at 30% 70%, #e6f2ff, transparent),
-    radial-gradient(2px 2px at 70% 30%, #fff, transparent),
-    radial-gradient(1px 1px at 85% 15%, #c3d9f0, transparent),
-    radial-gradient(1px 1px at 20% 90%, #fff, transparent),
-    radial-gradient(2px 2px at 60% 60%, #e6f2ff, transparent),
-    radial-gradient(1px 1px at 40% 10%, #fff, transparent),
-    radial-gradient(1px 1px at 15% 45%, #c3d9f0, transparent),
-    radial-gradient(1px 1px at 25% 85%, #fff, transparent),
-    radial-gradient(2px 2px at 75% 55%, #e6f2ff, transparent),
-    radial-gradient(1px 1px at 45% 35%, #fff, transparent),
-    radial-gradient(1px 1px at 65% 75%, #c3d9f0, transparent),
-    radial-gradient(2px 2px at 35% 25%, #fff, transparent);
-  background-size: 300% 300%;
-  animation: twinkle 15s ease-in-out infinite;
-}
-
-.stars::after {
-  background-image:
-    radial-gradient(3px 3px at 15% 15%, rgba(255, 255, 255, 0.6), transparent),
-    radial-gradient(2px 2px at 80% 70%, rgba(195, 217, 240, 0.6), transparent),
-    radial-gradient(2px 2px at 55% 40%, rgba(255, 255, 255, 0.6), transparent),
-    radial-gradient(3px 3px at 25% 60%, rgba(230, 242, 255, 0.6), transparent),
-    radial-gradient(2px 2px at 95% 25%, rgba(255, 255, 255, 0.6), transparent),
-    radial-gradient(2px 2px at 5% 85%, rgba(195, 217, 240, 0.6), transparent);
-  background-size: 200% 200%;
-  animation: twinkle 10s ease-in-out infinite reverse;
-}
-
-@keyframes twinkle {
-  0%, 100% {
-    opacity: 0.4;
-    background-position: 0% 0%;
-  }
-  50% {
-    opacity: 0.9;
-    background-position: 100% 100%;
-  }
-}
-
-/* Pixel celestial bodies */
-.planets {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-}
-
-/* Round pixel art Earth */
-.planets::before {
-  content: '';
-  position: absolute;
-  top: 15%;
-  right: 12%;
-  width: 80px;
-  height: 80px;
-  background: 
-    radial-gradient(circle at 30% 30%, #6fb85e 15%, transparent 16%),
-    radial-gradient(circle at 50% 70%, #6fb85e 12%, transparent 13%),
-    radial-gradient(circle at 70% 45%, #6fb85e 18%, transparent 19%),
-    radial-gradient(circle at 60% 20%, #6fb85e 8%, transparent 9%),
-    radial-gradient(circle at 25% 65%, #6fb85e 10%, transparent 11%),
-    radial-gradient(circle at 75% 75%, #6fb85e 14%, transparent 15%),
-    radial-gradient(ellipse 100% 100% at 50% 50%, #4a90e2 0%, #5ba3f5 50%, #3a7bc8 100%);
-  border-radius: 50%;
-  box-shadow:
-    inset -10px -10px 25px rgba(0, 0, 0, 0.3),
-    inset 8px 8px 20px rgba(255, 255, 255, 0.15),
-    0 0 40px rgba(74, 144, 226, 0.4),
-    0 0 60px rgba(74, 144, 226, 0.2);
-  animation: float 8s ease-in-out infinite, earthRotate 60s linear infinite;
-  opacity: 0.9;
-}
-
-@keyframes earthRotate {
-  from {
-    background-position: 0 0, 10px 10px, 20px 5px, 15px 2px, 5px 12px, 18px 15px, 0 0;
-  }
-  to {
-    background-position: 80px 0, 90px 10px, 100px 5px, 95px 2px, 85px 12px, 98px 15px, 0 0;
-  }
-}
-
-/* Round pixel art Moon */
-.planets::after {
-  content: '';
-  position: absolute;
-  bottom: 25%;
-  left: 8%;
-  width: 60px;
-  height: 60px;
+  isolation: isolate;
+  border-radius: 28px;
+  padding: 5.75rem 3rem 4.75rem;
   background:
-    radial-gradient(circle at 35% 30%, #b8b8b8 8%, transparent 9%),
-    radial-gradient(circle at 60% 50%, #b8b8b8 12%, transparent 13%),
-    radial-gradient(circle at 25% 65%, #b8b8b8 6%, transparent 7%),
-    radial-gradient(circle at 70% 25%, #b8b8b8 5%, transparent 6%),
-    radial-gradient(circle at 45% 75%, #b8b8b8 9%, transparent 10%),
-    radial-gradient(ellipse 100% 100% at 50% 50%, #e8e8e8 0%, #d4d4d4 60%, #c0c0c0 100%);
-  border-radius: 50%;
+    radial-gradient(
+      52rem 30rem at 84% -16%,
+      rgba(133, 197, 235, 0.5),
+      transparent 64%
+    ),
+    radial-gradient(
+      46rem 30rem at 6% 116%,
+      rgba(9, 40, 66, 0.72),
+      transparent 62%
+    ),
+    radial-gradient(
+      64rem 40rem at 52% 26%,
+      rgba(84, 164, 219, 0.32),
+      transparent 72%
+    ),
+    linear-gradient(126deg, #12395c 0%, #1d5e90 46%, #2f83b9 76%, #4599cd 100%);
   box-shadow:
-    inset -8px -8px 20px rgba(0, 0, 0, 0.25),
-    inset 6px 6px 15px rgba(255, 255, 255, 0.2),
-    0 0 30px rgba(232, 232, 232, 0.5),
-    0 0 50px rgba(232, 232, 232, 0.3);
-  animation: float 10s ease-in-out infinite;
-  animation-delay: 1.5s;
-  opacity: 0.85;
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 24px 70px -20px rgba(16, 50, 82, 0.42),
+    0 6px 22px -8px rgba(16, 50, 82, 0.28);
 }
 
-@keyframes float {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(10px, -25px, 0);
-  }
+:global(html[data-theme="dark"]) .hero {
+  background:
+    radial-gradient(
+      52rem 30rem at 84% -16%,
+      rgba(120, 180, 222, 0.28),
+      transparent 64%
+    ),
+    radial-gradient(
+      46rem 30rem at 6% 116%,
+      rgba(6, 26, 44, 0.8),
+      transparent 62%
+    ),
+    radial-gradient(
+      64rem 40rem at 52% 26%,
+      rgba(52, 130, 185, 0.22),
+      transparent 72%
+    ),
+    linear-gradient(126deg, #0d2b46 0%, #144d79 46%, #1e679c 76%, #2e86c1 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 70px -20px rgba(0, 0, 0, 0.5),
+    0 6px 22px -8px rgba(0, 0, 0, 0.35);
 }
 
-/* Pixel art Satellite */
-.satellite {
+/* 渐变卡上的极淡网格纹理，向下渐隐 */
+.hero::after {
+  content: "";
   position: absolute;
-  top: 35%;
-  left: 18%;
-  width: 6px;
-  height: 6px;
-  background: #c0c0c0;
-  box-shadow:
-    /* Satellite body */
-    0 0 0 6px #a8a8a8,
-    6px 0 0 6px #c0c0c0,
-    12px 0 0 6px #a8a8a8,
-    18px 0 0 6px #c0c0c0,
-    0 6px 0 6px #c0c0c0,
-    6px 6px 0 6px #ffcc00,
-    12px 6px 0 6px #ffcc00,
-    18px 6px 0 6px #c0c0c0,
-    0 12px 0 6px #a8a8a8,
-    6px 12px 0 6px #c0c0c0,
-    12px 12px 0 6px #a8a8a8,
-    18px 12px 0 6px #c0c0c0,
-    /* Solar panels - left */
-    -18px 6px 0 6px #4a90e2,
-    -12px 6px 0 6px #3a7bc8,
-    -6px 6px 0 6px #4a90e2,
-    /* Solar panels - right */
-    24px 6px 0 6px #4a90e2,
-    30px 6px 0 6px #3a7bc8,
-    36px 6px 0 6px #4a90e2,
-    /* Antenna */
-    6px -6px 0 6px #c0c0c0,
-    12px -6px 0 6px #c0c0c0,
-    /* Glow */
-    0 0 20px rgba(255, 204, 0, 0.3);
-  animation: satelliteOrbit 15s linear infinite;
-  opacity: 0.9;
-  z-index: 5;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(
+    90rem 46rem at 50% -4%,
+    #000 24%,
+    transparent 74%
+  );
+  mask-image: radial-gradient(
+    90rem 46rem at 50% -4%,
+    #000 24%,
+    transparent 74%
+  );
+  pointer-events: none;
 }
 
-@keyframes satelliteOrbit {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  25% {
-    transform: translate3d(60px, -30px, 0) rotate(90deg);
-  }
-  50% {
-    transform: translate3d(80px, 20px, 0) rotate(180deg);
-  }
-  75% {
-    transform: translate3d(40px, 50px, 0) rotate(270deg);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) rotate(360deg);
-  }
-}
-
-/* Shooting star animation */
-.shootingStar {
-  position: absolute;
-  top: 20%;
-  right: 10%;
-  width: 4px;
-  height: 4px;
-  background: #fff;
-  box-shadow:
-    0 0 0 4px #fff,
-    4px 4px 0 4px rgba(255, 255, 255, 0.9),
-    8px 8px 0 4px rgba(255, 255, 255, 0.7),
-    12px 12px 0 4px rgba(255, 255, 255, 0.5),
-    16px 16px 0 4px rgba(255, 255, 255, 0.3),
-    20px 20px 0 4px rgba(255, 255, 255, 0.1),
-    0 0 15px rgba(255, 255, 255, 0.8);
-  animation: shootingStar 6s ease-in infinite;
-  opacity: 0;
-}
-
-.shootingStar2 {
-  position: absolute;
-  top: 30%;
-  right: 10%;
-  width: 4px;
-  height: 4px;
-  background: #fff;
-  box-shadow:
-    0 0 0 4px #fff,
-    4px 4px 0 4px rgba(255, 255, 255, 0.9),
-    8px 8px 0 4px rgba(255, 255, 255, 0.7),
-    12px 12px 0 4px rgba(255, 255, 255, 0.5),
-    16px 16px 0 4px rgba(255, 255, 255, 0.3),
-    20px 20px 0 4px rgba(255, 255, 255, 0.1),
-    0 0 15px rgba(255, 255, 255, 0.8);
-  animation: shootingStar 6s ease-in infinite;
-  animation-delay: 3s;
-  opacity: 0;
-}
-
-.shootingStar3 {
-  position: absolute;
-  top: 60%;
-  right: 10%;
-  width: 4px;
-  height: 4px;
-  background: #fff;
-  box-shadow:
-    0 0 0 4px #fff,
-    4px 4px 0 4px rgba(255, 255, 255, 0.9),
-    8px 8px 0 4px rgba(255, 255, 255, 0.7),
-    12px 12px 0 4px rgba(255, 255, 255, 0.5),
-    16px 16px 0 4px rgba(255, 255, 255, 0.3),
-    20px 20px 0 4px rgba(255, 255, 255, 0.1),
-    0 0 15px rgba(255, 255, 255, 0.8);
-  animation: shootingStar 6s ease-in infinite;
-  animation-delay: 5.5s;
-  opacity: 0;
-}
-
-@keyframes shootingStar {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(45deg);
-  }
-  5% {
-    opacity: 1;
-  }
-  15% {
-    opacity: 1;
-    transform: translate3d(-300px, 300px, 0) rotate(45deg);
-  }
-  20% {
-    opacity: 0;
-    transform: translate3d(-400px, 400px, 0) rotate(45deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(-400px, 400px, 0) rotate(45deg);
-  }
-}
-
-/* Hero content */
-.heroContent {
+.heroInner {
   position: relative;
-  z-index: 10;
-  text-align: center;
-  padding: 2rem;
-  max-width: 900px;
-}
-
-/* Pixel art logo */
-/* Title */
-.cosmicTitle {
-  font-size: 4rem;
-  font-weight: 900;
-  color: #f0f4f8;
-  margin: 0 0 1rem;
-  text-transform: uppercase;
-  letter-spacing: 4px;
-  text-shadow:
-    0 0 25px rgba(139, 172, 229, 0.6),
-    0 0 45px rgba(139, 172, 229, 0.4),
-    4px 4px 0 rgba(0, 0, 0, 0.3);
-  font-family: 'Courier New', monospace;
-}
-
-.cosmicSubtitle {
-  font-size: 1.3rem;
-  color: #b8d4f1;
-  margin-bottom: 3rem;
-  font-weight: 300;
-  letter-spacing: 1px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-/* Action buttons */
-.actionButtons {
+  z-index: 1;
   display: flex;
-  gap: 1.5rem;
-  justify-content: center;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
-.primaryBtn,
-.secondaryBtn {
-  font-family: 'Courier New', monospace;
-  font-size: 1.1rem;
-  font-weight: bold;
-  padding: 16px 32px;
-  border: 4px solid;
-  text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  transition: all 0.2s ease;
-  position: relative;
+.eyebrowBadge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.55rem;
+  padding: 0.42rem 1.05rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.95);
 }
 
-.primaryBtn {
-  background: #6b9bd1;
+.eyebrowBadge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+.heroTitle {
+  max-width: 940px;
+  margin: 1.6rem 0 0;
+  font-size: clamp(2.55rem, 5.6vw, 4.1rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
   color: #fff;
-  border-color: #5a8ac4;
-  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.25);
+  text-wrap: balance;
 }
 
-.primaryBtn:hover {
-  background: #5a8ac4;
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.25);
+.heroSubtitle {
+  max-width: 640px;
+  margin: 1.3rem 0 0;
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.78);
+  text-wrap: pretty;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+  margin-top: 2.4rem;
+}
+
+/* ============================================================
+   胶囊按钮体系（radius 999px + › 箭头 + 微影）
+   ============================================================ */
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.62rem 1.45rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.cta:active {
+  transform: scale(0.98);
+}
+
+.ctaArrow {
+  font-size: 1.1em;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.cta:hover .ctaArrow {
+  transform: translateX(3px);
+}
+
+/* 白底深字：用于渐变卡 / 深色卡之上 */
+.ctaPrimary {
+  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: #12395c;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 22px -10px rgba(9, 32, 54, 0.55);
+}
+
+.ctaPrimary:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(255, 255, 255, 0.92);
+  color: #12395c;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 26px -10px rgba(9, 32, 54, 0.6);
+}
+
+/* 深底白字：用于浅色页面底 / 白卡之上 */
+.ctaDark {
+  background: #0f1222;
+  border: 1px solid #0f1222;
   color: #fff;
+  box-shadow: 0 8px 22px -10px rgba(15, 18, 34, 0.55);
 }
 
-.primaryBtn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+.ctaDark:hover {
+  background: #232a45;
+  border-color: #232a45;
+  color: #fff;
+  text-decoration: none;
 }
 
-.secondaryBtn {
+/* 描边胶囊（浅底上下文） */
+.ctaGhost {
   background: transparent;
-  color: #8bb4e5;
-  border-color: #8bb4e5;
-  box-shadow: 6px 6px 0 rgba(139, 180, 229, 0.2);
+  border: 1px solid var(--ifm-color-emphasis-300);
+  color: var(--ifm-font-color-base);
 }
 
-.secondaryBtn:hover {
-  background: rgba(139, 180, 229, 0.15);
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 rgba(139, 180, 229, 0.3);
-  color: #8bb4e5;
+.ctaGhost:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+  text-decoration: none;
 }
 
-.secondaryBtn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 rgba(52, 152, 219, 0.2);
+/* 描边白胶囊：用于渐变卡 / 深色卡之上 */
+.ctaGhostLight {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #fff;
 }
 
-.btnIcon {
-  font-size: 1.2rem;
-  display: inline-block;
+.ctaGhostLight:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.65);
+  color: #fff;
+  text-decoration: none;
 }
 
-/* ============================================
-   FEATURES SECTION
-   ============================================ */
-
-.featuresSection {
-  padding: 6rem 0;
-  background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+.ctaSmall {
+  padding: 0.5rem 1.2rem;
+  font-size: 0.9rem;
 }
 
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
+/* ============================================================
+   产品矩阵 chip 行：渐变卡上的毛玻璃胶囊
+   ============================================================ */
+
+.matrixChips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 3rem;
+  max-width: 920px;
+}
+
+.matrixChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.46rem 0.75rem 0.46rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 10px -2px rgba(9, 32, 54, 0.25);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #fff;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.matrixChip:hover {
+  background: rgba(255, 255, 255, 0.17);
+  border-color: rgba(255, 255, 255, 0.5);
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 6px 16px -4px rgba(9, 32, 54, 0.35);
+}
+
+.chipBadge {
+  padding: 0.12rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.95);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   支持平台条：容器化胶囊
+   ============================================================ */
+
+.platformRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem 1.3rem;
+  margin-top: 2.6rem;
+  padding: 0.8rem 1.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.platformItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.platformDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  opacity: 0.9;
+}
+
+/* ============================================================
+   产品矩阵卡片区
+   ============================================================ */
+
+.products {
+  padding: 5rem 0 3rem;
 }
 
 .sectionHeader {
+  max-width: 680px;
+  margin: 0 auto 3.25rem;
   text-align: center;
-  margin-bottom: 4rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ifm-color-primary);
+}
+
+.eyebrow::before,
+.eyebrow::after {
+  content: "";
+  width: 20px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ifm-color-primary) 55%, transparent);
 }
 
 .sectionTitle {
-  font-size: 2.5rem;
-  font-weight: 900;
-  color: #2c3e50;
-  text-transform: uppercase;
-  letter-spacing: 3px;
-  margin-bottom: 1rem;
-  font-family: 'Courier New', monospace;
+  margin: 0 0 0.9rem;
+  font-size: clamp(1.95rem, 3.9vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--ifm-font-color-base);
+  text-wrap: balance;
 }
 
-.titleUnderline {
-  width: 100px;
-  height: 8px;
-  background: linear-gradient(90deg, #3498db, #9b59b6, #e74c3c);
-  margin: 0 auto;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+.sectionSubtitle {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ifm-color-emphasis-600);
 }
 
-.featureGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
-}
+/* ── 旗舰卡：GeneralUpdate（深色近黑大圆角卡） ─────────── */
 
-.featureCard {
-  background: #fff;
-  border: 4px solid #2c3e50;
-  padding: 2.5rem;
-  text-decoration: none;
-  color: inherit;
+.flagshipCard {
   position: relative;
-  transition: all 0.3s ease;
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.1);
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 2.75rem;
+  align-items: center;
+  margin-bottom: 1.75rem;
+  padding: 3rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  background:
+    radial-gradient(
+      46rem 26rem at 94% -12%,
+      rgba(93, 173, 226, 0.14),
+      transparent 62%
+    ),
+    radial-gradient(
+      30rem 22rem at -6% 112%,
+      rgba(93, 173, 226, 0.07),
+      transparent 60%
+    ),
+    #0f1222;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 18px 50px -22px rgba(15, 18, 34, 0.5);
 }
 
-.featureCard:hover {
-  transform: translate(-4px, -4px);
-  box-shadow: 12px 12px 0 rgba(0, 0, 0, 0.15);
-  border-color: #3498db;
+.flagshipHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.95rem;
+  margin-bottom: 1.25rem;
 }
 
 .cardIcon {
-  font-size: 3.5rem;
-  margin-bottom: 1.5rem;
-  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.1));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border: 1px solid
+    color-mix(in srgb, var(--ifm-color-primary) 22%, transparent);
+  border-radius: 15px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ifm-color-primary) 14%, transparent),
+    color-mix(in srgb, var(--ifm-color-primary) 4%, transparent)
+  );
+  color: var(--ifm-color-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.cardTitle {
-  font-size: 1.5rem;
-  font-weight: 900;
-  color: #2c3e50;
-  margin-bottom: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-family: 'Courier New', monospace;
+.flagshipCard .cardIcon {
+  border-color: rgba(127, 188, 228, 0.32);
+  background: linear-gradient(
+    135deg,
+    rgba(93, 173, 226, 0.22),
+    rgba(93, 173, 226, 0.06)
+  );
+  color: #7fbce4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.cardIcon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.cardName {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ifm-font-color-base);
+}
+
+.flagshipCard .cardName {
+  color: #fff;
+}
+
+.versionBadge {
+  padding: 0.18rem 0.68rem;
+  border: 1px solid rgba(46, 134, 193, 0.35);
+  border: 1px solid
+    color-mix(in srgb, var(--ifm-color-primary) 35%, transparent);
+  border-radius: 999px;
+  background: rgba(46, 134, 193, 0.08);
+  background: color-mix(in srgb, var(--ifm-color-primary) 8%, transparent);
+  color: var(--ifm-color-primary);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.flagshipCard .versionBadge {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #fff;
 }
 
 .cardDesc {
-  font-size: 1rem;
-  color: #5a6c7d;
-  line-height: 1.6;
+  margin: 0 0 1.45rem;
+  font-size: 0.97rem;
+  line-height: 1.75;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.flagshipCard .cardDesc {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.bulletList {
+  margin: 0 0 1.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.bulletList li {
+  position: relative;
+  margin-bottom: 0.7rem;
+  padding-left: 1.7rem;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.flagshipCard .bulletList li {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.bulletList li:last-child {
   margin-bottom: 0;
 }
 
-.cardArrow {
+.bulletList li::before {
+  content: "✓";
   position: absolute;
-  bottom: 1.5rem;
-  right: 1.5rem;
-  font-size: 2rem;
-  color: #3498db;
-  transition: transform 0.3s ease;
+  left: 0;
+  font-weight: 700;
+  color: var(--ifm-color-primary);
 }
 
-.featureCard:hover .cardArrow {
-  transform: translateX(8px);
+.flagshipCard .bulletList li::before {
+  color: #7fbce4;
 }
 
-/* ============================================
-   TECH STACK SECTION
-   ============================================ */
-
-.techSection {
-  padding: 4rem 0 6rem;
-  background: #f8f9fa;
-}
-
-.techTitle {
-  text-align: center;
-  font-size: 1.8rem;
-  font-weight: 900;
-  color: #2c3e50;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  margin-bottom: 2.5rem;
-  font-family: 'Courier New', monospace;
-}
-
-.techGrid {
+.flagshipActions {
   display: flex;
-  justify-content: center;
-  gap: 1.5rem;
   flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
-.techBadge {
+/* ── 仿终端安装块 ─────────────────────────────────────── */
+
+.terminal {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #1a1f36, #131728);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 44px -16px rgba(0, 0, 0, 0.55);
+}
+
+.terminalBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.terminalDot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.terminalDotR {
+  background: #ff5f57;
+}
+
+.terminalDotY {
+  background: #febc2e;
+}
+
+.terminalDotG {
+  background: #28c840;
+}
+
+.terminalTitle {
+  margin-left: auto;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.terminalBody {
+  margin: 0;
+  padding: 1.1rem 1.15rem;
+  /* 抵消 Infima 全局 pre 背景（浅色主题下会盖住 .terminal 的深色底） */
+  background: none;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: #e6edf3;
+}
+
+/* 抵消 Infima 全局 inline-code 样式（浅色主题下会把命令文字染成浅色） */
+.terminalBody code {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.terminalPrompt {
+  color: #5f9ec7;
+  user-select: none;
+}
+
+.terminalCmd {
+  color: #e6edf3;
+}
+
+.terminalPkg {
+  color: #85c5eb;
+}
+
+/* ── 标准产品卡：每卡独占一行的横向布局 ───────────────── */
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.1rem;
+}
+
+.productCard {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1.6rem;
+  padding: 1.55rem 2.1rem;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 20px;
+  background: #fff;
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+:global(html[data-theme="dark"]) .productCard {
+  background: var(--ifm-background-surface-color);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.productCard:hover {
+  border-color: rgba(46, 134, 193, 0.5);
+  border-color: color-mix(in srgb, var(--ifm-color-primary) 50%, transparent);
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow:
+    0 14px 34px -14px
+      color-mix(in srgb, var(--ifm-color-primary) 22%, transparent),
+    0 4px 12px -4px rgba(16, 50, 82, 0.08);
+}
+
+.productCard:hover .cardIcon {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 6px 14px -6px
+      color-mix(in srgb, var(--ifm-color-primary) 40%, transparent);
+}
+
+/* 名称 + 版本徽标：固定宽度列，徽标统一在名称下方，全行卡片节奏一致 */
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0;
+  flex: 0 0 250px;
+}
+
+.productCard .cardName {
+  font-size: 1.1rem;
+}
+
+.productCard .cardDesc {
+  flex: 1;
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.7;
+}
+
+.cardMore {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
-  background: #fff;
-  border: 3px solid;
-  font-family: 'Courier New', monospace;
-  font-weight: bold;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
-  transition: all 0.2s ease;
+  gap: 0.35rem;
+  margin-top: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ifm-color-primary);
 }
 
-.techBadge:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.15);
+.productCard .cardMore {
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
-.techDot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  box-shadow: 0 0 8px currentColor;
+.cardMoreArrow {
+  transition: transform 0.2s ease;
 }
 
-/* ============================================
-   RESPONSIVE DESIGN
-   ============================================ */
+.productCard:hover .cardMoreArrow {
+  transform: translateX(3px);
+}
 
-@media screen and (max-width: 996px) {
-  .cosmicHero {
-    min-height: 80vh;
+/* ============================================================
+   底部 CTA：与 Hero 同款蓝色渐变大圆角卡（含网格纹理）
+   ============================================================ */
+
+.footerCta {
+  padding: 1.5rem 1.25rem 3.25rem;
+}
+
+.footerCtaInner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 4.75rem 2rem;
+  border-radius: 28px;
+  text-align: center;
+  background:
+    radial-gradient(
+      52rem 30rem at 16% -16%,
+      rgba(133, 197, 235, 0.5),
+      transparent 64%
+    ),
+    radial-gradient(
+      46rem 30rem at 94% 116%,
+      rgba(9, 40, 66, 0.72),
+      transparent 62%
+    ),
+    linear-gradient(126deg, #143d5e 0%, #1d5e90 46%, #2f83b9 76%, #4599cd 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 24px 70px -20px rgba(16, 50, 82, 0.42),
+    0 6px 22px -8px rgba(16, 50, 82, 0.28);
+}
+
+:global(html[data-theme="dark"]) .footerCtaInner {
+  background:
+    radial-gradient(
+      52rem 30rem at 16% -16%,
+      rgba(120, 180, 222, 0.28),
+      transparent 64%
+    ),
+    radial-gradient(
+      46rem 30rem at 94% 116%,
+      rgba(6, 26, 44, 0.8),
+      transparent 62%
+    ),
+    linear-gradient(126deg, #0d2b46 0%, #144d79 46%, #1e679c 76%, #2e86c1 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 70px -20px rgba(0, 0, 0, 0.5),
+    0 6px 22px -8px rgba(0, 0, 0, 0.35);
+}
+
+/* 与 Hero 同款网格纹理（自上而下渐隐） */
+.footerCtaInner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(
+    90rem 46rem at 50% -4%,
+    #000 24%,
+    transparent 74%
+  );
+  mask-image: radial-gradient(
+    90rem 46rem at 50% -4%,
+    #000 24%,
+    transparent 74%
+  );
+  pointer-events: none;
+}
+
+.footerCtaInner .sectionTitle {
+  color: #fff;
+}
+
+.footerCtaInner .sectionSubtitle {
+  max-width: 560px;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.footerCtaInner .cta {
+  position: relative;
+  z-index: 1;
+  margin-top: 1.9rem;
+}
+
+/* ============================================================
+   可达性与动效
+   ============================================================ */
+
+.cta:focus-visible,
+.matrixChip:focus-visible,
+.productCard:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+/* 渐变卡 / 深色卡内部改用白色 outline 保证对比度 */
+.hero .cta:focus-visible,
+.hero .matrixChip:focus-visible,
+.flagshipCard .cta:focus-visible,
+.footerCtaInner .cta:focus-visible {
+  outline-color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta,
+  .ctaArrow,
+  .matrixChip,
+  .productCard,
+  .cardIcon,
+  .cardMoreArrow {
+    transition: none;
   }
 
-  .cosmicTitle {
-    font-size: 2.5rem;
-    letter-spacing: 2px;
+  .ctaPrimary:hover,
+  .ctaDark:hover,
+  .matrixChip:hover,
+  .productCard:hover,
+  .productCard:hover .cardIcon {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+
+@media (max-width: 996px) {
+  .hero {
+    padding: 4.25rem 2.25rem 3.75rem;
+    border-radius: 24px;
   }
 
-  .cosmicSubtitle {
-    font-size: 1.1rem;
-  }
-
-  .planets::before {
-    width: 60px;
-    height: 60px;
-  }
-
-  .planets::after {
-    width: 45px;
-    height: 45px;
-  }
-
-  .actionButtons {
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .primaryBtn,
-  .secondaryBtn {
-    width: 100%;
-    max-width: 300px;
-    justify-content: center;
-  }
-
-  .sectionTitle {
-    font-size: 2rem;
-  }
-
-  .featureGrid {
+  .flagshipCard {
     grid-template-columns: 1fr;
+    gap: 2rem;
+    padding: 2rem;
+  }
+
+  /* 横向卡在窄屏折为多行：图标+名称一行，描述与链接顺延 */
+  .productCard {
+    flex-wrap: wrap;
+    gap: 0.45rem 1.3rem;
+    padding: 1.5rem 1.75rem;
+  }
+
+  .cardHead {
+    flex: 1 1 auto;
+  }
+
+  .productCard .cardDesc {
+    flex: 1 1 100%;
+  }
+
+  .productCard .cardMore {
+    margin-left: 0;
   }
 }
 
-@media screen and (max-width: 576px) {
-  .cosmicTitle {
-    font-size: 2rem;
+@media (max-width: 640px) {
+  .pageWrap {
+    padding-top: 0.75rem;
   }
 
-  .cosmicSubtitle {
+  .heroShell {
+    padding: 0 0.75rem;
+  }
+
+  .hero {
+    padding: 3rem 1.5rem 2.75rem;
+    border-radius: 20px;
+  }
+
+  .heroSubtitle {
     font-size: 1rem;
   }
 
-  .featuresSection {
-    padding: 4rem 0;
+  .matrixChips {
+    margin-top: 2.1rem;
   }
 
-  .techSection {
-    padding: 3rem 0 4rem;
+  .platformRow {
+    margin-top: 2rem;
+    padding: 0.65rem 1.1rem;
+    gap: 0.45rem 1rem;
+  }
+
+  .products {
+    padding: 3.25rem 0 2rem;
+  }
+
+  .sectionHeader {
+    margin-bottom: 2.4rem;
+  }
+
+  .flagshipCard {
+    padding: 1.6rem;
+  }
+
+  .productCard {
+    padding: 1.4rem 1.5rem;
+  }
+
+  .footerCta {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .footerCtaInner {
+    padding: 3.25rem 1.5rem;
+    border-radius: 20px;
   }
 }
