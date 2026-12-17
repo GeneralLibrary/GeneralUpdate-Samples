@@ -1,0 +1,207 @@
+<u:UrsaWindow xmlns="https://github.com/avaloniaui"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:u="https://irihi.tech/ursa"
+              xmlns:icon="https://irihi.tech/iconica/iconpark"
+              xmlns:vm="using:Center.ViewModels" xmlns:local="using:Center"
+              x:Class="Center.MainWindow" x:DataType="vm:ShellViewModel"
+              Title="{Binding Text.shell_app_title^}" Width="1180" Height="820" MinWidth="960" MinHeight="690"
+              WindowStartupLocation="CenterScreen">
+    <Grid ColumnDefinitions="244,*" Background="{DynamicResource SemiColorFill0}">
+        <Border Background="{DynamicResource SemiBackground0Color}" BorderBrush="{DynamicResource SemiColorBorder}"
+                BorderThickness="0,0,1,0" Padding="14,18,14,12">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="10,0">
+                    <icon:Cube Width="32" Height="32" OuterStroke="{DynamicResource SemiColorPrimary}" />
+                    <StackPanel>
+                        <TextBlock Classes="heading" Text="{Binding Text.shell_app_brand^}" />
+                        <TextBlock Classes="caption" Text="{Binding Text.shell_app_subtitle^}" />
+                    </StackPanel>
+                </StackPanel>
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Groups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SampleGroup">
+                                <StackPanel>
+                                    <TextBlock Classes="caption" FontWeight="Bold" Margin="14,15,0,6" Text="{Binding Title^}" />
+                                    <ItemsControl ItemsSource="{Binding Pages}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:SamplePage">
+                                                <Button Classes="nav" Classes.selected="{Binding Selected}" Command="{Binding SelectCommand}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <TextBlock Text="{Binding Title^}" />
+                                                        <Ellipse Classes="dot active" IsVisible="{Binding Running}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <StackPanel Grid.Row="2" Spacing="4">
+                    <Separator />
+                    <Button Classes="nav" Classes.selected="{Binding IsServer}" Command="{Binding ShowServerCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <icon:Terminal Width="17" Height="17" OuterStroke="{DynamicResource SemiColorText1}" />
+                            <TextBlock Text="{Binding Text.shell_server_title^}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Classes.selected="{Binding IsSettings}" Command="{Binding ShowSettingsCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <icon:AllApplication Width="17" Height="17" OuterStroke="{DynamicResource SemiColorText1}" />
+                            <TextBlock Text="{Binding Text.shell_settings_title^}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="24,16,24,24" RowSpacing="10">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                <Button Command="{Binding ShowServerCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Ellipse Classes="dot" Classes.done="{Binding Online}" />
+                        <TextBlock Text="{Binding Text.shell_server_title^}" />
+                        <TextBlock IsVisible="{Binding Online}" Text="{Binding Text.shell_server_online^}" />
+                        <TextBlock IsVisible="{Binding !Online}" Text="{Binding Text.shell_server_offline^}" />
+                    </StackPanel>
+                </Button>
+                <ProgressBar Grid.Column="1" IsVisible="{Binding Busy}" IsIndeterminate="{Binding Busy}" VerticalAlignment="Center" />
+                <icon:Translate Grid.Column="2" Width="18" Height="18" OuterStroke="{DynamicResource SemiColorText1}" />
+                <ComboBox Grid.Column="3" Width="132" SelectedIndex="{Binding Preferences.LanguageIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="{Binding Text.shell_settings_chinese^}" />
+                    <ComboBoxItem Content="{Binding Text.shell_settings_english^}" />
+                </ComboBox>
+            </Grid>
+            <TextBlock Grid.Row="1" Classes="error" Text="{Binding Error}" IsVisible="{Binding !!Error}" />
+            <ContentControl Grid.Row="2" Content="{Binding Selected}" IsVisible="{Binding IsSample}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <ContentControl.ContentTemplate>
+                    <DataTemplate x:DataType="vm:SamplePage">
+                        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="caption" Text="{Binding VersionLabel}" />
+                                <TextBlock Classes="title" Text="{Binding Title^}" />
+                                <TextBlock Classes="muted" Text="{Binding Description^}" />
+                            </StackPanel>
+                            <Border Grid.Row="1" Classes="panel">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                        <StackPanel Orientation="Horizontal" Spacing="16" IsEnabled="{Binding !Running}">
+                                            <StackPanel IsVisible="{Binding Sample.RequiresServer}" Spacing="5">
+                                                <TextBlock Classes="caption" Text="{Binding Text.shell_server_address^}" />
+                                                <TextBox Width="240" Text="{Binding Address, Mode=TwoWay}" />
+                                            </StackPanel>
+                                            <StackPanel IsVisible="{Binding HasParameter}" Spacing="5">
+                                                <TextBlock Classes="caption" Text="{Binding ParameterLabel^}" />
+                                                <TextBox Width="165" Text="{Binding Parameter, Mode=TwoWay}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Spacing="8">
+                                            <Button Classes="Primary" MinWidth="84" IsEnabled="{Binding Shell.CanRun}" Command="{Binding Shell.RunCommand}">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <icon:Rocket Width="16" Height="16" OuterStroke="{DynamicResource SemiColorPrimary}" />
+                                                    <TextBlock Text="{Binding Text.shell_sample_run^}" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button MinWidth="72" Content="{Binding Text.shell_sample_stop^}" IsEnabled="{Binding Running}"
+                                                    Command="{Binding Shell.RunCancelCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <CheckBox IsVisible="{Binding HasSwitch}" IsEnabled="{Binding !Running}" IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                              Content="{Binding SwitchLabel^}" />
+                                    <TextBlock Classes="error" IsVisible="{Binding Shell.MissingServer}" Text="{Binding Text.shell_sample_offline^}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Unsupported}">
+                                        <TextBlock Classes="error" Text="{Binding Text.shell_sample_unsupported^}" />
+                                        <TextBlock Text="{Binding Sample.MinimumLibraryVersion}" />
+                                    </StackPanel>
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+                                        <ProgressBar VerticalAlignment="Center" Value="{Binding Percent}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Percent, StringFormat={}{0:F0}%}" />
+                                        <TextBlock Grid.Column="2" Classes="caption" VerticalAlignment="Center" Text="{Binding Text.shell_sample_speed^}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Speed}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <Grid Grid.Row="2" ColumnDefinitions="245,*" ColumnSpacing="14">
+                                <Border Classes="panel">
+                                    <Grid RowDefinitions="Auto,*" RowSpacing="14">
+                                        <TextBlock Classes="heading" Text="{Binding Text.shell_sample_timeline^}" />
+                                        <TextBlock Grid.Row="1" IsVisible="{Binding !Timeline.Count}" Classes="muted" Text="{Binding Text.shell_sample_waiting^}" />
+                                        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" ScrollChanged="FollowTimeline">
+                                            <ItemsControl ItemsSource="{Binding Timeline}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:TimelineItem">
+                                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,7">
+                                                            <Ellipse Classes="dot" Classes.done="{Binding Done}" Classes.active="{Binding Active}" Classes.error="{Binding Failed}" />
+                                                            <TextBlock Grid.Column="1" Classes.active="{Binding Active}" Classes.error="{Binding Failed}"
+                                                                       Text="{Binding Title^}" TextWrapping="Wrap" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                    </Grid>
+                                </Border>
+                                <Border Grid.Column="1" Classes="panel">
+                                    <local:LogView DataContext="{Binding Log}" />
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
+            <Grid Grid.Row="2" IsVisible="{Binding IsServer}" RowDefinitions="Auto,Auto,*" RowSpacing="16">
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="title" Text="{Binding Text.shell_server_title^}" />
+                    <TextBlock Classes="muted" Text="{Binding Text.shell_server_description^}" />
+                </StackPanel>
+                <Border Grid.Row="1" Classes="panel">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="caption" Text="{Binding Text.shell_server_address^}" />
+                        <SelectableTextBlock Text="{Binding Address}" />
+                        <TextBlock Classes="caption" Text="{Binding Text.shell_server_assets^}" />
+                        <SelectableTextBlock Text="{Binding AssetPath}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="10" IsEnabled="{Binding CanManage}">
+                            <Button Classes="Primary" Command="{Binding ToggleServerCommand}">
+                                <Panel>
+                                    <TextBlock IsVisible="{Binding !Online}" Text="{Binding Text.shell_server_start^}" />
+                                    <TextBlock IsVisible="{Binding Online}" Text="{Binding Text.shell_server_stop^}" />
+                                </Panel>
+                            </Button>
+                            <Button Command="{Binding RegenerateCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <icon:Refresh Width="16" Height="16" OuterStroke="{DynamicResource SemiColorText1}" />
+                                    <TextBlock Text="{Binding Text.shell_server_regenerate^}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Row="2" Classes="panel">
+                    <local:LogView DataContext="{Binding ServerLog}" />
+                </Border>
+            </Grid>
+            <StackPanel Grid.Row="2" IsVisible="{Binding IsSettings}" Spacing="16">
+                <TextBlock Classes="title" Text="{Binding Text.shell_settings_title^}" />
+                <TextBlock Classes="muted" Text="{Binding Text.shell_settings_description^}" />
+                <Border Classes="panel">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="16">
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Text.shell_settings_language^}" />
+                        <ComboBox Grid.Column="1" Width="200" SelectedIndex="{Binding Preferences.LanguageIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="{Binding Text.shell_settings_chinese^}" />
+                            <ComboBoxItem Content="{Binding Text.shell_settings_english^}" />
+                        </ComboBox>
+                        <TextBlock Grid.Row="1" VerticalAlignment="Center" Text="{Binding Text.shell_settings_theme^}" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" Width="200" SelectedIndex="{Binding Preferences.ThemeIndex, Mode=TwoWay}">
+                            <ComboBoxItem Content="{Binding Text.shell_settings_system^}" />
+                            <ComboBoxItem Content="{Binding Text.shell_settings_light^}" />
+                            <ComboBoxItem Content="{Binding Text.shell_settings_dark^}" />
+                        </ComboBox>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</u:UrsaWindow>

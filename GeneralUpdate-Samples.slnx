@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="GeneralUpdate-Samples.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/Center/Center.csproj" />
+    <Project Path="src/HelloPlugin/HelloPlugin.csproj" />
+    <Project Path="src/Server/ServerSample.csproj" />
+    <Project Path="src/Tests/Tests.csproj" />
+  </Folder>
+</Solution>

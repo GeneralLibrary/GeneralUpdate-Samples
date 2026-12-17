@@ -1,18 +1,21 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-
   <ItemGroup>
-    <Content Update="wwwroot\packages\versions.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-    <Content Update="wwwroot\packages\packet_*.zip">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\HelloPlugin\HelloPlugin.csproj" ReferenceOutputAssembly="false" />
+    <Content Include="..\HelloPlugin\bin\$(Configuration)\net10.0\HelloPlugin.dll"
+             Link="Fixtures\HelloPlugin.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\content_client\**\*" Link="Fixtures\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-
+  <ItemGroup Condition="'$(UseLocalGeneralUpdate)' != 'true'">
+    <PackageReference Include="GeneralUpdate.Core" />
+    <PackageReference Include="GeneralUpdate.Extension" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalGeneralUpdate)' == 'true'">
+    <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Core\GeneralUpdate.Core.csproj" />
+    <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Extension\GeneralUpdate.Extension.csproj" />
+  </ItemGroup>
 </Project>
