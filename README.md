@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README_zh.md) · [GeneralUpdate](https://github.com/GeneralLibrary/GeneralUpdate) · [Documentation](https://www.justerzhu.cn/)
 
-Explore **17 runnable samples** in one Avalonia desktop app. Each page calls the library directly and shows the current step, a copyable timestamped log, progress and throughput.
+Explore **22 runnable samples** in one Avalonia desktop app. Each page calls the library directly and shows the current step, a copyable timestamped log, progress and throughput.
 
 ## Quick start
 
@@ -24,10 +24,11 @@ Switch English/Chinese in the top bar or **Settings**. System, light and dark th
 
 | Library | Pages | Reference |
 | --- | --- | --- |
-| [Core](src/Center/Samples/Core) | Full update, resume, silent polling, OSS, SignalR, backup/restore, events, ZIP round trip | [Execution flow](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/core-execution-flow.md) |
+| [Core](src/Center/Samples/Core) | Full update, resume, silent polling, OSS, SignalR, backup/restore, events | [Execution flow](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/core-execution-flow.md) |
 | [Differential](src/Center/Samples/Differential) | Single file, directory pipeline, patch metadata, GUBUNDLE1 | [Upstream tests](https://github.com/GeneralLibrary/GeneralUpdate/tree/master/tests/DifferentialTest) |
 | [Extension](src/Center/Samples/Extension) | Plugin lifecycle and event stream | [Extension system](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/extension-system.md) |
 | [Bowl](src/Center/Samples/Bowl) | Normal monitoring, Upgrade with restore, dump size comparison | [Bowl](https://github.com/GeneralLibrary/Bowl) |
+| [GeneralZip](src/Center/Samples/Zip) | Round trip, format comparison, encryption, safe browsing, maintenance, special formats | [GeneralZip](https://github.com/GeneralLibrary/GeneralZip) |
 
 The [standard sample](src/Center/Samples/Core/StandardUpdateSample.cs) calls `SetSource` and `LaunchAsync` as a Client. `?inPlace` selects Core's **Upgrade-only** scenario. This applies a real full package to a disposable v1 directory and advances `upgradeClientVersion`, without exiting or replacing the desktop process. Resume deliberately interrupts the first response halfway; compare `Range: bytes=…` / `206` with the full retry when disabled. Silent mode polls immediately and stops once staged, detaching the exit handler instead of launching an updater.
 
@@ -42,6 +43,16 @@ These three pages work offline. They start only the bundled [Bowl.TestPeer](src/
 **Results:** the switch above the log shows in-memory previews from `fail/{version}`. Windows diagnostics include driver and system text excerpts and EVTX header metadata, subject to OS permissions. Temporary files are removed after each attempt; nothing is uploaded. ProcDump 11.0 supports Full and Mini but rejects Bowl’s Heap flag `-mh`; the comparison keeps the measured sizes and marks the absent file with a dash. This Linux strategy does not distinguish dump types or export Windows diagnostics.
 
 `Normalize()` defaults to Normal. Only Upgrade opts into `AutoRestore=true`; check `restored.txt` for the previous version and the highlighted `OnCrash` callback. Rollback policy normally belongs to Core’s RollbackManager. Bowl’s [host protocol](https://github.com/GeneralLibrary/Bowl/blob/6603ae1d3420e96645d13ef924cc99ec0a1fa6b8/docs/protocol-v1.md) and [diagnostic outbox](https://github.com/GeneralLibrary/Bowl/blob/6603ae1d3420e96645d13ef924cc99ec0a1fa6b8/docs/diagnostic-outbox.md) describe separate reporting mechanisms; these embedded examples do not run either one.
+
+## GeneralZip archives
+
+All six pages work offline and use GeneralZip directly. First entry expands the [upstream fixture](https://github.com/GeneralLibrary/GeneralZip/blob/5ab183727d18a22c588d0743829dedadddee11a0/samples/fixtures/sample.zip) ([MIT](src/Center/Samples/Zip/GeneralZip.LICENSE)) into temporary assets, then adds nested text, binary, GBK and boundary-check fixtures. Leave the source blank for built-in data. The facade forwards overall progress through `options.Progress`; the reader examples also subscribe to `EntryProgress`. Only Test and Extract return `ArchiveResult`. The comparison measures each writable format once on the same 2 MiB file; timings are local, not [published benchmarks](https://github.com/GeneralLibrary/GeneralZip/blob/5ab183727d18a22c588d0743829dedadddee11a0/docs/BENCHMARKS.md).
+
+Try `GeneralZip-Demo-2026` or an incorrect password in the Ursa dialog. AES ZIP, [SM4-GM](https://github.com/GeneralLibrary/GeneralZip/blob/5ab183727d18a22c588d0743829dedadddee11a0/docs/CRYPTO-SPEC.md) and 7z request it through `PasswordRequired`, including at open time for encrypted 7z headers. SM2 uses an ephemeral key pair instead. Double-click a highlighted text entry to preview it from disk. The browser checks `TestAll` separately from an expected extraction refusal. Maintenance rewrites the archive, and the four expandable cards cover RAR, Brotli, GBK and split ZIP.
+
+The status strip uses `NativeCoreLoader.TryLoad()` and registry capabilities. ISO, CAB and RAR are read-only. Without `generalzip_native` the five writable formats are ZIP, TAR, TAR.GZ, GZIP and CPIO. AES and SM4 remain available; SM2 **decryption** requires the constant-time native implementation. To verify fallback, rename the native binary in a disposable publish copy under `runtimes/<RID>/native`, unset `GENERALZIP_NATIVE` for that process and restart.
+
+`GeneralZipVersion` defaults to NuGet 1.0.0, matching Core’s dependency. `UseLocalGeneralUpdate=true` also switches to `D:\GitHub\GeneralZip` (override `-p:GeneralZipRoot=<checkout>`). The app resolves the local project instead of loading two versions; the development checkout is 2.0.0. Source mode copies available runtime binaries from that checkout.
 
 ## Embedded protocol
 

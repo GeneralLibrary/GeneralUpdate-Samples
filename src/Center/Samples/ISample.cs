@@ -5,7 +5,7 @@ using ServerSample;
 
 namespace Center.Samples;
 
-public enum Category { Core, Differential, Extension, Bowl }
+public enum Category { Core, Differential, Extension, Bowl, Zip }
 
 public interface ISample
 {
@@ -32,8 +32,9 @@ public static class SampleCatalog
             .Select(t => (ISample)Activator.CreateInstance(t)!)
             .OrderBy(s => s.Category).ThenBy(s => s.Order).ThenBy(s => s.Id, StringComparer.Ordinal).ToArray();
 
-    public static Version LibraryVersion(Category category) =>
-        Assembly.Load($"GeneralUpdate.{category}").GetName().Version!;
+    public static string LibraryName(Category category) => category == Category.Zip ? "GeneralZip" : $"GeneralUpdate.{category}";
+
+    public static Version LibraryVersion(Category category) => Assembly.Load(LibraryName(category)).GetName().Version!;
 }
 
 public interface ILogSink

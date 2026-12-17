@@ -17,9 +17,12 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
     <AdditionalFiles Include="Resources\*.json" />
+    <EmbeddedResource Include="Samples\Zip\sample.zip" LogicalName="GeneralZip.Fixtures.sample.zip" />
+    <None Update="Samples\Zip\GeneralZip.LICENSE" TargetPath="GeneralZip.LICENSE" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalGeneralUpdate)' != 'true'">
     <PackageReference Include="GeneralUpdate.Bowl" GeneratePathProperty="true" ExcludeAssets="contentFiles" />
+    <PackageReference Include="GeneralZip" />
     <PackageReference Include="GeneralUpdate.Core" />
     <PackageReference Include="GeneralUpdate.Differential" />
     <PackageReference Include="GeneralUpdate.Extension" />
@@ -27,6 +30,9 @@
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalGeneralUpdate)' == 'true'">
     <ProjectReference Include="$(BowlRoot)\src\GeneralUpdate.Bowl\GeneralUpdate.Bowl.csproj" />
+    <ProjectReference Include="$(GeneralZipRoot)\src\GeneralZip\GeneralZip.csproj" />
+    <Content Include="$(GeneralZipRoot)\src\GeneralZip\runtimes\**\*"
+             Link="runtimes\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Core\GeneralUpdate.Core.csproj" />
     <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Differential\GeneralUpdate.Differential.csproj" />
     <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Extension\GeneralUpdate.Extension.csproj" />
