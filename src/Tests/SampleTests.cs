@@ -8,6 +8,7 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -401,8 +402,37 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                         Assert.Contains(bars, b => b.Value > 0 && b.Value < b.Maximum);
                     }
                     if (zip is BrowserSample)
+                    {
                         Assert.Contains(results.GetVisualDescendants().OfType<TextBlock>(),
                             b => b.IsEffectivelyVisible && b.Text == Language.Read("zip.browser.rejected"));
+                        var previews = results.GetVisualDescendants().OfType<Button>()
+                            .Where(b => b.IsEffectivelyVisible && b.DataContext is ZipEntry).ToArray();
+                        var entries = zip.Output.Entries.Where(e => e.CanPreview).ToArray();
+                        Assert.Equal(entries, previews.Select(b => Assert.IsType<ZipEntry>(b.DataContext)));
+
+                        void Press(PhysicalKey key)
+                        {
+                            window.KeyPressQwerty(key, RawInputModifiers.None);
+                            window.KeyReleaseQwerty(key, RawInputModifiers.None);
+                        }
+
+                        async Task VerifyPreview(int index, PhysicalKey key)
+                        {
+                            Assert.True(previews[index].IsFocused);
+                            Assert.Equal(Language.Read("zip.browser.preview"), previews[index].Content);
+                            var previousPreview = zip.Output.Preview;
+                            Press(key);
+                            while (zip.Output.Preview == previousPreview && zip.Output.Error.Length == 0)
+                                await Task.Delay(10, timeout.Token);
+                            Assert.Empty(zip.Output.Error);
+                            Assert.StartsWith(entries[index].Entry.FullName + "\n", zip.Output.Preview);
+                        }
+
+                        Assert.True(previews[0].Focus());
+                        await VerifyPreview(0, PhysicalKey.Enter);
+                        Press(PhysicalKey.Tab);
+                        await VerifyPreview(1, PhysicalKey.Space);
+                    }
                     if (zip is EncryptionSample)
                     {
                         var retry = shell.RunCommand.ExecuteAsync(null);

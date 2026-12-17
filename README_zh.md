@@ -48,7 +48,7 @@ dotnet run
 
 六页均可离线运行，直接调用 GeneralZip。首次进入时解包[上游示例](https://github.com/GeneralLibrary/GeneralZip/blob/5ab183727d18a22c588d0743829dedadddee11a0/samples/fixtures/sample.zip)（[MIT 许可](src/Center/Samples/Zip/GeneralZip.LICENSE)），在临时目录中补充多层文本、二进制文件、GBK 和边界检查素材。源路径留空即使用内置素材。门面通过 `options.Progress` 转发总体进度，阅读器示例另订阅 `EntryProgress`。三阶段中只有校验和解压返回 `ArchiveResult`。对比页用同一份 2 MiB 文件逐一实测可写格式，不套用[上游基准数据](https://github.com/GeneralLibrary/GeneralZip/blob/5ab183727d18a22c588d0743829dedadddee11a0/docs/BENCHMARKS.md)。
 
-在 Ursa 对话框输入 `GeneralZip-Demo-2026`，也可故意输错。AES ZIP、[SM4-GM](https://github.com/GeneralLibrary/GeneralZip/blob/5ab183727d18a22c588d0743829dedadddee11a0/docs/CRYPTO-SPEC.md) 和 7z 通过 `PasswordRequired` 请求口令；加密 7z 文件名时，打开归档就可能触发事件。SM2 改用临时密钥对。浏览页双击高亮条目即可从文件预览文本，`TestAll` 校验与预期的越界拒绝分开展示。维护页演示读出后重写；特殊格式页可展开 RAR、Brotli、GBK、分卷 ZIP 四张卡片。
+在 Ursa 对话框输入 `GeneralZip-Demo-2026`，也可故意输错。AES ZIP、[SM4-GM](https://github.com/GeneralLibrary/GeneralZip/blob/5ab183727d18a22c588d0743829dedadddee11a0/docs/CRYPTO-SPEC.md) 和 7z 通过 `PasswordRequired` 请求口令；加密 7z 文件名时，打开归档就可能触发事件。SM2 改用临时密钥对。浏览页可双击高亮条目或单击“预览”按钮从文件预览文本。使用键盘时，按 Tab 聚焦对应的“预览”按钮，再按 Enter 或空格键。`TestAll` 校验与预期的越界拒绝分开展示。维护页演示读出后重写；特殊格式页可展开 RAR、Brotli、GBK、分卷 ZIP 四张卡片。
 
 状态条读取 `NativeCoreLoader.TryLoad()` 和注册表能力。ISO、CAB、RAR 只读。缺少 `generalzip_native` 时，ZIP、TAR、TAR.GZ、GZIP、CPIO 仍可写，AES 和 SM4 仍可用；SM2 **解密**依赖原生核的常数时间实现。要验证降级，可在临时发布副本中重命名 `runtimes/<RID>/native` 下的原生库，确保该进程未设置 `GENERALZIP_NATIVE`，再重新启动。
 

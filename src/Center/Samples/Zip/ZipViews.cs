@@ -1,5 +1,5 @@
 using Avalonia.Controls;
-using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Center.ViewModels;
 using GeneralZip;
@@ -63,9 +63,9 @@ public sealed partial class ZipPanel : UserControl
 {
     public ZipPanel() => InitializeComponent();
 
-    private async void PreviewEntry(object? sender, TappedEventArgs e)
+    private async void PreviewEntry(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Border { DataContext: ZipEntry item } || DataContext is not ZipOutput output) return;
+        if (sender is not Control { DataContext: ZipEntry item } || DataContext is not ZipOutput output) return;
         try { await output.PreviewAsync(item); }
         catch (Exception ex) when (ex is ArchiveException or IOException or UnauthorizedAccessException)
         {

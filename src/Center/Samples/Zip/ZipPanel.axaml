@@ -68,19 +68,26 @@
                 <ItemsControl ItemsSource="{Binding Entries}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="zip:ZipEntry">
-                            <Border BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="0,0,0,1"
-                                    Background="Transparent" Padding="4,6" DoubleTapped="PreviewEntry">
-                                <StackPanel Spacing="3">
-                                    <TextBlock Classes.active="{Binding CanPreview}" Text="{Binding Entry.FullName}" TextWrapping="Wrap" />
-                                    <WrapPanel>
-                                        <TextBlock Text="{Binding Entry.Size, StringFormat={}{0:N0} B}" Margin="0,0,10,0" />
-                                        <TextBlock Text="{Binding Entry.CompressedSize, StringFormat={}{0:N0} B}" Margin="0,0,10,0" />
-                                        <TextBlock Text="{Binding Ratio}" Margin="0,0,10,0" />
-                                        <TextBlock Text="{Binding Entry.IsEncrypted}" Margin="0,0,10,0" />
-                                        <TextBlock Text="{Binding Entry.EncryptionAlgorithm, TargetNullValue=—}" Margin="0,0,10,0" />
-                                        <TextBlock Text="{Binding Crc}" />
-                                    </WrapPanel>
-                                </StackPanel>
+                            <Border BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="0,0,0,1">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="6,0,4,0"
+                                            IsVisible="{Binding CanPreview}" Click="PreviewEntry"
+                                            Content="{Binding $parent[ItemsControl].((zip:ZipOutput)DataContext).Text.zip_browser_preview^}"
+                                            AutomationProperties.HelpText="{Binding Entry.FullName}" />
+                                    <Border Background="Transparent" Padding="4,6" DoubleTapped="PreviewEntry">
+                                        <StackPanel Spacing="3">
+                                            <TextBlock Classes.active="{Binding CanPreview}" Text="{Binding Entry.FullName}" TextWrapping="Wrap" />
+                                            <WrapPanel>
+                                                <TextBlock Text="{Binding Entry.Size, StringFormat={}{0:N0} B}" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Entry.CompressedSize, StringFormat={}{0:N0} B}" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Ratio}" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Entry.IsEncrypted}" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Entry.EncryptionAlgorithm, TargetNullValue=—}" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Crc}" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DockPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
