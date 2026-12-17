@@ -1,0 +1,74 @@
+using System.Diagnostics;
+using System.Reflection;
+using System.Security.Cryptography;
+using ServerSample;
+
+namespace Center.Samples;
+
+public enum Category { Core, Differential, Extension }
+
+public interface ISample
+{
+    string Id { get; }
+    Category Category { get; }
+    string Key => $"{Category.ToString().ToLowerInvariant()}.{Id}";
+    string Title => $"{Key}.title";
+    Version MinimumLibraryVersion { get; }
+    bool RequiresServer { get; }
+    int Order => 100;
+    string? SwitchKey => null;
+    string? ParameterKey => RequiresServer ? "shell.sample.version" : null;
+    string DefaultParameter => "1.0.0.0";
+    Task ExecuteAsync(SampleContext context);
+}
+
+public static class SampleCatalog
+{
+    public static IReadOnlyList<ISample> Discover() =>
+        typeof(ISample).Assembly.GetTypes()
+            .Where(t => t.IsClass && !t.IsAbstract && typeof(ISample).IsAssignableFrom(t))
+            .Select(t => (ISample)Activator.CreateInstance(t)!)
+            .OrderBy(s => s.Category).ThenBy(s => s.Order).ThenBy(s => s.Id, StringComparer.Ordinal).ToArray();
+
+    public static Version LibraryVersion(Category category) =>
+        Assembly.Load($"GeneralUpdate.{category}").GetName().Version!;
+}
+
+public interface ILogSink
+{
+    void Write(string message);
+}
+
+public record SampleStep(string Key, double Percent, double? BytesPerSecond = null);
+
+public sealed record SampleContext(ILogSink Log, IProgress<SampleStep> Steps, string ServerAddress,
+    DemoAssets Assets, string WorkPath, CancellationToken Token, string Parameter, bool Enabled,
+    IReadOnlyDictionary<int, ReportRequest> Reports)
+{
+    private readonly Stopwatch _elapsed = Stopwatch.StartNew();
+
+    public void Step(string key, double percent, long? bytes = null)
+    {
+        Token.ThrowIfCancellationRequested();
+        Steps.Report(new(key, percent, bytes / Math.Max(_elapsed.Elapsed.TotalSeconds, 0.001)));
+    }
+
+    public static string Hash(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexStringLower(SHA256.HashData(stream));
+    }
+
+    public void VerifyFile(string actual, string expected)
+    {
+        var hash = Hash(actual);
+        Log.Write($"SHA256 {Path.GetFileName(actual)} = {hash}");
+        if (hash != Hash(expected)) throw new InvalidDataException(actual);
+    }
+}
+
+// IProgress<T> callbacks must finish before the next stage starts, even off the UI thread.
+public sealed class InlineProgress<T>(Action<T> report) : IProgress<T>
+{
+    public void Report(T value) => report(value);
+}

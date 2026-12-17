@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Server\ServerSample.csproj" />
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Semi.Avalonia" />
+    <PackageReference Include="Irihi.Ursa" />
+    <PackageReference Include="Irihi.Ursa.Themes.Semi" />
+    <PackageReference Include="Irihi.Lingua" />
+    <PackageReference Include="Irihi.Iconica.Core" />
+    <PackageReference Include="Irihi.Iconica.IconPark" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <AdditionalFiles Include="Resources\*.json" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalGeneralUpdate)' != 'true'">
+    <PackageReference Include="GeneralUpdate.Core" />
+    <PackageReference Include="GeneralUpdate.Differential" />
+    <PackageReference Include="GeneralUpdate.Extension" />
+    <PackageReference Include="GeneralUpdate.Extension.Loader" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalGeneralUpdate)' == 'true'">
+    <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Core\GeneralUpdate.Core.csproj" />
+    <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Differential\GeneralUpdate.Differential.csproj" />
+    <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Extension\GeneralUpdate.Extension.csproj" />
+    <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Extension.Loader\GeneralUpdate.Extension.Loader.csproj" />
+  </ItemGroup>
+</Project>

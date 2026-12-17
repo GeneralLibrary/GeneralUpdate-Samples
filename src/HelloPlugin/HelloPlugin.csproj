@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Condition="'$(UseLocalGeneralUpdate)' != 'true'" Include="GeneralUpdate.Extension" />
+    <ProjectReference Condition="'$(UseLocalGeneralUpdate)' == 'true'"
+                      Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Extension\GeneralUpdate.Extension.csproj" />
+  </ItemGroup>
+</Project>

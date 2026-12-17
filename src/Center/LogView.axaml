@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Center.ViewModels" xmlns:local="using:Center"
+             x:Class="Center.LogView" x:DataType="vm:LogBuffer">
+    <Grid RowDefinitions="Auto,*" RowSpacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="heading" VerticalAlignment="Center" Text="{Binding Title^}" />
+            <Button Grid.Column="1" Click="CopyLog" Content="{Translate {x:Static local:Language+Keys.shell_sample_copy}}" />
+        </Grid>
+        <TextBox Grid.Row="1" Text="{Binding Text, Mode=OneWay}" TextChanged="FollowLog"
+                 IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalAlignment="Stretch" VerticalContentAlignment="Top"
+                 FontFamily="Cascadia Mono,Consolas,Menlo,DejaVu Sans Mono,monospace"
+                 FontSize="{DynamicResource SemiFontSizeSmall}" Foreground="{DynamicResource SemiColorText0}"
+                 Background="{DynamicResource SemiColorFill0}" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+    </Grid>
+</UserControl>
