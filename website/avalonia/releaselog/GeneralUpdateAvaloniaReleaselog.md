@@ -4,7 +4,7 @@ authors: juster
 tags: [log, avalonia]
 ---
 
-# GeneralUpdate.Avalonia Release Log
+# GeneralUpdate.Avalonia 发布日志
 
 ### 2026-10-03 — `v0.0.1-beta.10`
 

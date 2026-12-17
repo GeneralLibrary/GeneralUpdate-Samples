@@ -1119,7 +1119,7 @@ namespace MyProcessSample
 {
     class MyProcess
     {
-        //此段代码来自于msdn
+        // This code snippet comes from MSDN
         // Opens the Internet Explorer application.
         void OpenApplication(string myFavoritesPath)
         {

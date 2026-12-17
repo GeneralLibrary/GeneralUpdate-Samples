@@ -367,7 +367,7 @@ Client (新版本):
 ```
 
 :::tip 排查清单
-Use this table to diagnose common issues quickly. Most failures trace back to one of these five checks.
+大部分失败原因都可以通过这 5 项检查快速定位。
 
 | 现象 | 检查 |
 | --- | --- |
@@ -379,6 +379,7 @@ Use this table to diagnose common issues quickly. Most failures trace back to on
 :::
 
 ---
+
 
 ## 下一步
 

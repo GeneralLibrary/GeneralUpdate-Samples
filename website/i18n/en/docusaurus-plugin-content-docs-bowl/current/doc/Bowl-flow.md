@@ -171,6 +171,18 @@ StrategyFactory.Create()
 | `ExtendedField` | `string` | — | Extended field (typically stores version) |
 | `OnCrash` | `Func<CrashInfo, CT, Task>` | `null` | Crash callback |
 
+### 3.2 Normalize() Default Application
+
+```csharp
+context = context.Normalize();
+// Equivalent to:
+// if (string.IsNullOrEmpty(context.WorkModel)) context = context with { WorkModel = "Upgrade" };
+// if (context.TimeoutMs <= 0) context = context with { TimeoutMs = 30000 };
+// if (context.DumpType == default) context = context with { DumpType = DumpType.Full };
+```
+
+---
+
 ---
 
 ## 4. LaunchAsync: Monitoring Main Flow
@@ -207,6 +219,22 @@ flowchart TB
     R4 --> R5["5. context.OnCrash callback"]
     R5 --> RESULT["Return BowlResult{DumpCaptured=true, Restored=...}"]
 ```
+
+### 4.2 BowlResult Return Value
+
+```csharp
+public readonly record struct BowlResult
+{
+    public bool Success { get; init; }               // Whether the process exited normally
+    public int ExitCode { get; init; }               // Process exit code
+    public bool DumpCaptured { get; init; }          // Whether a dump was captured
+    public string? DumpFilePath { get; init; }       // Dump file path
+    public string? CrashReportPath { get; init; }    // Crash report path
+    public bool Restored { get; init; }              // Whether a rollback was performed
+}
+```
+
+---
 
 ---
 
@@ -277,6 +305,16 @@ ProcessRunner.RunAsync(startInfo, timeoutMs, ct)
   │
   └── Return ProcessExitResult { ExitCode, OutputLines }
 ```
+
+### 6.2 Exception Handling
+
+| Scenario | Behavior |
+|----------|----------|
+| `ct` cancelled | Throws `OperationCanceledException` (propagates upward) |
+| Timeout | Throws `TimeoutException` (caught by BowlBootstrap, which degrades gracefully) |
+| Process exits normally | Returns the exit code and output lines |
+
+---
 
 ---
 
@@ -391,9 +429,40 @@ if (context.OnCrash != null)
 
 > Note: the `UpgradeFail` environment variable has no writer in the current version's code (reserved); Core already implements the read and failed-version skip logic.
 
+### 9.1 Coordination with Core (Upgrade Mode)
+
+```
+Core upgrade flow
+  │
+  ├── Back up the install directory → .backups/backup-{ts}
+  ├── Download + apply the update
+  ├── Write the IPC file
+  ├── Launch the Upgrade process
+  │
+  └── Start Bowl (Upgrade mode)
+        │
+        ├── Watch the new version's main program start up
+        │
+        ├── Starts normally → no dump → return Success → upgrade complete ✅
+        │
+        └── Startup crash → dump captured → enter the remediation pipeline
+              ├── Roll back to .backups/
+              ├── Write {version}_fail.json
+              └── Set the UpgradeFail={version} environment variable (reserved; nothing writes it yet)
+                    │
+                    └── Core reads the environment variable on next startup
+                          → CheckFail() matches
+                          → skips that version
+                          → waits for the server to offer a higher version
+```
+
+---
+
 ---
 
 ## 10. Platform Strategy Adaptation: Windows / Linux
+
+### 10.1 Strategy Comparison
 
 | Dimension | Windows | Linux |
 |-----------|---------|-------|
@@ -403,6 +472,20 @@ if (context.OnCrash != null)
 | **Arch Selection** | Auto x86/x64/ARM64 by process | Not differentiated |
 | **Permissions** | Admin (debug privilege) | root (ptrace) |
 | **System Diagnostics** | `export.bat`: drivers/sysinfo/events | `dmesg` / `journalctl` |
+| **Support Level** | Full support | Full support (tools installed over the network) |
+
+### 10.2 StrategyFactory Auto-Detection
+
+```csharp
+public static IBowlStrategy Create()
+{
+    if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        return new WindowsBowlStrategy();
+    if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        return new LinuxBowlStrategy();
+    throw new PlatformNotSupportedException();
+}
+```
 
 ---
 
@@ -410,7 +493,7 @@ if (context.OnCrash != null)
 
 Bowl's design philosophy: **no single component failure should prevent other components from executing.**
 
-### Degradation Levels
+### 11.1 Degradation Levels
 
 ```
 Level 0: Strategy cannot prepare tooling
@@ -433,6 +516,16 @@ Level 4: Auto rollback failure
 Level 5: OnCrash callback exception
   → Logged, does not affect BowlResult return
 ```
+
+### 11.2 Exception Propagation Strategy
+
+| Exception type | Behavior |
+|----------------|----------|
+| `OperationCanceledException` | **The only exception that propagates upward** — caller cancellation must be respected |
+| `TimeoutException` | Caught by BowlBootstrap, degrades gracefully |
+| All other exceptions | Caught independently by each step, logged, and execution continues |
+
+---
 
 ---
 

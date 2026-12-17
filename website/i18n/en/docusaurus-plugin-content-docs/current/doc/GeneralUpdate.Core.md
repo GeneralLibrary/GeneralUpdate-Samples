@@ -473,6 +473,46 @@ builder.Services.AddSingleton<IUpgradeHubService>(sp =>
 
 ---
 
+#### Scenario 8: Cross-Platform Adaptive Strategy
+
+**Description:** Core automatically picks `WindowsStrategy` / `LinuxStrategy` / `MacStrategy` based on the runtime platform — no manual selection needed. You can also control it explicitly via `PlatformType` or plug in a custom platform strategy.
+
+**Example:**
+
+```csharp
+using GeneralUpdate.Core;
+using GeneralUpdate.Core.Configuration;
+using GeneralUpdate.Core.Strategy;
+
+// Option 1: automatic detection (recommended)
+// Core picks the platform strategy automatically via RuntimeInformation
+await new GeneralUpdateBootstrap()
+    .SetSource(
+        updateUrl: "https://update.example.com/api/upgrade/verification",
+        appSecretKey: "your-app-secret")
+    .SetOption(Option.AppType, AppType.Client)
+    .LaunchAsync();
+// Windows → WindowsStrategy
+// Linux   → LinuxStrategy (no Bowl support)
+// macOS   → MacStrategy
+
+// Option 2: explicit platform strategy (advanced)
+await new GeneralUpdateBootstrap()
+    .SetConfig(request)
+    .Strategy<WindowsStrategy>()
+    .SetOption(Option.AppType, AppType.Client)
+    .LaunchAsync();
+```
+
+**Behavior & notes:**
+
+- All three platform strategies inherit `AbstractStrategy` and share the Hash → Compress → Patch pipeline
+- `WindowsStrategy` additionally supports Bowl-assisted process management
+- `LinuxStrategy` is best combined with `UnixPermissionHooks` to grant execute permissions automatically
+- Platform strategies can be fully replaced by a custom `IStrategy`
+
+---
+
 ## 5. Basic Usage Examples
 
 ### 5.1 Quick Start (Minimal Demo)
@@ -821,6 +861,18 @@ await new GeneralUpdateBootstrap()
 | 2 | `generalupdate.manifest.json` fields | Auto-fills fields not explicitly set in code |
 | 3 (Lowest) | Component internal defaults | `UpdateAppName = "Update.exe"`, `InstallPath = BaseDirectory`, etc. |
 
+### Manifest Field Mapping
+
+| JSON field | Core field | Description |
+| --- | --- | --- |
+| `mainAppName` | `MainAppName` | Main application executable name |
+| `clientVersion` | `ClientVersion` | Current main application version |
+| `appType` | `AppType` | Current process role (`Client`, `Upgrade`, `OssClient`, `OssUpgrade`) |
+| `updateAppName` | `UpdateAppName` | Updater executable name |
+| `upgradeClientVersion` | `UpgradeClientVersion` | Updater's own version |
+| `productId` | `ProductId` | Product identifier |
+| `updatePath` | `UpdatePath` | Directory containing the updater (relative to `InstallPath`) |
+
 ### Version Write-Back
 
 After a successful update, Core automatically writes back the version to `generalupdate.manifest.json`:
@@ -846,6 +898,41 @@ GeneralTracer.Dispose();
 ```
 
 ---
+
+### AOT / Trim Compatibility
+
+The `net8.0` and `net10.0` targets support AOT publishing and trimming. Core provides 10 source-generated JSON serialization contexts under the `JsonContext` namespace, covering the serialization needs of all configuration and model types and avoiding reflection-induced trimming issues:
+
+| Context class | Covered types |
+| --- | --- |
+| `FileNodesJsonContext` | `List<FileNode>` |
+| `HttpParameterJsonContext` | `bool`, `bool?`, `int`, `int?`, `string`, `Dictionary<string, object>`, `UpdateRequest`, `ManifestInfo` |
+| `OssConfigurationJsonContext` | `OssConfiguration` |
+| `OssVersionRecordJsonContext` | `List<OssVersionRecord>` |
+| `ProcessContractJsonContext` | `ProcessContract` |
+| `PushPayloadJsonContext` | `PushPayload` |
+| `ReportRespJsonContext` | `BaseResponseDTO<bool>` |
+| `UpdateReportJsonContext` | `UpdateReport` |
+| `UpdateRequestConfigJsonContext` | `UpdateRequest` |
+| `VersionRespJsonContext` | `VersionRespDTO` |
+
+### Process Environment Variables (IPC Helper)
+
+The static `Environments` class passes key/value environment variables between the Client and Upgrade processes through an AES-encrypted temporary file, for scenarios such as upgrade-failure tracking:
+
+| Environment variable key | Description |
+| --- | --- |
+| `UpgradeFail` | Records the version number of the last failed upgrade, so a known-bad version is not retried |
+
+```csharp
+using GeneralUpdate.Core.Configuration;
+
+// Set an environment variable (written on the Client side)
+Environments.SetEnvironmentVariable("UpgradeFail", "2.0.0");
+
+// Read an environment variable (read by the Upgrade process)
+var failedVersion = Environments.GetEnvironmentVariable("UpgradeFail");
+```
 
 ## 7. Update package formats & encrypted passwords (11.0.0 new)
 

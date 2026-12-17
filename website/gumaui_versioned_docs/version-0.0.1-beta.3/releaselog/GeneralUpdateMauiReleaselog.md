@@ -4,7 +4,7 @@ authors: juster
 tags: [log, maui]
 ---
 
-# GeneralUpdate.Maui Release Log
+# GeneralUpdate.Maui 发布日志
 
 ### 2026-06-14 — `v0.0.1-beta.3`
 

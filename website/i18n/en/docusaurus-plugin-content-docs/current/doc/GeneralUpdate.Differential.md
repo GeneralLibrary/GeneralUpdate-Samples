@@ -290,6 +290,14 @@ await new GeneralUpdateBootstrap()
 
 ---
 
+### Concurrency Model
+
+- A single `IBinaryDiffer` instance is thread-safe (provided the `ICompressionProvider` is thread-safe)
+- True multi-threaded diffing lives in the Core `DiffPipeline` layer, controlled via `WithParallelism(n)`
+- The built-in BZip2 / Deflate / LZMA providers all support concurrency, with cancellation tokens flowing through end to end
+
+---
+
 ## 7. Patch integrity & container formats (10.6.0 new)
 
 ### 7.1 Patch integrity footer
