@@ -65,6 +65,8 @@ dotnet run -p:UseLocalGeneralUpdate=true
 
 本地开发开关默认引用 `D:\GitHub\GeneralUpdate`，可加 `-p:GeneralUpdateRoot=<源码目录>` 覆盖。开发版主库还包含 .NET 11 目标，还原时可能需要 .NET 11 SDK。更新 `GeneralUpdateVersion` 前，先对照 [Protocol.cs](src/Server/Protocol.cs) 比较主库 `VersionEntry`、`OssVersionRecord`、`PushPayload` 和 `ExtensionDTO`，再运行测试。示例最低版本按实际程序集判断，当前快照中的 Differential 为 10.6.0。
 
+快照为上游补充了 [`SilentPollOrchestrator.Completion`](src/feed/silent-completion.patch)。`Stop()` 只停止调度，示例还会等当前轮询和事件分发结束，才允许下一个示例运行。源码模式用 Git 给 `obj` 下的编译副本应用同一补丁，不改动主库源码。上游提供该接口后即可移除补丁和[构建目标](src/feed/SilentCompletion.targets)。
+
 [历史 UI 示例](UI) 和[文档站](website) 独立保留。相关项目：[GeneralUpdate.Tools](https://github.com/GeneralLibrary/GeneralUpdate.Tools) · [GeneralUpdate.Maui](https://github.com/GeneralLibrary/GeneralUpdate.Maui) · [技术支持](https://github.com/GeneralLibrary/GeneralUpdate/issues)。
 
 Copyright 2025 Juster Zhu and contributors. [Apache License 2.0](LICENSE)。

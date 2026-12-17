@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <GeneralUpdateVersion>11.0.0-samples.7c0e133</GeneralUpdateVersion>
+    <GeneralUpdateVersion>11.0.0-samples.7c0e133.2</GeneralUpdateVersion>
     <UseLocalGeneralUpdate Condition="'$(UseLocalGeneralUpdate)' == ''">false</UseLocalGeneralUpdate>
     <GeneralUpdateRoot Condition="'$(GeneralUpdateRoot)' == ''">D:\GitHub\GeneralUpdate</GeneralUpdateRoot>
     <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)feed</RestoreAdditionalProjectSources>

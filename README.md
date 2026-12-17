@@ -65,14 +65,20 @@ The root project launches the desktop and keeps central package management disab
 
 The optional switch uses `D:\GitHub\GeneralUpdate` via `ProjectReference`; override with `-p:GeneralUpdateRoot=<checkout>`. The development tree also targets .NET 11, so its restore may require the .NET 11 SDK. Before changing `GeneralUpdateVersion`, diff `VersionEntry`, `OssVersionRecord`, `PushPayload` and `ExtensionDTO` against [Protocol.cs](src/Server/Protocol.cs), then run the tests. The runtime gate uses the actual assembly version; Differential is 10.6.0 in this snapshot.
 
-To reproduce the feed from upstream commit [`7c0e133`](https://github.com/GeneralLibrary/GeneralUpdate/commit/7c0e133d0ae47488e272b731e8c5181000552363), run this PowerShell in a clean checkout of that commit, pointing `$feed` at this repository's `src\feed`:
+The snapshot adds [`SilentPollOrchestrator.Completion`](src/feed/silent-completion.patch) to upstream commit [`7c0e133`](https://github.com/GeneralLibrary/GeneralUpdate/commit/7c0e133d0ae47488e272b731e8c5181000552363). `Stop()` cancels scheduling but does not wait for the current cycle. The demo awaits completion before the shell resets shared listeners. Source mode uses Git to apply the same patch to a build copy under `obj`, not the original source. Remove the patch and [build target](src/feed/SilentCompletion.targets) when upstream provides the API.
+
+To reproduce the feed, run this PowerShell in a disposable checkout of that commit, pointing `$feed` at this repository's absolute `src\feed` path:
 
 ```powershell
+git apply --ignore-space-change "$feed\silent-completion.patch"
+if ($LASTEXITCODE) { throw 'Core patch failed' }
 foreach ($lib in 'Differential','Core','Extension','Extension.Loader') {
     $tfm = @()
     if ($lib -in 'Core','Differential') { $tfm += '-p:TargetFrameworks=net10.0' }
     dotnet pack "src\GeneralUpdate.$lib" -c Release -o $feed @tfm `
-        -p:PackageVersion=11.0.0-samples.7c0e133 -p:IncludeSymbols=false `
+        -p:PackageVersion=11.0.0-samples.7c0e133.2 -p:IncludeSymbols=false `
+        -p:DebugType=portable "-p:PathMap=$($PWD.Path)=/_" -p:EmbedUntrackedSources=false `
+        -p:EnableSourceControlManagerQueries=false -p:RepositoryType=git -p:RepositoryBranch=master `
         -p:ContinuousIntegrationBuild=false -p:RepositoryCommit=7c0e133d0ae47488e272b731e8c5181000552363
     if ($LASTEXITCODE) { throw $lib }
 }

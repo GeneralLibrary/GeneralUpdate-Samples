@@ -1,0 +1,47 @@
+diff --git a/src/GeneralUpdate.Core/Silent/SilentPollOrchestrator.cs b/src/GeneralUpdate.Core/Silent/SilentPollOrchestrator.cs
+index b4653b9..6af28b3 100644
+--- a/src/GeneralUpdate.Core/Silent/SilentPollOrchestrator.cs
++++ b/src/GeneralUpdate.Core/Silent/SilentPollOrchestrator.cs
+@@ -44,7 +44,11 @@ public class SilentPollOrchestrator : IDisposable
+     private readonly UpdateContext _configInfo;
+     private readonly SilentOptions _options;
+     private CancellationTokenSource? _cts;
+-    private Task? _pollingTask;
++    /// <summary>
++    /// Completes after the polling loop and its final event dispatch have finished.
++    /// Call Stop, then await this task before disposing or replacing shared listeners.
++    /// </summary>
++    public Task Completion { get; private set; } = Task.CompletedTask;
+     private int _started;
+     private int _prepared;
+     private int _updaterStarted;
+@@ -94,18 +98,20 @@ public class SilentPollOrchestrator : IDisposable
+         AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
+         _cts = new CancellationTokenSource();
+-        _pollingTask = Task.Run(() => PollLoopAsync(_cts.Token));
+-
+-        _pollingTask.ContinueWith(task =>
++        var token = _cts.Token;
++        Completion = Task.Run(async () =>
+         {
+-            if (task.Exception != null)
++            try
++            {
++                await PollLoopAsync(token).ConfigureAwait(false);
++            }
++            catch (Exception ex)
+             {
+-                GeneralTracer.Error("SilentPollOrchestrator: polling exception.", task.Exception);
+-                // Dispatch to registered event listeners so callers can observe
+-                // background polling failures (e.g. for telemetry or alerting).
++                GeneralTracer.Error("SilentPollOrchestrator: polling exception.", ex);
+                 EventManager.Instance.Dispatch(this,
+-                    new ExceptionEventArgs(task.Exception, "Silent polling failed"));
++                    new ExceptionEventArgs(ex, "Silent polling failed"));
++                throw;
+             }
+-        }, TaskContinuationOptions.OnlyOnFaulted);
++        });
+
+         return Task.CompletedTask;
+     }

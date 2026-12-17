@@ -5,4 +5,13 @@
     <LangVersion>latest</LangVersion>
     <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
   </PropertyGroup>
+  <!-- Direct and transitive references must build the same local Core snapshot. -->
+  <Target Name="ConfigureLocalCore" AfterTargets="IncludeTransitiveProjectReferences"
+          Condition="'$(UseLocalGeneralUpdate)' == 'true'">
+    <ItemGroup>
+      <ProjectReference Condition="'%(ProjectReference.Filename)' == 'GeneralUpdate.Core' or '%(ProjectReference.Filename)' == 'GeneralUpdate.Differential'">
+        <AdditionalProperties>CustomAfterMicrosoftCommonTargets=$(MSBuildThisFileDirectory)src\feed\SilentCompletion.targets</AdditionalProperties>
+      </ProjectReference>
+    </ItemGroup>
+  </Target>
 </Project>

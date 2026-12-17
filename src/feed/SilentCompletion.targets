@@ -1,0 +1,18 @@
+<Project>
+  <!-- Keep local references on the same API as the feed without editing the developer's checkout. -->
+  <Target Name="ApplySilentCompletion" BeforeTargets="CoreCompile"
+          Condition="'$(MSBuildProjectName)' == 'GeneralUpdate.Core' and
+                     !$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/Silent/SilentPollOrchestrator.cs').Contains('public Task Completion'))"
+          Inputs="Silent\SilentPollOrchestrator.cs;$(MSBuildThisFileDirectory)silent-completion.patch"
+          Outputs="$(IntermediateOutputPath)SilentPollOrchestrator.cs">
+    <Copy SourceFiles="Silent\SilentPollOrchestrator.cs" DestinationFolder="$(IntermediateOutputPath)" />
+    <!-- Run outside Git's worktree discovery so apply only sees the intermediate copy. -->
+    <Exec WorkingDirectory="$(IntermediateOutputPath)" EnvironmentVariables="GIT_CEILING_DIRECTORIES=$(MSBuildProjectDirectory)"
+          Command="git apply --no-index --ignore-space-change -p4 &quot;$(MSBuildThisFileDirectory)silent-completion.patch&quot;" />
+    <ItemGroup>
+      <Compile Remove="Silent\SilentPollOrchestrator.cs" />
+      <Compile Include="$(IntermediateOutputPath)SilentPollOrchestrator.cs" />
+      <FileWrites Include="$(IntermediateOutputPath)SilentPollOrchestrator.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

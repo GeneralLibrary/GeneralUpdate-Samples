@@ -19,7 +19,7 @@ public sealed class SilentSample : ISample
         ArgumentOutOfRangeException.ThrowIfLessThan(minutes, 1);
         var install = DemoInstall.Prepare(context with { Parameter = context.Assets.V1.Version });
         var server = context.ServerAddress;
-        var failure = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var failure = new TaskCompletionSource<Exception>(TaskCreationOptions.RunContinuationsAsynchronously);
         context.Step("core.silent.poll", 5);
         var bootstrap = new GeneralUpdateBootstrap()
             .SetSource($"{server}/Upgrade/Verification", "sample", $"{server}/Upgrade/Report", installPath: install)
@@ -31,16 +31,22 @@ public sealed class SilentSample : ISample
             {
                 if (e.Progress is { } p) context.Step("core.shared.download", 10 + p.Percentage * .8, p.BytesDownloaded);
             })
-            .AddListenerException((_, e) => failure.TrySetException(e.Exception));
-        using var cancellation = context.Token.Register(bootstrap.Cancel);
+            .AddListenerException((_, e) => failure.TrySetResult(e.Exception));
         await bootstrap.LaunchAsync();
-        // Disposing detaches ProcessExit: never launch an updater when the user closes the demo.
         using var poller = bootstrap.SilentOrchestrator!;
-        while (!poller.HasPreparedUpdate)
+        using var cancellation = context.Token.Register(bootstrap.Cancel);
+        try
         {
-            var completed = await Task.WhenAny(failure.Task, Task.Delay(100, context.Token));
-            await completed;
+            await Task.WhenAny(failure.Task, poller.Completion).WaitAsync(context.Token);
         }
+        finally
+        {
+            // Stop detaches ProcessExit, but the current cycle still owns the shared event bus.
+            poller.Stop();
+            await poller.Completion;
+        }
+        context.Token.ThrowIfCancellationRequested();
+        if (failure.Task.IsCompletedSuccessfully) throw await failure.Task;
         context.Step("core.silent.staged", 100);
     }
 }

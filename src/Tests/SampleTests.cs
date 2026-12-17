@@ -169,4 +169,42 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
         }
         finally { Directory.Delete(root, true); }
     }
+
+    [Fact]
+    public async Task CancellingSilentPollingWaitsForTheActiveCycle()
+    {
+        var root = Directory.CreateTempSubdirectory("silent-cancel-").FullName;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var release = new ManualResetEventSlim();
+        try
+        {
+            var assets = await DemoAssets.GenerateAsync(Path.Combine(root, "assets"), timeout.Token);
+            await using var server = new SampleServer();
+            await server.StartAsync(assets, timeout.Token);
+            // Hold the real poll cycle inside synchronous dispatch while the caller requests Stop.
+            EventManager.Instance.AddListener<GeneralUpdate.Core.Download.UpdateInfoEventArgs>((_, _) =>
+            {
+                entered.TrySetResult();
+                release.Wait(timeout.Token);
+            });
+            var sample = new SilentSample();
+            var run = sample.ExecuteAsync(new(this, new InlineProgress<SampleStep>(_ => { }),
+                server.Address!, assets, root, stop.Token, sample.DefaultParameter, true, server.Reports));
+            await entered.Task.WaitAsync(timeout.Token);
+            stop.Cancel();
+            var returnedEarly = await Task.WhenAny(run, Task.Delay(250, timeout.Token)) == run;
+            release.Set();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => run.WaitAsync(TimeSpan.FromSeconds(10)));
+            Assert.True(run.IsCanceled);
+            Assert.False(returnedEarly, "The shell could start another sample while the poll was still dispatching.");
+        }
+        finally
+        {
+            release.Set();
+            EventManager.Instance.Clear();
+            Directory.Delete(root, true);
+        }
+    }
 }
