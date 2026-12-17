@@ -111,6 +111,8 @@
                                     </Grid>
                                     <CheckBox IsVisible="{Binding HasSwitch}" IsEnabled="{Binding !Running}" IsChecked="{Binding Enabled, Mode=TwoWay}"
                                               Content="{Binding SwitchLabel^}" />
+                                    <ContentControl Content="{Binding Sample.Options}" IsVisible="{Binding !!Sample.Options}"
+                                                    IsEnabled="{Binding !Running}" HorizontalContentAlignment="Stretch" />
                                     <TextBlock Classes="error" IsVisible="{Binding Shell.MissingServer}" Text="{Binding Text.shell_sample_offline^}" />
                                     <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Unsupported}">
                                         <TextBlock Classes="error" Text="{Binding Text.shell_sample_unsupported^}" />
@@ -135,8 +137,12 @@
                                                     <DataTemplate x:DataType="vm:TimelineItem">
                                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,7">
                                                             <Ellipse Classes="dot" Classes.done="{Binding Done}" Classes.active="{Binding Active}" Classes.error="{Binding Failed}" />
-                                                            <TextBlock Grid.Column="1" Classes.active="{Binding Active}" Classes.error="{Binding Failed}"
-                                                                       Text="{Binding Title^}" TextWrapping="Wrap" />
+                                                            <StackPanel Grid.Column="1" Spacing="3">
+                                                                <TextBlock Classes.active="{Binding Active}" Classes.error="{Binding Failed}"
+                                                                           Text="{Binding Title^}" TextWrapping="Wrap" />
+                                                                <SelectableTextBlock IsVisible="{Binding !!Detail}" Classes.active="{Binding Highlight}"
+                                                                                     Text="{Binding Detail}" TextWrapping="Wrap" />
+                                                            </StackPanel>
                                                         </Grid>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
@@ -145,7 +151,15 @@
                                     </Grid>
                                 </Border>
                                 <Border Grid.Column="1" Classes="panel">
-                                    <local:LogView DataContext="{Binding Log}" />
+                                    <Grid RowDefinitions="Auto,*">
+                                        <ToggleSwitch IsVisible="{Binding HasOutput}" IsChecked="{Binding ShowOutput, Mode=TwoWay}"
+                                                      OnContent="{Binding Text.shell_sample_output^}" OffContent="{Binding Text.shell_sample_logs^}" />
+                                        <ContentControl Grid.Row="1" Content="{Binding Sample.Output}" IsVisible="{Binding ShowOutput}"
+                                                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                                        <Panel Grid.Row="1" IsVisible="{Binding !ShowOutput}">
+                                            <local:LogView DataContext="{Binding Log}" />
+                                        </Panel>
+                                    </Grid>
                                 </Border>
                             </Grid>
                         </Grid>

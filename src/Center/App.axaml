@@ -1,7 +1,12 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:semi="https://irihi.tech/semi"
+             xmlns:bowl="using:Center.Samples.Bowl"
              x:Class="Center.App">
+    <Application.DataTemplates>
+        <DataTemplate DataType="bowl:BowlOptions"><bowl:BowlForm /></DataTemplate>
+        <DataTemplate DataType="bowl:BowlOutput"><bowl:BowlPanel /></DataTemplate>
+    </Application.DataTemplates>
     <Application.Styles>
         <semi:SemiTheme />
         <semi:UrsaSemiTheme />
@@ -59,7 +64,7 @@
         <Style Selector="Ellipse.dot.error">
             <Setter Property="Fill" Value="{DynamicResource SemiColorDanger}" />
         </Style>
-        <Style Selector="TextBlock.active">
+        <Style Selector="TextBlock.active, SelectableTextBlock.active">
             <Setter Property="Foreground" Value="{DynamicResource SemiColorPrimary}" />
             <Setter Property="FontWeight" Value="Bold" />
         </Style>

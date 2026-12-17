@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README_zh.md) · [GeneralUpdate 主仓库](https://github.com/GeneralLibrary/GeneralUpdate) · [官方文档](https://www.justerzhu.cn/)
 
-一个 Avalonia 桌面应用，包含 **14 个可直接运行的示例**。每页直接调用库的公开 API，并显示步骤时间线、可复制的时间戳日志、百分比和平均速度。
+一个 Avalonia 桌面应用，包含 **17 个可直接运行的示例**。每页直接调用库的公开 API，并显示步骤时间线、可复制的时间戳日志、百分比和平均速度。
 
 ## 快速开始
 
@@ -27,10 +27,21 @@ dotnet run
 | [Core](src/Center/Samples/Core) | 完整更新、断点续传、静默轮询、OSS、SignalR、备份回滚、事件订阅、ZIP 压缩与解压 | [执行流程](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/core-execution-flow.md) |
 | [Differential](src/Center/Samples/Differential) | 单文件差分、目录管线、补丁元数据、GUBUNDLE1 容器 | [官方测试](https://github.com/GeneralLibrary/GeneralUpdate/tree/master/tests/DifferentialTest) |
 | [Extension](src/Center/Samples/Extension) | 插件生命周期、插件事件订阅 | [扩展系统指南](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/extension-system.md) |
+| [Bowl](src/Center/Samples/Bowl) | Normal 模式监控、Upgrade 自动回滚、DumpType 体积对比 | [Bowl 仓库](https://github.com/GeneralLibrary/Bowl) |
 
 [标准更新示例](src/Center/Samples/Core/StandardUpdateSample.cs) 以 Client 身份调用 `SetSource` 和 `LaunchAsync`。请求的 `?inPlace` 使服务端仅返回 Upgrade 角色的全量包，走 Core 的 **Upgrade-only 原地更新**分支。在 v1 副本中实际应用 v2 并写回 `upgradeClientVersion`，不会退出或替换桌面应用。断点续传会让首次响应在中途断开，可对比开关前后的 `Range: bytes=…` 和 `206`。静默模式立即轮询，暂存完成即解除退出处理，不拉起外部升级程序。
 
 `PatchFormatDetector` 是库内部类型，元数据页通过公开的 `PatchMetadata.Read` 调用它。插件页下载并校验构建时生成的 [HelloPlugin](src/HelloPlugin)，用 `AssemblyContextExtensionLoader` 执行入口，随后从 v1 升到 v2、回滚并卸载。
+
+## Bowl 崩溃守护
+
+三页均可停服运行，只会启动随应用发布的 [Bowl.TestPeer](src/Bowl.TestPeer)。它沿用上游测试对端的延时退出和 READY/GO 机制，支持 `--crash-after <秒>`、`--exit-ok`、`--crash-exitcode <退出码>`。Windows 子进程使用系统的 `RaiseFailFastException`，因为 CLR 的 `Environment.FailFast` 可能直接退出，不触发 ProcDump `-e`。捕获、报告、诊断与恢复均由 `BowlBootstrap.LaunchAsync` 完成。非零退出不一定产生 dump；`BowlResult.ExitCode` 是工具退出码，不是子进程退出码。
+
+**依赖：** 当前嵌入式 API 在 Windows 和 Linux 均使用 Microsoft ProcDump，不会切换到独立宿主的 createdump 或 ExitCodeWatcher。Windows 请将 [ProcDump](https://learn.microsoft.com/sysinternals/downloads/procdump) 放入运行目录的 `Applications\Windows`（例如 x64 的 `bin\Debug\net10.0\Applications\Windows\procdump64.exe`），先单独运行查看许可。Linux 请将 [ProcDump for Linux](https://github.com/microsoft/ProcDump-for-Linux) 安装到 `PATH`。示例不分发工具或安装脚本。缺工具时以黄色提示：Windows 启动失败，无返回值；Linux 策略准备返回 null 时得到 `false / -1 / false`。超时也可能返回同样的值，不能据此断定缺工具。
+
+**结果：** 日志上方的开关可切换产物预览。每次运行结束后清理 `fail/{version}` 等临时文件，只在内存中保留体积、报告和诊断预览，不上传。Windows 诊断包含驱动信息、系统信息文本节选和 EVTX 文件头，实际内容受系统权限影响。实测 ProcDump 11.0 支持 Full、Mini，但拒绝 Bowl 传入的 Heap 参数 `-mh`。对比页保留前两项实测体积，缺失项显示为横线。当前 Linux 策略不区分 dump 类型，也不导出 Windows 诊断。
+
+`Normalize()` 默认为 Normal，只有 Upgrade 示例显式开启 `AutoRestore=true`，可查看 `restored.txt` 中的旧版本号和高亮的 `OnCrash` 回调。通常由 Core 的 RollbackManager 决策回滚。Bowl 侧的[宿主磁盘协议](https://github.com/GeneralLibrary/Bowl/blob/6603ae1d3420e96645d13ef924cc99ec0a1fa6b8/docs/protocol-v1.md)与[诊断发件箱](https://github.com/GeneralLibrary/Bowl/blob/6603ae1d3420e96645d13ef924cc99ec0a1fa6b8/docs/diagnostic-outbox.md)是不同的上报机制，示例不执行上报。
 
 ## 内嵌协议
 
@@ -54,6 +65,8 @@ dotnet run
 2. 在 [Strings.json](src/Center/Resources/Strings.json) 和 [Strings.zh-Hans.json](src/Center/Resources/Strings.zh-Hans.json) 添加 `<分类小写>.<id>.title`、`.description` 和新步骤、开关的翻译。Lingua、反射导航和测试会自动发现，无需修改 Shell、路由或服务端。
 
 ## 构建与升级
+
+Bowl 独立发布，版本由同一份 CPM 文件的 `GeneralUpdateBowlVersion` 管理。`UseLocalGeneralUpdate=true` 同时切换到 `D:\GitHub\Bowl`（可用 `-p:BowlRoot=<源码目录>` 覆盖）。[英文说明](README.md#build-and-upgrade)包含从 `6603ae1` 重建本地包的命令。构建时仅对 `export.bat` 副本规范化 Windows 行尾，避免 `cmd.exe` 误解析上游的 LF 脚本。
 
 ```sh
 dotnet build

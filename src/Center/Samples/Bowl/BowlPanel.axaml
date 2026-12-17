@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bowl="using:Center.Samples.Bowl"
+             x:Class="Center.Samples.Bowl.BowlPanel" x:DataType="bowl:BowlOutput">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="10" Margin="0,8,10,6">
+            <ItemsControl IsVisible="{Binding Compare}" ItemsSource="{Binding Runs}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="bowl:BowlRun">
+                        <Grid ColumnDefinitions="65,*" Margin="0,3">
+                            <TextBlock FontWeight="Bold" Text="{Binding Type}" />
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Classes="active" Text="{Binding Size}" />
+                                <TextBlock Classes="error" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding Notice^}" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="heading" Text="{Binding Text.bowl_normal_preflight^}" />
+            <WrapPanel IsVisible="{Binding !Tools.Unsupported}">
+                <TextBlock Text="{Binding Tools.Platform}" Margin="0,0,6,0" />
+                <TextBlock Text="{Binding Text.bowl_normal_embedded^}" />
+                <TextBlock FontWeight="SemiBold" Text="{Binding Tools.Tool}" Margin="6,0" />
+                <TextBlock Text="{Binding Tools.Status^}" />
+            </WrapPanel>
+            <TextBlock Classes="error" IsVisible="{Binding Tools.Unsupported}" Text="{Binding Text.bowl_normal_unsupported^}" />
+            <Border IsVisible="{Binding Tools.Missing}" BorderThickness="4,0,0,0" Padding="10,7"
+                    BorderBrush="{DynamicResource SemiColorWarning}" Background="{DynamicResource SemiColorWarningLight}">
+                <StackPanel Spacing="4">
+                    <TextBlock FontWeight="Bold" Text="{Binding Text.bowl_normal_degraded^}" />
+                    <TextBlock TextWrapping="Wrap" Text="{Binding Tools.Guidance^}" />
+                </StackPanel>
+            </Border>
+            <TextBlock Classes="error" IsVisible="{Binding Tools.MissingExport}" Text="{Binding Text.bowl_normal_export^}" />
+            <WrapPanel IsVisible="{Binding !Tools.Unsupported}">
+                <TextBlock Classes="muted" Text="{Binding Text.bowl_normal_runtime^}" Margin="0,0,6,0" />
+                <TextBlock Classes="muted" Text="{Binding Tools.RuntimeStatus^}" />
+            </WrapPanel>
+            <TextBlock Classes="muted" IsVisible="{Binding Tools.Windows}" Text="{Binding Text.bowl_normal_host^}" />
+            <TextBlock Classes="muted" IsVisible="{Binding Tools.Linux}" Text="{Binding Text.bowl_normal_linuxhost^}" />
+            <TextBlock Classes="muted" Text="{Binding Text.bowl_normal_scope^}" />
+            <ItemsControl ItemsSource="{Binding Runs}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="bowl:BowlRun">
+                        <StackPanel Spacing="7" Margin="0,6">
+                            <Separator />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="heading" Text="{Binding Type}" />
+                                <TextBlock Grid.Column="1" Classes="active" Text="{Binding Size}" />
+                            </Grid>
+                            <TextBlock Classes="error" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}" Text="{Binding Notice^}" />
+                            <WrapPanel IsVisible="{Binding PeerExitCode, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="{Binding Text.bowl_normal_peerexit^}" Margin="0,0,6,0" />
+                                <TextBlock Text="{Binding PeerExitCode}" />
+                            </WrapPanel>
+                            <SelectableTextBlock IsVisible="{Binding !!ResultText}" Text="{Binding ResultText}" TextWrapping="Wrap" />
+                            <SelectableTextBlock IsVisible="{Binding !!CrashText}" Text="{Binding CrashText}" TextWrapping="Wrap" Foreground="{DynamicResource SemiColorPrimary}" />
+                            <ItemsControl ItemsSource="{Binding Files}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="bowl:Evidence">
+                                        <StackPanel Margin="0,3">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Bytes, StringFormat={}{0:N0} B}" />
+                                            </Grid>
+                                            <Expander IsVisible="{Binding !!Preview}" Header="{Binding Name}" HorizontalAlignment="Stretch">
+                                                <SelectableTextBlock TextWrapping="Wrap" Text="{Binding Preview}" FontSize="{DynamicResource SemiFontSizeSmall}" />
+                                            </Expander>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Expander Header="{Binding Text.bowl_normal_integration^}" HorizontalAlignment="Stretch">
+                <TextBlock Classes="muted" Text="{Binding Text.bowl_normal_protocol^}" />
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

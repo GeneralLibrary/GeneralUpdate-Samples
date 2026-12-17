@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README_zh.md) · [GeneralUpdate](https://github.com/GeneralLibrary/GeneralUpdate) · [Documentation](https://www.justerzhu.cn/)
 
-Explore **14 runnable samples** in one Avalonia desktop app. Each page calls the library directly and shows the current step, a copyable timestamped log, progress and throughput.
+Explore **17 runnable samples** in one Avalonia desktop app. Each page calls the library directly and shows the current step, a copyable timestamped log, progress and throughput.
 
 ## Quick start
 
@@ -27,10 +27,21 @@ Switch English/Chinese in the top bar or **Settings**. System, light and dark th
 | [Core](src/Center/Samples/Core) | Full update, resume, silent polling, OSS, SignalR, backup/restore, events, ZIP round trip | [Execution flow](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/core-execution-flow.md) |
 | [Differential](src/Center/Samples/Differential) | Single file, directory pipeline, patch metadata, GUBUNDLE1 | [Upstream tests](https://github.com/GeneralLibrary/GeneralUpdate/tree/master/tests/DifferentialTest) |
 | [Extension](src/Center/Samples/Extension) | Plugin lifecycle and event stream | [Extension system](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/extension-system.md) |
+| [Bowl](src/Center/Samples/Bowl) | Normal monitoring, Upgrade with restore, dump size comparison | [Bowl](https://github.com/GeneralLibrary/Bowl) |
 
 The [standard sample](src/Center/Samples/Core/StandardUpdateSample.cs) calls `SetSource` and `LaunchAsync` as a Client. `?inPlace` selects Core's **Upgrade-only** scenario. This applies a real full package to a disposable v1 directory and advances `upgradeClientVersion`, without exiting or replacing the desktop process. Resume deliberately interrupts the first response halfway; compare `Range: bytes=…` / `206` with the full retry when disabled. Silent mode polls immediately and stops once staged, detaching the exit handler instead of launching an updater.
 
 The metadata page calls `PatchMetadata.Read`, the public entry point to the internal `PatchFormatDetector`. The plugin page builds and downloads [HelloPlugin](src/HelloPlugin), verifies its hash, executes its entry point via `AssemblyContextExtensionLoader`, updates v1 to v2, rolls back and uninstalls.
+
+## Bowl crash guard
+
+These three pages work offline. They start only the bundled [Bowl.TestPeer](src/Bowl.TestPeer), adapted from Bowl’s test peer. The child waits for the parent before `--crash-after <seconds>`, `--exit-ok` or `--crash-exitcode <code>`. Windows uses `RaiseFailFastException` because the CLR’s `Environment.FailFast` can terminate without an exception visible to ProcDump `-e`. Only `BowlBootstrap.LaunchAsync` captures dumps, writes reports, exports diagnostics and restores files. A nonzero exit alone need not produce a dump; `BowlResult.ExitCode` belongs to the tool, not the child.
+
+**Setup:** the embedded API in this snapshot uses Microsoft ProcDump, not the standalone supervisor’s createdump or ExitCodeWatcher fallbacks. On Windows install [ProcDump](https://learn.microsoft.com/sysinternals/downloads/procdump) in `Applications\Windows` next to the running app (for example `bin\Debug\net10.0\Applications\Windows\procdump64.exe` on x64). Review the license separately before use. On Linux install [ProcDump for Linux](https://github.com/microsoft/ProcDump-for-Linux) on `PATH`. Neither the binaries nor an installer are distributed here. Missing tools show a warning: Windows fails to launch; on Linux a null strategy preparation returns `false / -1 / false`. A timeout can return the same values and is not evidence of a missing dependency.
+
+**Results:** the switch above the log shows in-memory previews from `fail/{version}`. Windows diagnostics include driver and system text excerpts and EVTX header metadata, subject to OS permissions. Temporary files are removed after each attempt; nothing is uploaded. ProcDump 11.0 supports Full and Mini but rejects Bowl’s Heap flag `-mh`; the comparison keeps the measured sizes and marks the absent file with a dash. This Linux strategy does not distinguish dump types or export Windows diagnostics.
+
+`Normalize()` defaults to Normal. Only Upgrade opts into `AutoRestore=true`; check `restored.txt` for the previous version and the highlighted `OnCrash` callback. Rollback policy normally belongs to Core’s RollbackManager. Bowl’s [host protocol](https://github.com/GeneralLibrary/Bowl/blob/6603ae1d3420e96645d13ef924cc99ec0a1fa6b8/docs/protocol-v1.md) and [diagnostic outbox](https://github.com/GeneralLibrary/Bowl/blob/6603ae1d3420e96645d13ef924cc99ec0a1fa6b8/docs/diagnostic-outbox.md) describe separate reporting mechanisms; these embedded examples do not run either one.
 
 ## Embedded protocol
 
@@ -82,6 +93,17 @@ foreach ($lib in 'Differential','Core','Extension','Extension.Loader') {
         -p:ContinuousIntegrationBuild=false -p:RepositoryCommit=7c0e133d0ae47488e272b731e8c5181000552363
     if ($LASTEXITCODE) { throw $lib }
 }
+```
+
+Bowl has its own `GeneralUpdateBowlVersion` because it is released separately. The same `UseLocalGeneralUpdate` switch selects `D:\GitHub\Bowl` (override `-p:BowlRoot=<checkout>`). To rebuild the Bowl feed snapshot from a clean Bowl checkout, use an empty staging directory and omit all diagnostic binaries and installers. Center normalizes the upstream `export.bat` build copy to Windows line endings for `cmd.exe`.
+
+```powershell
+$revision = '6603ae1d3420e96645d13ef924cc99ec0a1fa6b8'
+$stage = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+git archive --format=tar --output="$stage\bowl.tar" $revision src/GeneralUpdate.Bowl imgs/bowl.jpeg README.md LICENSE
+tar -xf "$stage\bowl.tar" -C $stage '--exclude=*.exe' '--exclude=*/Applications/Linux/*'
+dotnet pack "$stage\src\GeneralUpdate.Bowl" -c Release -o $feed `
+    -p:PackageVersion=10.5.0-rc.2.samples.6603ae1 -p:RepositoryCommit=$revision
 ```
 
 The [legacy UI examples](UI) and [documentation site](website) remain independent. See also [GeneralUpdate.Tools](https://github.com/GeneralLibrary/GeneralUpdate.Tools), [GeneralUpdate.Maui](https://github.com/GeneralLibrary/GeneralUpdate.Maui) and [support](https://github.com/GeneralLibrary/GeneralUpdate/issues).

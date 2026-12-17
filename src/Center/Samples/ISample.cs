@@ -5,7 +5,7 @@ using ServerSample;
 
 namespace Center.Samples;
 
-public enum Category { Core, Differential, Extension }
+public enum Category { Core, Differential, Extension, Bowl }
 
 public interface ISample
 {
@@ -19,6 +19,8 @@ public interface ISample
     string? SwitchKey => null;
     string? ParameterKey => RequiresServer ? "shell.sample.version" : null;
     string DefaultParameter => "1.0.0.0";
+    object? Options => null;
+    object? Output => null;
     Task ExecuteAsync(SampleContext context);
 }
 
@@ -39,7 +41,8 @@ public interface ILogSink
     void Write(string message);
 }
 
-public record SampleStep(string Key, double Percent, double? BytesPerSecond = null);
+public record SampleStep(string Key, double Percent, double? BytesPerSecond = null,
+    string? Detail = null, bool Highlight = false);
 
 public sealed record SampleContext(ILogSink Log, IProgress<SampleStep> Steps, string ServerAddress,
     DemoAssets Assets, string WorkPath, CancellationToken Token, string Parameter, bool Enabled,

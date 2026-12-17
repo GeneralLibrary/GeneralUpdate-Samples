@@ -1,0 +1,6 @@
+<Project>
+  <!-- Keep the local ProjectReference as tool-free as the package; Center stages export.bat itself. -->
+  <ItemGroup>
+    <Content Remove="Applications\**\*" />
+  </ItemGroup>
+</Project>
