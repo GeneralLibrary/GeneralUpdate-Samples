@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Server\ServerSample.csproj" />
+    <ProjectReference Include="..\Bowl.TestPeer\Bowl.TestPeer.csproj" />
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Semi.Avalonia" />
@@ -18,15 +19,33 @@
     <AdditionalFiles Include="Resources\*.json" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalGeneralUpdate)' != 'true'">
+    <PackageReference Include="GeneralUpdate.Bowl" GeneratePathProperty="true" ExcludeAssets="contentFiles" />
     <PackageReference Include="GeneralUpdate.Core" />
     <PackageReference Include="GeneralUpdate.Differential" />
     <PackageReference Include="GeneralUpdate.Extension" />
     <PackageReference Include="GeneralUpdate.Extension.Loader" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalGeneralUpdate)' == 'true'">
+    <ProjectReference Include="$(BowlRoot)\src\GeneralUpdate.Bowl\GeneralUpdate.Bowl.csproj" />
     <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Core\GeneralUpdate.Core.csproj" />
     <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Differential\GeneralUpdate.Differential.csproj" />
     <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Extension\GeneralUpdate.Extension.csproj" />
     <ProjectReference Include="$(GeneralUpdateRoot)\src\GeneralUpdate.Extension.Loader\GeneralUpdate.Extension.Loader.csproj" />
   </ItemGroup>
+  <!-- cmd.exe misreads the upstream LF-only script. Normalize the build copy, never the checkout. -->
+  <Target Name="PrepareBowlExport" BeforeTargets="AssignTargetPaths">
+    <PropertyGroup>
+      <BowlExport>$(PkgGeneralUpdate_Bowl)\content\Applications\Windows\export.bat</BowlExport>
+      <BowlExport Condition="'$(UseLocalGeneralUpdate)' == 'true'">$(BowlRoot)\src\GeneralUpdate.Bowl\Applications\Windows\export.bat</BowlExport>
+    </PropertyGroup>
+    <ReadLinesFromFile File="$(BowlExport)">
+      <Output TaskParameter="Lines" ItemName="BowlExportLines" />
+    </ReadLinesFromFile>
+    <WriteLinesToFile File="$(IntermediateOutputPath)export.bat" Lines="@(BowlExportLines)"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Content Include="$(IntermediateOutputPath)export.bat" Link="Applications\Windows\export.bat"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

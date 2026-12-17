@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:bowl="using:Center.Samples.Bowl"
+             x:Class="Center.Samples.Bowl.BowlForm" x:DataType="bowl:BowlOptions">
+    <WrapPanel>
+        <StackPanel Spacing="4" Margin="0,0,12,0">
+            <TextBlock Classes="caption" Text="{Binding Text.bowl_normal_peer^}" />
+            <TextBlock Margin="0,7,0,0" Text="{Binding Text.bowl_normal_name^}" />
+        </StackPanel>
+        <StackPanel IsVisible="{Binding Normal}" Spacing="4" Margin="0,0,12,0">
+            <TextBlock Classes="caption" Text="{Binding Text.bowl_normal_behavior^}" />
+            <ComboBox Width="135" SelectedIndex="{Binding Behavior, Mode=TwoWay}">
+                <ComboBoxItem Content="{Binding Text.bowl_normal_crash^}" />
+                <ComboBoxItem Content="{Binding Text.bowl_normal_ok^}" />
+                <ComboBoxItem Content="{Binding Text.bowl_normal_custom^}" />
+            </ComboBox>
+        </StackPanel>
+        <StackPanel IsVisible="{Binding FailFast}" Spacing="4" Margin="0,0,12,0">
+            <TextBlock Classes="caption" Text="{Binding Text.bowl_normal_delay^}" />
+            <NumericUpDown Width="98" Minimum="1" Maximum="60" Value="{Binding Seconds, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel IsVisible="{Binding CustomExit}" Spacing="4" Margin="0,0,12,0">
+            <TextBlock Classes="caption" Text="{Binding Text.bowl_normal_exit^}" />
+            <NumericUpDown Width="98" Minimum="1" Maximum="255" Value="{Binding ExitCode, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel IsVisible="{Binding !Compare}" Spacing="4" Margin="0,0,12,0">
+            <TextBlock Classes="caption" Text="{Binding Text.bowl_normal_type^}" />
+            <ComboBox Width="100" ItemsSource="{Binding Types}" SelectedItem="{Binding Type, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+            <TextBlock Classes="caption" Text="{Binding Text.bowl_normal_timeoutms^}" />
+            <NumericUpDown Width="125" Minimum="100" Maximum="120000" Increment="1000" Value="{Binding TimeoutMs, Mode=TwoWay}" />
+        </StackPanel>
+    </WrapPanel>
+</UserControl>

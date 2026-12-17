@@ -33,9 +33,11 @@ public sealed partial class LogBuffer(string title = "shell.sample.logs") : Obse
     }
 }
 
-public sealed partial class TimelineItem(string key) : ObservableObject
+public sealed partial class TimelineItem(string key, string? detail = null, bool highlight = false) : ObservableObject
 {
     public string Key => key;
+    public string? Detail => detail;
+    public bool Highlight => highlight;
     public IObservable<string?> Title { get; } = Language.Lookup(key);
     [ObservableProperty] public partial bool Active { get; set; } = true;
     [ObservableProperty] public partial bool Failed { get; set; }
@@ -55,6 +57,8 @@ public sealed partial class SamplePage(ISample sample, ShellViewModel shell) : O
     public IObservable<string?>? ParameterLabel { get; } = sample.ParameterKey is { } key ? Language.Lookup(key) : null;
     public bool HasSwitch => SwitchLabel != null;
     public bool HasParameter => ParameterLabel != null;
+    public bool HasOutput => sample.Output != null;
+    [ObservableProperty] public partial bool ShowOutput { get; set; } = sample.Output != null;
     public string VersionLabel => $"GeneralUpdate.{Sample.Category}  {LibraryVersion.ToString(3)}";
     public Version LibraryVersion { get; } = SampleCatalog.LibraryVersion(sample.Category);
     public bool Unsupported => LibraryVersion < Sample.MinimumLibraryVersion;
@@ -78,6 +82,7 @@ public sealed partial class SamplePage(ISample sample, ShellViewModel shell) : O
         Percent = 0;
         Speed = "—";
         Running = true;
+        ShowOutput = HasOutput;
         Show(new("shell.sample.prepare", 0));
     }
 
@@ -87,12 +92,12 @@ public sealed partial class SamplePage(ISample sample, ShellViewModel shell) : O
         if (step.BytesPerSecond is { } speed) Speed = $"{speed / 1024:N1} KiB/s";
         if (Timeline.LastOrDefault() is { } last)
         {
-            if (last.Key == step.Key) return;
+            if (last.Key == step.Key && last.Detail == step.Detail) return;
             last.Active = false;
             last.Done = true;
         }
-        Timeline.Add(new(step.Key));
-        Log.Write(Language.Read(step.Key));
+        Timeline.Add(new(step.Key, step.Detail, step.Highlight));
+        Log.Write(step.Detail == null ? Language.Read(step.Key) : $"{Language.Read(step.Key)} · {step.Detail}");
     }
 
     public void Finish(string key, Exception? error = null)

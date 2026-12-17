@@ -2,13 +2,16 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <GeneralUpdateVersion>11.0.0-samples.7c0e133.2</GeneralUpdateVersion>
+    <GeneralUpdateBowlVersion>10.5.0-rc.2.samples.6603ae1</GeneralUpdateBowlVersion>
     <UseLocalGeneralUpdate Condition="'$(UseLocalGeneralUpdate)' == ''">false</UseLocalGeneralUpdate>
     <GeneralUpdateRoot Condition="'$(GeneralUpdateRoot)' == ''">D:\GitHub\GeneralUpdate</GeneralUpdateRoot>
+    <BowlRoot Condition="'$(BowlRoot)' == ''">D:\GitHub\Bowl</BowlRoot>
     <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)feed</RestoreAdditionalProjectSources>
     <AvaloniaVersion>12.2.0</AvaloniaVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="GeneralUpdate.Core" Version="$(GeneralUpdateVersion)" />
+    <PackageVersion Include="GeneralUpdate.Bowl" Version="$(GeneralUpdateBowlVersion)" />
     <PackageVersion Include="GeneralUpdate.Differential" Version="$(GeneralUpdateVersion)" />
     <PackageVersion Include="GeneralUpdate.Extension" Version="$(GeneralUpdateVersion)" />
     <PackageVersion Include="GeneralUpdate.Extension.Loader" Version="$(GeneralUpdateVersion)" />

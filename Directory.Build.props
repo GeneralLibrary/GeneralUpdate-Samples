@@ -14,4 +14,11 @@
       </ProjectReference>
     </ItemGroup>
   </Target>
+  <!-- The SDK also creates transitive ProjectReferences for the desktop and test hosts. -->
+  <Target Name="ExcludeBundledBowlTools" AfterTargets="IncludeTransitiveProjectReferences" Condition="'$(UseLocalGeneralUpdate)' == 'true'">
+    <ItemGroup>
+      <ProjectReference Update="@(ProjectReference)" Condition="'%(Filename)' == 'GeneralUpdate.Bowl'"
+                        AdditionalProperties="CustomAfterMicrosoftCommonTargets=$(MSBuildThisFileDirectory)src\Center\BowlSource.targets" />
+    </ItemGroup>
+  </Target>
 </Project>
