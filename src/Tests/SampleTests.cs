@@ -8,12 +8,14 @@ using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Center;
 using Center.Samples;
 using Center.Samples.Bowl;
+using Center.Samples.Zip;
 using Center.ViewModels;
 using GeneralUpdate.Bowl;
 using GeneralUpdate.Core.Configuration;
@@ -55,8 +57,55 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                 await Assert.ThrowsAsync<PlatformNotSupportedException>(() => sample.ExecuteAsync(context));
                 return;
             }
+            if (sample is EncryptionSample encryption) encryption.AskPassword = (_, _) => encryption.DemoPassword;
             await sample.ExecuteAsync(context);
             Assert.NotEmpty(steps);
+            if (sample is ZipSample zip)
+            {
+                Assert.False(sample.RequiresServer);
+                Assert.All(zip.Output.Results.Where(r => r.Key != "zip.browser.guard"), r => Assert.True(r.Result.Success));
+                if (!zip.Native)
+                {
+                    Assert.False(zip.SevenZip);
+                    Assert.False(zip.Choices.Single(f => f.Name == "RAR").Available);
+                    Assert.All(zip.Choices.Where(f => f.Codec), f => Assert.False(f.Writable));
+                }
+                switch (zip)
+                {
+                    case FlowSample:
+                        Assert.Contains(steps, s => s.Key == "zip.flow.compress" && s.Percent is > 0 and < 40 && s.BytesPerSecond > 0);
+                        Assert.Equal(["zip.flow.test", "zip.flow.extract"], zip.Output.Results.Select(s => s.Key));
+                        Assert.Equal(Directory.GetFiles(Path.Combine(root, "extracted"), "*", SearchOption.AllDirectories).Length,
+                            zip.Output.Results.Last().Result.ProcessedCount);
+                        break;
+                    case MatrixSample:
+                        Assert.Equal(zip.Choices.Where(f => f.Writable).Select(f => f.Name), zip.Output.Measurements.Select(m => m.Format));
+                        foreach (var row in zip.Output.Measurements)
+                        {
+                            var format = zip.Choices.Single(f => f.Name == row.Format);
+                            Assert.Equal(new FileInfo(Path.Combine(root, "mixed" + format.Extension)).Length, row.Bytes);
+                            Assert.True(row.Milliseconds > 0);
+                        }
+                        break;
+                    case BrowserSample:
+                        Assert.True(zip.Output.Rejected);
+                        Assert.False(File.Exists(Path.Combine(root, "evil.txt")));
+                        Assert.Equal(1, zip.Output.Results.Last().Result.FailedCount);
+                        var entry = zip.Output.Entries.Single(e => e.Entry.Name == ZipFixtures.LegacyName);
+                        await zip.Output.PreviewAsync(entry);
+                        Assert.Contains("GeneralZip · 中文文件名", zip.Output.Preview);
+                        break;
+                    case MaintenanceSample:
+                        using (var reader = GeneralZip.GeneralZipReader.Open(Path.Combine(root, zip.SevenZip ? "converted.7z" : "edit.zip")))
+                            Assert.Equal("binary.bin", Assert.Single(reader.Entries).Name);
+                        break;
+                    case SpecialSample:
+                        Assert.Equal(4, zip.Output.Cards.Length);
+                        Assert.True(File.Exists(Path.Combine(root, "gbk", ZipFixtures.LegacyName)));
+                        Assert.True(File.Exists(Path.Combine(root, "x.zip.002")));
+                        break;
+                }
+            }
             if (sample is BowlSample bowl)
             {
                 Assert.Empty(Directory.GetDirectories(root, "bowl-*"));
@@ -160,6 +209,49 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
             CultureInfo.CurrentCulture = original;
             root.Delete(true);
         }
+    }
+
+    [Fact]
+    public async Task ZipRoundTripsWritableFormatsAndNegotiatesPasswords()
+    {
+        var root = Directory.CreateTempSubdirectory("zip-test-").FullName;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        try
+        {
+            var assets = await DemoAssets.GenerateAsync(Path.Combine(root, "assets"), timeout.Token);
+            var fixtures = ZipFixtures.Prepare(assets.Root, timeout.Token);
+            SampleContext Context(string folder) => new(this, new InlineProgress<SampleStep>(_ => { }), "", assets,
+                Directory.CreateDirectory(Path.Combine(root, folder)).FullName, timeout.Token, "", false, new Dictionary<int, ReportRequest>());
+            foreach (var format in ZipSample.Formats.Where(f => f.Writable))
+            {
+                output.WriteLine(format.Name);
+                var flow = new FlowSample { Format = format, Source = format.SingleFile ? fixtures.TextFile : "" };
+                var context = Context(format.Name);
+                await flow.ExecuteAsync(context);
+                var files = Directory.GetFiles(Path.Combine(context.WorkPath, "extracted"), "*", SearchOption.AllDirectories);
+                var file = format.SingleFile ? Assert.Single(files) : files.Single(f => Path.GetFileName(f) == "readme.txt");
+                context.VerifyFile(file, fixtures.TextFile);
+            }
+            var sample = new EncryptionSample();
+            foreach (var (algorithm, header) in new[] { (0, false), (1, false), (2, false), (3, false), (3, true) })
+            {
+                if ((algorithm == 3 && !sample.SevenZip) || (algorithm == 2 && !sample.Native)) continue;
+                output.WriteLine($"Algorithm={algorithm}, header={header}");
+                sample.Algorithm = algorithm;
+                sample.EncryptHeader = header;
+                var prompts = 0;
+                sample.AskPassword = (_, _) => { prompts++; return sample.DemoPassword; };
+                await sample.ExecuteAsync(Context($"secret-{algorithm}-{header}"));
+                Assert.Equal(algorithm == 2 ? 0 : 1, prompts);
+            }
+            sample.Algorithm = 0;
+            sample.AskPassword = (_, _) => "incorrect";
+            var wrong = Context("wrong");
+            await Assert.ThrowsAsync<GeneralZip.InvalidPasswordException>(() => sample.ExecuteAsync(wrong));
+            Assert.Equal(Language.Read("zip.encryption.wrong"), sample.Output.Error);
+            Assert.False(File.Exists(Path.Combine(wrong.WorkPath, "unlocked", "readme.txt")));
+        }
+        finally { Directory.Delete(root, true); }
     }
 
     [Fact]
@@ -270,6 +362,86 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                         window.UpdateLayout();
                         Assert.Contains(report.GetVisualDescendants().OfType<SelectableTextBlock>(),
                             block => block.Text?.Contains("ExtendedField") == true);
+                    }
+                }
+                foreach (var zipPage in shell.Groups.SelectMany(g => g.Pages).Where(p => p.Sample is ZipSample))
+                {
+                    shell.Open(zipPage);
+                    window.UpdateLayout();
+                    var zip = (ZipSample)zipPage.Sample;
+                    Assert.True(shell.CanRun);
+                    Assert.True(window.GetVisualDescendants().OfType<ZipForm>().Single().IsEffectivelyVisible);
+                    var results = window.GetVisualDescendants().OfType<ZipPanel>().Single();
+                    Assert.True(results.IsEffectivelyVisible);
+                    foreach (var language in new[] { 0, 1 })
+                    {
+                        shell.Preferences.LanguageIndex = language;
+                        shell.Preferences.ThemeIndex = language + 1;
+                        window.UpdateLayout();
+                        Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(),
+                            b => b.IsEffectivelyVisible && b.Text == Language.Read(zip.Native ? "zip.flow.native" : "zip.flow.degraded"));
+                    }
+                    var running = shell.RunCommand.ExecuteAsync(null);
+                    if (zip is EncryptionSample)
+                    {
+                        while (!running.IsCompleted && !window.OwnedWindows.Any()) await Task.Delay(10, timeout.Token);
+                        var dialog = Assert.Single(window.OwnedWindows);
+                        dialog.UpdateLayout();
+                        var input = dialog.GetVisualDescendants().OfType<TextBox>().Single(t => t.PasswordChar == '●');
+                        input.Text = zip.DemoPassword;
+                        dialog.Close(Ursa.Controls.DialogResult.OK);
+                    }
+                    await running;
+                    await Dispatcher.UIThread.InvokeAsync(window.UpdateLayout, DispatcherPriority.Background);
+                    Assert.True(zipPage.Timeline.Last().Key == "shell.sample.complete", zipPage.Log.Text);
+                    if (zip is SpecialSample) Assert.Equal(4, results.GetVisualDescendants().OfType<Expander>().Count());
+                    if (zip is MatrixSample)
+                    {
+                        var bars = results.GetVisualDescendants().OfType<ProgressBar>().Where(b => b.IsEffectivelyVisible).ToArray();
+                        Assert.Equal(2 * zip.Output.Measurements.Length, bars.Length);
+                        Assert.Contains(bars, b => b.Value > 0 && b.Value < b.Maximum);
+                    }
+                    if (zip is BrowserSample)
+                    {
+                        Assert.Contains(results.GetVisualDescendants().OfType<TextBlock>(),
+                            b => b.IsEffectivelyVisible && b.Text == Language.Read("zip.browser.rejected"));
+                        var previews = results.GetVisualDescendants().OfType<Button>()
+                            .Where(b => b.IsEffectivelyVisible && b.DataContext is ZipEntry).ToArray();
+                        var entries = zip.Output.Entries.Where(e => e.CanPreview).ToArray();
+                        Assert.Equal(entries, previews.Select(b => Assert.IsType<ZipEntry>(b.DataContext)));
+
+                        void Press(PhysicalKey key)
+                        {
+                            window.KeyPressQwerty(key, RawInputModifiers.None);
+                            window.KeyReleaseQwerty(key, RawInputModifiers.None);
+                        }
+
+                        async Task VerifyPreview(int index, PhysicalKey key)
+                        {
+                            Assert.True(previews[index].IsFocused);
+                            Assert.Equal(Language.Read("zip.browser.preview"), previews[index].Content);
+                            var previousPreview = zip.Output.Preview;
+                            Press(key);
+                            while (zip.Output.Preview == previousPreview && zip.Output.Error.Length == 0)
+                                await Task.Delay(10, timeout.Token);
+                            Assert.Empty(zip.Output.Error);
+                            Assert.StartsWith(entries[index].Entry.FullName + "\n", zip.Output.Preview);
+                        }
+
+                        Assert.True(previews[0].Focus());
+                        await VerifyPreview(0, PhysicalKey.Enter);
+                        Press(PhysicalKey.Tab);
+                        await VerifyPreview(1, PhysicalKey.Space);
+                    }
+                    if (zip is EncryptionSample)
+                    {
+                        var retry = shell.RunCommand.ExecuteAsync(null);
+                        while (!retry.IsCompleted && !window.OwnedWindows.Any()) await Task.Delay(10, timeout.Token);
+                        Assert.Single(window.OwnedWindows);
+                        shell.RunCommand.Cancel();
+                        await retry.WaitAsync(timeout.Token);
+                        Assert.Empty(window.OwnedWindows);
+                        Assert.Equal("shell.sample.cancelled", zipPage.Timeline.Last().Key);
                     }
                 }
                 shell.Open(shell.Groups.SelectMany(g => g.Pages).First(p => !p.Sample.RequiresServer));

@@ -59,7 +59,7 @@ public sealed partial class SamplePage(ISample sample, ShellViewModel shell) : O
     public bool HasParameter => ParameterLabel != null;
     public bool HasOutput => sample.Output != null;
     [ObservableProperty] public partial bool ShowOutput { get; set; } = sample.Output != null;
-    public string VersionLabel => $"GeneralUpdate.{Sample.Category}  {LibraryVersion.ToString(3)}";
+    public string VersionLabel => $"{SampleCatalog.LibraryName(Sample.Category)}  {LibraryVersion.ToString(3)}";
     public Version LibraryVersion { get; } = SampleCatalog.LibraryVersion(sample.Category);
     public bool Unsupported => LibraryVersion < Sample.MinimumLibraryVersion;
     public ObservableCollection<TimelineItem> Timeline { get; } = [];

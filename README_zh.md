@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README_zh.md) · [GeneralUpdate 主仓库](https://github.com/GeneralLibrary/GeneralUpdate) · [官方文档](https://www.justerzhu.cn/)
 
-一个 Avalonia 桌面应用，包含 **17 个可直接运行的示例**。每页直接调用库的公开 API，并显示步骤时间线、可复制的时间戳日志、百分比和平均速度。
+一个 Avalonia 桌面应用，包含 **22 个可直接运行的示例**。每页直接调用库的公开 API，并显示步骤时间线、可复制的时间戳日志、百分比和平均速度。
 
 ## 快速开始
 
@@ -24,10 +24,11 @@ dotnet run
 
 | 库 | 演示页 | 参考 |
 | --- | --- | --- |
-| [Core](src/Center/Samples/Core) | 完整更新、断点续传、静默轮询、OSS、SignalR、备份回滚、事件订阅、ZIP 压缩与解压 | [执行流程](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/core-execution-flow.md) |
+| [Core](src/Center/Samples/Core) | 完整更新、断点续传、静默轮询、OSS、SignalR、备份回滚、事件订阅 | [执行流程](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/core-execution-flow.md) |
 | [Differential](src/Center/Samples/Differential) | 单文件差分、目录管线、补丁元数据、GUBUNDLE1 容器 | [官方测试](https://github.com/GeneralLibrary/GeneralUpdate/tree/master/tests/DifferentialTest) |
 | [Extension](src/Center/Samples/Extension) | 插件生命周期、插件事件订阅 | [扩展系统指南](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/extension-system.md) |
 | [Bowl](src/Center/Samples/Bowl) | Normal 模式监控、Upgrade 自动回滚、DumpType 体积对比 | [Bowl 仓库](https://github.com/GeneralLibrary/Bowl) |
+| [GeneralZip](src/Center/Samples/Zip) | 压缩校验解压、格式对比、加密、安全浏览、归档维护、特殊格式 | [GeneralZip 仓库](https://github.com/GeneralLibrary/GeneralZip) |
 
 [标准更新示例](src/Center/Samples/Core/StandardUpdateSample.cs) 以 Client 身份调用 `SetSource` 和 `LaunchAsync`。请求的 `?inPlace` 使服务端仅返回 Upgrade 角色的全量包，走 Core 的 **Upgrade-only 原地更新**分支。在 v1 副本中实际应用 v2 并写回 `upgradeClientVersion`，不会退出或替换桌面应用。断点续传会让首次响应在中途断开，可对比开关前后的 `Range: bytes=…` 和 `206`。静默模式立即轮询，暂存完成即解除退出处理，不拉起外部升级程序。
 
@@ -42,6 +43,16 @@ dotnet run
 **结果：** 日志上方的开关可切换产物预览。每次运行结束后清理 `fail/{version}` 等临时文件，只在内存中保留体积、报告和诊断预览，不上传。Windows 诊断包含驱动信息、系统信息文本节选和 EVTX 文件头，实际内容受系统权限影响。实测 ProcDump 11.0 支持 Full、Mini，但拒绝 Bowl 传入的 Heap 参数 `-mh`。对比页保留前两项实测体积，缺失项显示为横线。当前 Linux 策略不区分 dump 类型，也不导出 Windows 诊断。
 
 `Normalize()` 默认为 Normal，只有 Upgrade 示例显式开启 `AutoRestore=true`，可查看 `restored.txt` 中的旧版本号和高亮的 `OnCrash` 回调。通常由 Core 的 RollbackManager 决策回滚。Bowl 侧的[宿主磁盘协议](https://github.com/GeneralLibrary/Bowl/blob/6603ae1d3420e96645d13ef924cc99ec0a1fa6b8/docs/protocol-v1.md)与[诊断发件箱](https://github.com/GeneralLibrary/Bowl/blob/6603ae1d3420e96645d13ef924cc99ec0a1fa6b8/docs/diagnostic-outbox.md)是不同的上报机制，示例不执行上报。
+
+## GeneralZip 归档压缩
+
+六页均可离线运行，直接调用 GeneralZip。首次进入时解包[上游示例](https://github.com/GeneralLibrary/GeneralZip/blob/5ab183727d18a22c588d0743829dedadddee11a0/samples/fixtures/sample.zip)（[MIT 许可](src/Center/Samples/Zip/GeneralZip.LICENSE)），在临时目录中补充多层文本、二进制文件、GBK 和边界检查素材。源路径留空即使用内置素材。门面通过 `options.Progress` 转发总体进度，阅读器示例另订阅 `EntryProgress`。三阶段中只有校验和解压返回 `ArchiveResult`。对比页用同一份 2 MiB 文件逐一实测可写格式，不套用[上游基准数据](https://github.com/GeneralLibrary/GeneralZip/blob/5ab183727d18a22c588d0743829dedadddee11a0/docs/BENCHMARKS.md)。
+
+在 Ursa 对话框输入 `GeneralZip-Demo-2026`，也可故意输错。AES ZIP、[SM4-GM](https://github.com/GeneralLibrary/GeneralZip/blob/5ab183727d18a22c588d0743829dedadddee11a0/docs/CRYPTO-SPEC.md) 和 7z 通过 `PasswordRequired` 请求口令；加密 7z 文件名时，打开归档就可能触发事件。SM2 改用临时密钥对。浏览页可双击高亮条目或单击“预览”按钮从文件预览文本。使用键盘时，按 Tab 聚焦对应的“预览”按钮，再按 Enter 或空格键。`TestAll` 校验与预期的越界拒绝分开展示。维护页演示读出后重写；特殊格式页可展开 RAR、Brotli、GBK、分卷 ZIP 四张卡片。
+
+状态条读取 `NativeCoreLoader.TryLoad()` 和注册表能力。ISO、CAB、RAR 只读。缺少 `generalzip_native` 时，ZIP、TAR、TAR.GZ、GZIP、CPIO 仍可写，AES 和 SM4 仍可用；SM2 **解密**依赖原生核的常数时间实现。要验证降级，可在临时发布副本中重命名 `runtimes/<RID>/native` 下的原生库，确保该进程未设置 `GENERALZIP_NATIVE`，再重新启动。
+
+`GeneralZipVersion` 默认使用与 Core 依赖一致的 NuGet 1.0.0。`UseLocalGeneralUpdate=true` 同时切到 `D:\GitHub\GeneralZip`（可用 `-p:GeneralZipRoot=<源码目录>` 覆盖）。应用解析到本地项目（当前开发版 2.0.0），不同时加载两个版本，并复制该源码目录中已有的原生运行库。
 
 ## 内嵌协议
 

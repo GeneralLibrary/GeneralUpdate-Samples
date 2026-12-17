@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:zip="using:Center.Samples.Zip"
+             x:Class="Center.Samples.Zip.ZipForm" x:DataType="zip:ZipSample">
+    <StackPanel Spacing="6">
+        <Border Padding="8,5" CornerRadius="5" Background="{DynamicResource SemiColorFill0}">
+            <StackPanel Spacing="4">
+                <WrapPanel IsVisible="{Binding Native}">
+                    <TextBlock Text="{Binding Text.zip_flow_native^}" Foreground="{DynamicResource SemiColorSuccess}" />
+                    <TextBlock Margin="6,0" Text="{Binding NativeVersion}" />
+                </WrapPanel>
+                <Border IsVisible="{Binding !Native}" Padding="6,2" BorderThickness="3,0,0,0"
+                        BorderBrush="{DynamicResource SemiColorWarning}" Background="{DynamicResource SemiColorWarningLight}">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding Text.zip_flow_degraded^}" />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Choices}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="zip:ZipFormat">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,10,0" ToolTip.Tip="{Binding Status^}">
+                                <TextBlock IsVisible="{Binding Writable}" Classes="caption" Foreground="{DynamicResource SemiColorPrimary}" Text="{Binding Name}" />
+                                <TextBlock IsVisible="{Binding ReadOnly}" Classes="caption" Text="{Binding Name}" FontStyle="Italic" />
+                                <TextBlock IsVisible="{Binding !Available}" Classes="caption" IsEnabled="False" Text="{Binding Name}" TextDecorations="Strikethrough" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+        <Grid IsVisible="{Binding Flow}" ColumnDefinitions="*,140,164" ColumnSpacing="12">
+            <StackPanel Spacing="3">
+                <TextBlock Classes="caption" Text="{Binding Text.zip_flow_source^}" />
+                <TextBox Text="{Binding Source, Mode=TwoWay}" PlaceholderText="{Binding Text.zip_flow_builtin^}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Classes="caption" Text="{Binding Text.zip_flow_format^}" />
+                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Format, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                    <ComboBox.Styles>
+                        <Style Selector="ComboBoxItem" x:DataType="zip:ZipFormat">
+                            <Setter Property="IsEnabled" Value="{Binding Writable}" />
+                        </Style>
+                    </ComboBox.Styles>
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="zip:ZipFormat">
+                            <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Status^}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="3">
+                <TextBlock Classes="caption" Text="{Binding Text.zip_flow_level^}" />
+                <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding Level, Mode=TwoWay}" HorizontalAlignment="Stretch" />
+            </StackPanel>
+        </Grid>
+        <StackPanel IsVisible="{Binding Encryption}" Spacing="5">
+            <WrapPanel>
+                <ComboBox Width="165" SelectedIndex="{Binding Algorithm, Mode=TwoWay}">
+                    <ComboBoxItem Content="{Binding Text.zip_encryption_winzip^}" />
+                    <ComboBoxItem Content="{Binding Text.zip_encryption_sm4name^}" />
+                    <ComboBoxItem Content="{Binding Text.zip_encryption_sm2name^}" IsEnabled="{Binding Native}" />
+                    <ComboBoxItem Content="{Binding Text.zip_encryption_7z^}" IsEnabled="{Binding SevenZip}" />
+                </ComboBox>
+                <CheckBox Margin="10,0" IsVisible="{Binding UseHeader}" Content="{Binding Text.zip_encryption_header^}"
+                          IsChecked="{Binding EncryptHeader, Mode=TwoWay}" />
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding UsePassword}" Margin="12,0,0,0">
+                    <TextBlock Text="{Binding Text.zip_encryption_password^}" />
+                    <SelectableTextBlock Text="{Binding DemoPassword}" />
+                </StackPanel>
+            </WrapPanel>
+            <TextBlock Classes="muted" Text="{Binding AlgorithmInfo^}" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

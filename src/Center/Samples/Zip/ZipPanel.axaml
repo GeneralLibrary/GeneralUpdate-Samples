@@ -1,0 +1,109 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:zip="using:Center.Samples.Zip"
+             x:Class="Center.Samples.Zip.ZipPanel" x:DataType="zip:ZipOutput">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="8" Margin="0,8,10,6">
+            <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding !!Error}" />
+            <TextBlock Classes="active" Text="{Binding Text.zip_browser_rejected^}" IsVisible="{Binding Rejected}" TextWrapping="Wrap" />
+            <StackPanel Spacing="4" IsVisible="{Binding Progress, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Text="{Binding Progress.CurrentEntry}" TextTrimming="CharacterEllipsis" />
+                <WrapPanel>
+                    <TextBlock Text="{Binding Text.zip_flow_bytes^}" Margin="0,0,6,0" />
+                    <TextBlock Text="{Binding Progress.BytesProcessed, StringFormat={}{0:N0} B}" />
+                    <TextBlock Text="{Binding Text.zip_flow_eta^}" Margin="12,0,6,0" />
+                    <TextBlock Text="{Binding Eta, TargetNullValue=—}" />
+                </WrapPanel>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding EntryPercent, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{Binding Text.zip_flow_entry^}" />
+                    <ProgressBar Grid.Column="1" Value="{Binding EntryPercent, TargetNullValue=0}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding EntryPercent, StringFormat={}{0:F1}%}" />
+                </Grid>
+            </StackPanel>
+            <SelectableTextBlock Text="{Binding Detail}" IsVisible="{Binding !!Detail}" TextWrapping="Wrap" />
+            <StackPanel IsVisible="{Binding !!Measurements.Length}" Spacing="6">
+                <Grid ColumnDefinitions="65,*,*,62" ColumnSpacing="6">
+                    <TextBlock Text="{Binding Text.zip_flow_format^}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Text.zip_matrix_size^}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Text.zip_matrix_time^}" />
+                    <TextBlock Grid.Column="3" Text="{Binding Text.zip_matrix_ratio^}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Measurements}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="zip:Measurement">
+                            <Grid ColumnDefinitions="65,*,*,62" ColumnSpacing="6" Margin="0,5">
+                                <TextBlock Text="{Binding Format}" />
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <TextBlock Text="{Binding Bytes, StringFormat={}{0:N0}}" />
+                                    <ProgressBar Maximum="{Binding $parent[ItemsControl].((zip:ZipOutput)DataContext).MaxBytes}" Value="{Binding Bytes}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="3">
+                                    <TextBlock Text="{Binding Milliseconds, StringFormat={}{0:N2}}" />
+                                    <ProgressBar Maximum="{Binding $parent[ItemsControl].((zip:ZipOutput)DataContext).MaxTime}" Value="{Binding Milliseconds}"
+                                                 Foreground="{DynamicResource SemiColorSuccess}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="3" Text="{Binding Ratio, StringFormat={}{0:P1}}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Cards}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="zip:ZipCard">
+                        <Expander Header="{Binding Title^}" HorizontalAlignment="Stretch" Margin="0,3">
+                            <StackPanel Spacing="6">
+                                <TextBlock Classes="muted" Text="{Binding Explanation^}" />
+                                <SelectableTextBlock TextWrapping="Wrap" Text="{Binding Detail}" />
+                            </StackPanel>
+                        </Expander>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel IsVisible="{Binding !!Entries.Length}" Spacing="5">
+                <TextBlock Classes="muted" Text="{Binding Text.zip_browser_columns^}" />
+                <ScrollViewer IsVisible="{Binding !!Preview}" MaxHeight="130" HorizontalScrollBarVisibility="Disabled">
+                    <SelectableTextBlock Text="{Binding Preview}" TextWrapping="Wrap" />
+                </ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Entries}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="zip:ZipEntry">
+                            <Border BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="0,0,0,1">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="6,0,4,0"
+                                            IsVisible="{Binding CanPreview}" Click="PreviewEntry"
+                                            Content="{Binding $parent[ItemsControl].((zip:ZipOutput)DataContext).Text.zip_browser_preview^}"
+                                            AutomationProperties.HelpText="{Binding Entry.FullName}" />
+                                    <Border Background="Transparent" Padding="4,6" DoubleTapped="PreviewEntry">
+                                        <StackPanel Spacing="3">
+                                            <TextBlock Classes.active="{Binding CanPreview}" Text="{Binding Entry.FullName}" TextWrapping="Wrap" />
+                                            <WrapPanel>
+                                                <TextBlock Text="{Binding Entry.Size, StringFormat={}{0:N0} B}" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Entry.CompressedSize, StringFormat={}{0:N0} B}" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Ratio}" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Entry.IsEncrypted}" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Entry.EncryptionAlgorithm, TargetNullValue=—}" Margin="0,0,10,0" />
+                                                <TextBlock Text="{Binding Crc}" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Results}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="zip:ZipSummary">
+                        <StackPanel Spacing="4" Margin="0,6">
+                            <TextBlock Classes="heading" Text="{Binding Title^}" />
+                            <TextBlock TextWrapping="Wrap" Text="{Binding Counts}" />
+                            <SelectableTextBlock TextWrapping="Wrap" Text="{Binding Failures}" IsVisible="{Binding !!Failures}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
