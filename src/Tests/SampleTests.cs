@@ -1,6 +1,9 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
@@ -116,6 +119,46 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
         {
             EventManager.Instance.Clear();
             Directory.Delete(root, true);
+        }
+    }
+
+    [Theory]
+    [InlineData("driverInfo.txt")]
+    [InlineData("systeminfo.txt")]
+    public void BowlDiagnosticPreviewIgnoresFormattingCulture(string name)
+    {
+        [DllImport("kernel32.dll")]
+        static extern int GetOEMCP();
+
+        var codePage = OperatingSystem.IsWindows() ? GetOEMCP() : Encoding.UTF8.CodePage;
+        var encoding = codePage == Encoding.UTF8.CodePage
+            ? Encoding.UTF8
+            : CodePagesEncodingProvider.Instance.GetEncoding(codePage);
+        Assert.NotNull(encoding);
+        var original = CultureInfo.CurrentCulture;
+        var root = Directory.CreateTempSubdirectory("bowl-preview-");
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(codePage == 437 ? "zh-CN" : "en-US");
+            var path = Path.Combine(root.FullName, name);
+            var bytes = encoding.GetBytes("系统信息 – café");
+            File.WriteAllBytes(path, bytes);
+            Assert.Equal(encoding.GetString(bytes), Evidence.Read(path).Preview);
+
+            foreach (var withBom in new[] { Encoding.UTF8, Encoding.Unicode })
+            {
+                File.WriteAllText(path, "系统信息", withBom);
+                Assert.Equal("系统信息", Evidence.Read(path).Preview);
+            }
+
+            var marker = Path.Combine(root.FullName, "restored.txt");
+            File.WriteAllText(marker, "已恢复");
+            Assert.Equal("已恢复", Evidence.Read(marker).Preview);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = original;
+            root.Delete(true);
         }
     }
 

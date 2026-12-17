@@ -1,4 +1,4 @@
-using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -31,6 +31,9 @@ public sealed partial class BowlRun(DumpType type) : ObservableObject
 
 public sealed record Evidence(string Name, long Bytes, string? Preview)
 {
+    [DllImport("kernel32.dll")]
+    private static extern int GetOEMCP();
+
     public static Evidence Read(string path)
     {
         var file = new FileInfo(path);
@@ -42,10 +45,10 @@ public sealed record Evidence(string Name, long Bytes, string? Preview)
         }
         else if (file.Extension == ".txt")
         {
-            var encoding = file.Name is "driverInfo.txt" or "systeminfo.txt"
-                ? CodePagesEncodingProvider.Instance.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage)
+            var encoding = OperatingSystem.IsWindows() && file.Name is ("driverInfo.txt" or "systeminfo.txt")
+                ? CodePagesEncodingProvider.Instance.GetEncoding(GetOEMCP())
                 : null;
-            using var reader = new StreamReader(path, encoding ?? Encoding.UTF8);
+            using var reader = new StreamReader(path, encoding ?? Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
             var buffer = new char[4096];
             var count = reader.ReadBlock(buffer, 0, buffer.Length);
             preview = new string(buffer, 0, count) + (reader.Peek() >= 0 ? "…" : "");
