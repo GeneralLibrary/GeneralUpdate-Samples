@@ -82,7 +82,7 @@ const config = {
         // 启用英文与中文分词（中文基于 nodejieba）
         language: ['en', 'zh'],
         // 覆盖所有 docs 实例的路由（默认只索引 "docs"）
-        docsRouteBasePath: ['docs', 'zip', 'bowl', 'maui', 'avalonia', 'tools', 'agent-skills', 'spacestation'],
+        docsRouteBasePath: ['docs', 'zip', 'bowl', 'maui', 'avalonia', 'tools', 'samples', 'agent-skills', 'spacestation'],
         // 仅索引 docs（默认），不索引独立页面
         indexPages: false,
       },
@@ -172,6 +172,23 @@ const config = {
         },
       },
     ],
+    // ── GeneralUpdate-Samples 独立 docs 实例（尚未冻结文档版本）──────
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'samples',
+        path: 'samples',
+        routeBasePath: 'samples',
+        sidebarPath: './sidebars.samples.js',
+        editUrl:
+          'https://github.com/GeneralLibrary/GeneralUpdate-Samples/tree/main/website',
+        versions: {
+          current: {
+            label: 'Current',
+          },
+        },
+      },
+    ],
     // ── Agent Skills 独立 docs 实例（暂不版本化）────────────────────
     [
       '@docusaurus/plugin-content-docs',
@@ -227,6 +244,7 @@ const config = {
               { label: 'GeneralUpdate.Maui', docsPluginId: 'gumaui', basePath: '/maui' },
               { label: 'GeneralUpdate.Avalonia', docsPluginId: 'guavalonia', basePath: '/avalonia' },
               { label: 'GeneralUpdate.Tools', docsPluginId: 'tools', basePath: '/tools', showCurrentVersion: true },
+              { label: 'GeneralUpdate-Samples', docsPluginId: 'samples', basePath: '/samples', showCurrentVersion: true },
             ],
           },
           {
