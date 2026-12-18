@@ -418,35 +418,41 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
             var assets = await DemoAssets.GenerateAsync(Path.Combine(root, "assets"), timeout.Token);
             await using var server = new SampleServer();
             await server.StartAsync(assets, timeout.Token);
-            // Stop right after the files were replaced: Upgrade starts the new version any moment.
-            using var stop = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token);
-            var steps = new InlineProgress<SampleStep>(step =>
+            // The moment is a race between Upgrade starting the new version and the cleanup listing
+            // processes by name: three runs give it three chances to go wrong.
+            foreach (var round in new[] { 1, 2, 3 })
             {
-                if (step.Key == "native.shared.relaunch") stop.Cancel();
-            });
-            var install = Path.Combine(root, "native-rust");
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new RustSample().ExecuteAsync(new(this, steps,
-                server.Address!, assets, root, stop.Token, "", true, server.Reports)));
-
-            // The launchers are gone, and with them the last one that could start a new version.
-            var prefix = Path.TrimEndingDirectorySeparator(install) + Path.DirectorySeparatorChar;
-            for (var attempt = 0; attempt < 50; attempt++)
-            {
-                var running = 0;
-                foreach (var process in Process.GetProcessesByName("rust-app"))
+                var work = Directory.CreateDirectory(Path.Combine(root, $"stop-{round}")).FullName;
+                var install = Path.Combine(work, "native-rust");
+                // Stop right after the files were replaced: Upgrade starts the new version any moment.
+                using var stop = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token);
+                var steps = new InlineProgress<SampleStep>(step =>
                 {
-                    using (process)
+                    if (step.Key == "native.shared.relaunch") stop.Cancel();
+                });
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new RustSample().ExecuteAsync(new(this, steps,
+                    server.Address!, assets, work, stop.Token, "", true, server.Reports)));
+
+                // The launchers are gone, and with them the last one that could start a new version.
+                var prefix = Path.TrimEndingDirectorySeparator(install) + Path.DirectorySeparatorChar;
+                for (var attempt = 0; attempt < 50; attempt++)
+                {
+                    var running = 0;
+                    foreach (var process in Process.GetProcessesByName("rust-app"))
                     {
-                        try { if (process.MainModule?.FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true) running++; }
-                        catch (Exception error) when (error is Win32Exception or InvalidOperationException) { }
+                        using (process)
+                        {
+                            try { if (process.MainModule?.FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true) running++; }
+                            catch (Exception error) when (error is Win32Exception or InvalidOperationException) { }
+                        }
                     }
+                    if (running == 0) break;
+                    Assert.True(attempt < 49, $"Round {round}: the new version outlived the stopped sample.");
+                    await Task.Delay(100);
                 }
-                if (running == 0) break;
-                Assert.True(attempt < 49, "The new version outlived the stopped sample.");
-                await Task.Delay(100);
+                Assert.False(Directory.Exists(install));
+                Assert.Empty(Directory.GetDirectories(work, "native-*"));
             }
-            Assert.False(Directory.Exists(install));
-            Assert.Empty(Directory.GetDirectories(root, "native-*"));
         }
         finally
         {

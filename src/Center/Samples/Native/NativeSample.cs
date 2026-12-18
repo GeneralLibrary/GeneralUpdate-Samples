@@ -210,12 +210,16 @@ public abstract partial class NativeSample(NativeApp app) : ISample
 
     // The program of either version and the two updater processes, matched by their path so that another
     // copy of the program is never touched.
+    // The program of either version and the two updater processes, matched by their path so that
+    // another copy of the program is never touched. The launchers are listed first: a new version
+    // can only appear while Upgrade runs, and until it has exec'd it is still listed under
+    // Upgrade's own name.
     private static List<Process> Running(NativeApp app, string install)
     {
         var prefix = Path.TrimEndingDirectorySeparator(install) + Path.DirectorySeparatorChar;
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         List<Process> running = [];
-        foreach (var name in new[] { app.Name, "Client", "Upgrade" })
+        foreach (var name in new[] { "Upgrade", "Client", app.Name })
             foreach (var process in Process.GetProcessesByName(name))
             {
                 try
@@ -230,16 +234,17 @@ public abstract partial class NativeSample(NativeApp app) : ISample
         return running;
     }
 
-    // Stops what still runs from the installation directory and deletes it. Also the path for Stop:
-    // the directory is scanned again after every round, because Upgrade may have started a new
-    // version after the scan that listed Upgrade itself.
+    // Stops what still runs from the installation directory and deletes it. Also the path for
+    // Stop. Every round that ended something is followed by another scan: Upgrade may have started
+    // a new version between the scan that listed Upgrade and the moment Upgrade was ended. The
+    // first round is confirmed by a second one even when it found nothing.
     private static async Task RemoveAsync(NativeApp app, string install)
     {
         for (var round = 0; ; round++)
         {
             var running = Running(app, install);
-            // Nothing left, or something that refuses to end: the deletion reports the latter.
-            if (running.Count == 0 || round == 5) break;
+            // Confirmed empty, or something that refuses to end: the deletion reports the latter.
+            if (running.Count == 0 && round > 0 || round == 8) break;
             foreach (var process in running)
             {
                 try
