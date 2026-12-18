@@ -67,6 +67,9 @@ public abstract partial class NativeSample(NativeApp app) : ISample
         var to = context.Assets.V2.Version;
         if (!context.Assets.Native.ContainsKey(app.Id)) throw new InvalidOperationException(Language.Read("native.shared.missing"));
         var install = Directory.CreateDirectory(Path.Combine(context.WorkPath, $"native-{app.Id}")).FullName;
+        // The server keeps the reports of earlier runs and stores a new instance for every report:
+        // one that arrived during this run is not in this snapshot.
+        var earlier = context.Reports.ToDictionary(pair => pair.Key, pair => pair.Value);
         try
         {
             var main = Deploy(context, app, install, from);
@@ -115,8 +118,10 @@ public abstract partial class NativeSample(NativeApp app) : ISample
                 throw new InvalidDataException(ManifestInfo.FileName);
             var version = await ReadVersion(main, token);
             if (version != $"{app.Name} {to}") throw new InvalidDataException(version ?? main);
-            if (!context.Reports.Values.Any(report => report.Status == 2))
-                throw new InvalidOperationException(Language.Read("native.shared.report"));
+                // This run's record, a success, and stored after the run began.
+                if (relay.RecordId is not { } recordId || !context.Reports.TryGetValue(recordId, out var report) ||
+                    report.Status != 2 || earlier.TryGetValue(recordId, out var stale) && ReferenceEquals(stale, report))
+                    throw new InvalidOperationException(Language.Read("native.shared.report"));
 
             Show(context, "native.shared.finish", 99, $"{app.StopFile} · PID {Ids(started)}");
             await File.WriteAllTextAsync(Path.Combine(install, app.StopFile), string.Empty, token);
@@ -225,18 +230,27 @@ public abstract partial class NativeSample(NativeApp app) : ISample
         return running;
     }
 
-    // Stops what still runs from the installation directory and deletes it.
+    // Stops what still runs from the installation directory and deletes it. Also the path for Stop:
+    // the directory is scanned again after every round, because Upgrade may have started a new
+    // version after the scan that listed Upgrade itself.
     private static async Task RemoveAsync(NativeApp app, string install)
     {
-        foreach (var process in Running(app, install))
+        for (var round = 0; ; round++)
         {
-            try
+            var running = Running(app, install);
+            // Nothing left, or something that refuses to end: the deletion reports the latter.
+            if (running.Count == 0 || round == 5) break;
+            foreach (var process in running)
             {
-                process.Kill(entireProcessTree: true);
-                await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
+                try
+                {
+                    process.Kill(entireProcessTree: true);
+                    await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
+                }
+                catch (Exception error) when (error is Win32Exception or InvalidOperationException or TimeoutException) { }
+                finally { process.Dispose(); }
             }
-            catch (Exception error) when (error is Win32Exception or InvalidOperationException or TimeoutException) { }
-            finally { process.Dispose(); }
+            await Task.Delay(100);
         }
         // Windows can retain a handle on a file of a process that just ended.
         for (var retry = 0; ; retry++)
@@ -266,6 +280,9 @@ public abstract partial class NativeSample(NativeApp app) : ISample
         public TaskCompletionSource<string?> Finished { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public string? Restarted => _restarted;
 
+        /// <summary>The record the server gave this update; its reports are stored under this id.</summary>
+        public int? RecordId { get; private set; }
+
         // Both pipes are read at once.
         public void Read(string line)
         {
@@ -289,6 +306,8 @@ public abstract partial class NativeSample(NativeApp app) : ISample
             {
                 case "info" when parts.Length >= 5:
                     // info #1 2.0.0.0 169496 B <sha256>
+                    RecordId = int.TryParse(parts[1].TrimStart('#'), NumberStyles.Integer, CultureInfo.InvariantCulture, out var recordId)
+                        ? recordId : null;
                     Step("native.shared.client", 18, $"{parts[1]} · {parts[2]} · {Bytes(parts[3])} B");
                     break;
                 case "progress" when parts.Length >= 3:

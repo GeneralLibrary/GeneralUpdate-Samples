@@ -51,8 +51,9 @@ function Use-Environment($Values, [scriptblock] $Call) {
     }
 }
 
+# publish <source> <path relative to published/<rid>>: collected in the work directory first.
 function Publish($Source, $Relative) {
-    $file = Join-Path $Output $Relative
+    $file = Join-Path $stage $Relative
     New-Item -ItemType Directory -Path (Split-Path $file) -Force | Out-Null
     Copy-Item $Source $file
 }
@@ -68,8 +69,11 @@ $zig = if ($Zig) { Resolve-Tool Zig $Zig }
        elseif (Get-Command zig -ErrorAction SilentlyContinue) { (Get-Command zig).Source }
        else { $null }
 
-if (Test-Path $Output) { Remove-Item $Output -Recurse }
-New-Item -ItemType Directory -Path $work -Force | Out-Null
+# Everything is built into the work directory first. The output is replaced only at the end, so
+# that a failed build leaves the previous release in place.
+$stage = Join-Path $work 'stage'
+if (Test-Path $stage) { Remove-Item $stage -Recurse }
+New-Item -ItemType Directory -Path $stage -Force | Out-Null
 
 # -- Rust: cargo build --release ---------------------------------------------------
 # The host toolchain links for Windows. linux-x64 targets musl so the result is one static
@@ -78,6 +82,12 @@ New-Item -ItemType Directory -Path $work -Force | Out-Null
 $rust = 'build', '--release', '--offline', '--manifest-path', (Join-Path $root 'rust/Cargo.toml'), '--target-dir', (Join-Path $work 'rust')
 $variables = @{}
 $rustDirectory = Join-Path $work 'rust/release'
+if ($windows) {
+    # The output is committed, so two builds of the same sources have to be identical. The GNU
+    # linker stamps a PE file with the time of day, and Go embeds the revision of the checkout
+    # (-buildvcs=false below).
+    $variables['CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUSTFLAGS'] = '-C link-arg=-Wl,--no-insert-timestamp'
+}
 if (-not $windows) {
     $linker = Join-Path $work 'zig-cc.cmd'
     $cc = if ($zig) { "`"$zig`" cc" } else { 'python -m ziglang cc' }
@@ -105,15 +115,17 @@ Use-Environment $variables {
         # -H windowsgui: a program without a console. Relaunching it from the updater must not open one.
         $flags = "-s -w -X main.version=$version" + $(if ($windows) { ' -H windowsgui' } else { '' })
         $file = Join-Path $work "go-app$exe"
-        & $go -C (Join-Path $root 'go') build -trimpath -ldflags $flags -o $file .
+        & $go -C (Join-Path $root 'go') build -buildvcs=false -trimpath -ldflags $flags -o $file .
         if ($LASTEXITCODE -ne 0) { throw "go build failed with exit code $LASTEXITCODE." }
         Publish $file "go/$version/go-app$exe"
     }
 }
 
 # -- C++: zig c++ (clang) ----------------------------------------------------------
-$common = '-std=c++17', '-O2', '-g0', '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections'
-if (-not $windows) { $common += '-target', 'x86_64-linux-gnu', '-s' }
+# -s strips the debug reference as well: its hash changed with the spelling of the paths, so two
+# scripts building the same sources produced different files.
+$common = '-std=c++17', '-O2', '-g0', '-s', '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections'
+if (-not $windows) { $common += '-target', 'x86_64-linux-gnu' }
 $library = if ($windows) { 'cpp-core.dll' } else { 'libcpp-core.so' }
 foreach ($version in $versions) {
     $directory = Join-Path $work "cpp/$version"
@@ -135,6 +147,10 @@ foreach ($version in $versions) {
     Publish (Join-Path $directory $library) "cpp/$version/$library"
     Publish (Join-Path $directory "cpp-app$exe") "cpp/$version/cpp-app$exe"
 }
+
+if (Test-Path $Output) { Remove-Item $Output -Recurse }
+New-Item -ItemType Directory -Path $Output -Force | Out-Null
+Copy-Item -Path (Join-Path $stage '*') -Destination $Output -Recurse -Force
 
 Write-Host "Published to $Output"
 [IO.Directory]::EnumerateFiles($Output, '*', [IO.SearchOption]::AllDirectories) | ForEach-Object {

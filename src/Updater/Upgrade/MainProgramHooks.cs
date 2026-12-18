@@ -19,10 +19,34 @@ public sealed class MainProgramHooks : IUpdateHooks
     public const string StopFile = "generalupdate.stop";
     public static readonly TimeSpan GracePeriod = TimeSpan.FromSeconds(5);
 
-    /// <summary>Why the last update was cancelled; null when the program exited in time.</summary>
+    /// <summary>Why the last update was cancelled; null when nothing stopped it.</summary>
     public static string? Error { get; private set; }
 
+    /// <summary>
+    /// Core got as far as applying every package. Core also stops quietly when the hook below
+    /// fails or declines, so the absence of an exception is no proof of success.
+    /// </summary>
+    public static bool Applied { get; private set; }
+
     public async Task<bool> OnBeforeUpdateAsync(HookContext ctx)
+    {
+        try { return await StopProgramAsync(ctx); }
+        catch (Exception error)
+        {
+            // Core logs an exception from a hook, cancels the update and tells nobody else.
+            return Cancelled(error.Message);
+        }
+    }
+
+    // Declines the update and leaves the reason where Program finds it.
+    private static bool Cancelled(string reason)
+    {
+        Error = reason;
+        Program.Say($"error {reason}");
+        return false;
+    }
+
+    private static async Task<bool> StopProgramAsync(HookContext ctx)
     {
         var elapsed = Stopwatch.StartNew();
         var program = MainProgram.Locate(ctx.InstallPath);
@@ -47,15 +71,12 @@ public sealed class MainProgramHooks : IUpdateHooks
         Program.Say($"stopped {string.Join(' ', running.Select(process =>
             $"{process.Id}={ExitCode(process)}:{exits.GetValueOrDefault(process.Id, "running")}"))} {elapsed.ElapsedMilliseconds} ms");
         var stuck = running.Where(process => !exits.ContainsKey(process.Id)).ToArray();
-        if (stuck.Length == 0) return true;
-
-        Error = $"{program} is still running (pid {Ids(stuck)}).";
-        Program.Say($"error {Error}");
-        return false;
+        return stuck.Length == 0 || Cancelled($"{program} is still running (pid {Ids(stuck)}).");
     }
 
     public Task OnAfterUpdateAsync(HookContext ctx)
     {
+        Applied = true;
         Program.Say($"applied {ctx.TargetVersion}");
         return Task.CompletedTask;
     }

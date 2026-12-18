@@ -30,7 +30,10 @@ internal static class Program
             .AddListenerException((_, e) => failure = e.Exception);
         await bootstrap.LaunchAsync();
 
-        failure ??= MainProgramHooks.Error is { } error ? new InvalidOperationException(error) : null;
+        // Core stops quietly when the hook before the update fails or declines: no exception
+        // reaches the listener then, so the files having been replaced is what counts as success.
+        failure ??= MainProgramHooks.Error is { } reason ? new InvalidOperationException(reason)
+            : MainProgramHooks.Applied ? null : new InvalidOperationException("cancelled before the files were replaced");
         Say(failure == null ? "done" : $"failed {failure.Message}");
         return failure == null ? 0 : 1;
     }

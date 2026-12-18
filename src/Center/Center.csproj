@@ -72,13 +72,23 @@
   </Target>
   <!-- Updater\ is what a publish of the two updater projects emits. It is collected once they
        exist, so it reaches this project and every project that references it, in any build order.
-       Only this operating system's native libraries are taken; the others are never loaded. -->
+       Only this operating system's native libraries are taken; the others are never loaded.
+       The projects are asked where they built, so a build with a runtime identifier works too. -->
   <Target Name="PackUpdater" BeforeTargets="GetCopyToOutputDirectoryItems">
     <PropertyGroup>
-      <UpdaterClient>..\Updater\Client\bin\$(Configuration)\$(TargetFramework)\</UpdaterClient>
-      <UpdaterUpgrade>..\Updater\Upgrade\bin\$(Configuration)\$(TargetFramework)\</UpdaterUpgrade>
       <UpdaterNative>win-</UpdaterNative>
       <UpdaterNative Condition="!$([MSBuild]::IsOSPlatform('Windows'))">linux-</UpdaterNative>
+    </PropertyGroup>
+    <!-- The output folder of each: the directory of its main assembly. -->
+    <MSBuild Projects="..\Updater\Client\Client.csproj" Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" ItemName="_UpdaterClientAssembly" />
+    </MSBuild>
+    <MSBuild Projects="..\Updater\Upgrade\Upgrade.csproj" Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" ItemName="_UpdaterUpgradeAssembly" />
+    </MSBuild>
+    <PropertyGroup>
+      <UpdaterClient>@(_UpdaterClientAssembly->'%(RootDir)%(Directory)')</UpdaterClient>
+      <UpdaterUpgrade>@(_UpdaterUpgradeAssembly->'%(RootDir)%(Directory)')</UpdaterUpgrade>
     </PropertyGroup>
     <ItemGroup>
       <_UpdaterOutput Include="$(UpdaterClient)*.*;$(UpdaterUpgrade)*.*;$(UpdaterClient)runtimes\$(UpdaterNative)*\**\*;$(UpdaterUpgrade)runtimes\$(UpdaterNative)*\**\*"

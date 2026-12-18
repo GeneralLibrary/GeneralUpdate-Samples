@@ -3,8 +3,11 @@
 # counterpart. The output is what each toolchain ships for a release: one executable for Rust
 # and Go, an executable with a shared library for C++. Nothing here needs .NET.
 #
-#   ./build.sh                  builds for the running operating system into published/
-#   ./build.sh linux-x64        cross-compiles; all three toolchains can target both RIDs
+#   ./build.sh            builds for the running operating system into published/
+#   ./build.sh linux-x64  the same, written out
+#
+# Each host builds for itself: linux-x64 on Linux, win-x64 on Windows. The other RID comes from
+# build.ps1 on Windows, which cross-compiles linux-x64 as well.
 #
 # Needs cargo, go and zig on PATH, or the ziglang pip package. Cross-compiling to linux-x64
 # needs the Rust target: rustup target add x86_64-unknown-linux-musl
@@ -23,6 +26,9 @@ case "$(uname -s)" in
   MINGW* | MSYS* | CYGWIN*)
     # The musl linker below is a shell script, which Windows cannot execute.
     [ "$rid" = linux-x64 ] && { echo "Cross-compiling from Windows needs build.ps1: ./build.ps1 -Rid linux-x64" >&2; exit 2; } ;;
+  *)
+    # Nothing here targets Windows: the Rust build follows the host and the linkers follow suit.
+    [ "$rid" = win-x64 ] && { echo "Building win-x64 needs build.ps1 on Windows." >&2; exit 2; } ;;
 esac
 exe=
 [ "$rid" = win-x64 ] && exe=.exe
@@ -38,14 +44,16 @@ for tool in cargo go; do
 done
 if command -v zig > /dev/null; then zig="zig"; else zig="python -m ziglang"; fi
 
+# Everything is built into the work directory first. published/<rid> is replaced only at the end,
+# so that a failed build leaves the previous release in place.
+stage="$work/stage"
+rm -rf "$stage"
+mkdir -p "$stage"
 # publish <source> <path relative to published/<rid>>
 publish() {
-  mkdir -p "$(dirname "$output/$2")"
-  cp "$1" "$output/$2"
+  mkdir -p "$(dirname "$stage/$2")"
+  cp "$1" "$stage/$2"
 }
-
-if [ -d "$output" ]; then rm -rf "$output"; fi
-mkdir -p "$work"
 
 # -- Rust: cargo build --release ---------------------------------------------------
 # The host toolchain links for Windows. linux-x64 targets musl so the result is one static
@@ -61,6 +69,11 @@ if [ "$rid" = linux-x64 ]; then
   export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER="$linker"
   export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS='-C link-self-contained=no'
   rust_directory="$work/rust/x86_64-unknown-linux-musl/release"
+else
+  # The output is committed, so two builds of the same sources have to be identical. The GNU
+  # linker stamps a PE file with the time of day; Go embeds the revision of the checkout, which
+  # -buildvcs=false below leaves out.
+  export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUSTFLAGS='-C link-arg=-Wl,--no-insert-timestamp'
 fi
 for version in "${versions[@]}"; do
   APP_VERSION="$version" cargo "${rust[@]}"
@@ -72,13 +85,15 @@ export GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local
 if [ "$rid" = win-x64 ]; then export GOOS=windows; gui=' -H windowsgui'; else export GOOS=linux; gui=''; fi
 for version in "${versions[@]}"; do
   # -H windowsgui: a program without a console. Relaunching it from the updater must not open one.
-  go -C "$root/go" build -trimpath -ldflags "-s -w -X main.version=$version$gui" -o "$work/go-app$exe" .
+  go -C "$root/go" build -buildvcs=false -trimpath -ldflags "-s -w -X main.version=$version$gui" -o "$work/go-app$exe" .
   publish "$work/go-app$exe" "go/$version/go-app$exe"
 done
 
 # -- C++: zig c++ (clang) ----------------------------------------------------------
-common=(-std=c++17 -O2 -g0 -ffunction-sections -fdata-sections -Wl,--gc-sections)
-if [ "$rid" = win-x64 ]; then library=cpp-core.dll; else common+=(-target x86_64-linux-gnu -s); library=libcpp-core.so; fi
+# -s strips the debug reference as well: its hash changed with the spelling of the paths, so two
+# scripts building the same sources produced different files.
+common=(-std=c++17 -O2 -g0 -s -ffunction-sections -fdata-sections -Wl,--gc-sections)
+if [ "$rid" = win-x64 ]; then library=cpp-core.dll; else common+=(-target x86_64-linux-gnu); library=libcpp-core.so; fi
 for version in "${versions[@]}"; do
   directory="$work/cpp/$version"
   mkdir -p "$directory"
@@ -97,6 +112,10 @@ for version in "${versions[@]}"; do
   publish "$directory/$library" "cpp/$version/$library"
   publish "$directory/cpp-app$exe" "cpp/$version/cpp-app$exe"
 done
+
+rm -rf "$output"
+mkdir -p "$output"
+cp -R "$stage/." "$output/"
 
 echo "Published to $output"
 cd "$output"

@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
@@ -21,10 +23,13 @@ using Center.Samples.Native;
 using Center.Samples.Zip;
 using Center.ViewModels;
 using GeneralUpdate.Bowl;
+using GeneralUpdate.Core;
 using GeneralUpdate.Core.Configuration;
 using GeneralUpdate.Core.Event;
+using GeneralUpdate.Core.Hooks;
 using GeneralUpdate.Drivelution.Abstractions.Models;
 using ServerSample;
+using UpdaterUpgrade;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -382,6 +387,9 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
             var assets = await DemoAssets.GenerateAsync(Path.Combine(root, "assets"), timeout.Token);
             await using var server = new SampleServer();
             await server.StartAsync(assets, timeout.Token);
+            // A success report that an earlier run left in the server must not count for this one.
+            using var http = new HttpClient(new SocketsHttpHandler { UseProxy = false });
+            await http.PostAsJsonAsync($"{server.Address}/Upgrade/Report", new { RecordId = 1, Status = 2, Type = 1 }, timeout.Token);
             var steps = new ConcurrentQueue<SampleStep>();
             // The switch off: the program ignores generalupdate.stop, so Upgrade ends it after the grace period.
             var sample = new RustSample();
@@ -398,6 +406,73 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
             EventManager.Instance.Clear();
             Directory.Delete(root, true);
         }
+    }
+
+    [Fact]
+    public async Task StoppingANativeSampleLeavesNothingRunning()
+    {
+        var root = Directory.CreateTempSubdirectory("native-stop-").FullName;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        try
+        {
+            var assets = await DemoAssets.GenerateAsync(Path.Combine(root, "assets"), timeout.Token);
+            await using var server = new SampleServer();
+            await server.StartAsync(assets, timeout.Token);
+            // Stop right after the files were replaced: Upgrade starts the new version any moment.
+            using var stop = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token);
+            var steps = new InlineProgress<SampleStep>(step =>
+            {
+                if (step.Key == "native.shared.relaunch") stop.Cancel();
+            });
+            var install = Path.Combine(root, "native-rust");
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new RustSample().ExecuteAsync(new(this, steps,
+                server.Address!, assets, root, stop.Token, "", true, server.Reports)));
+
+            // The launchers are gone, and with them the last one that could start a new version.
+            var prefix = Path.TrimEndingDirectorySeparator(install) + Path.DirectorySeparatorChar;
+            for (var attempt = 0; attempt < 50; attempt++)
+            {
+                var running = 0;
+                foreach (var process in Process.GetProcessesByName("rust-app"))
+                {
+                    using (process)
+                    {
+                        try { if (process.MainModule?.FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true) running++; }
+                        catch (Exception error) when (error is Win32Exception or InvalidOperationException) { }
+                    }
+                }
+                if (running == 0) break;
+                Assert.True(attempt < 49, "The new version outlived the stopped sample.");
+                await Task.Delay(100);
+            }
+            Assert.False(Directory.Exists(install));
+            Assert.Empty(Directory.GetDirectories(root, "native-*"));
+        }
+        finally
+        {
+            EventManager.Instance.Clear();
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public async Task UpgradeReportsAFailingHookInsteadOfSuccess()
+    {
+        // Core logs an exception from a hook, cancels the update and dispatches nothing: the hook
+        // itself has to leave the reason where the Upgrade's Program looks for it.
+        var root = Directory.CreateTempSubdirectory("hook-test-").FullName;
+        try
+        {
+            var hooks = new MainProgramHooks();
+            // No manifest in the directory: locating the program fails inside the hook.
+            var context = new HookContext("Upgrade.exe", root, "1.0.0.0", "2.0.0.0", AppType.Upgrade);
+            Assert.False(await hooks.OnBeforeUpdateAsync(context));
+            Assert.Contains(ManifestInfo.FileName, MainProgramHooks.Error);
+            Assert.False(MainProgramHooks.Applied);
+            await hooks.OnAfterUpdateAsync(context);
+            Assert.True(MainProgramHooks.Applied);
+        }
+        finally { Directory.Delete(root, true); }
     }
 
     private class TestApp
