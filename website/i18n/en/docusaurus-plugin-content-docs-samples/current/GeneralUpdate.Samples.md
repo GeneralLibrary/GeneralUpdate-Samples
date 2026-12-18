@@ -45,7 +45,7 @@ The first restore uses the development snapshot packages shipped in `src/feed` (
 
 ## Reading a sample page
 
-![The GeneralUpdate-Samples Sample Center right after the Full update sample finished: the step timeline on the left, the live log on the right](/img/generalupdate-samples.webp)
+![The GeneralUpdate-Samples Sample Center right after the Full update sample finished: the step timeline on the left, the live log on the right](/img/generalupdate-samples-en.webp)
 
 Every sample page has four areas, and reading them top to bottom is a complete rehearsal:
 
