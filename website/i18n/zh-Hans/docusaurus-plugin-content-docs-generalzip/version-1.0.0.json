@@ -3,6 +3,14 @@
     "message": "1.0.0",
     "description": "The label for version 1.0.0"
   },
+  "sidebar.zipSidebar.category.Quick Start": {
+    "message": "快速入门",
+    "description": "The label for category Quick Start in sidebar zipSidebar"
+  },
+  "sidebar.zipSidebar.category.Components": {
+    "message": "组件文档",
+    "description": "The label for category Components in sidebar zipSidebar"
+  },
   "sidebar.zipSidebar.category.Release Log": {
     "message": "发布日志",
     "description": "The label for category Release Log in sidebar zipSidebar"

@@ -1,4 +1,16 @@
 {
+  "sidebar.avaloniaSidebar.category.Quick Start": {
+    "message": "快速入门",
+    "description": "The label for category Quick Start in sidebar avaloniaSidebar"
+  },
+  "sidebar.avaloniaSidebar.category.Components": {
+    "message": "组件文档",
+    "description": "The label for category Components in sidebar avaloniaSidebar"
+  },
+  "sidebar.avaloniaSidebar.category.执行流程详解": {
+    "message": "执行流程详解",
+    "description": "The label for category 执行流程详解 in sidebar avaloniaSidebar"
+  },
   "sidebar.avaloniaSidebar.category.Release Log": {
     "message": "发布日志",
     "description": "The label for category Release Log in sidebar avaloniaSidebar"

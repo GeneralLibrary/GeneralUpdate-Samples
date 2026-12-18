@@ -1,13 +1,37 @@
 {
   "avaloniaSidebar": [
-    "quickstart/Avalonia Android cookbook",
-    "doc/GeneralUpdate.Avalonia.Android",
-    "doc/Avalonia.Android-flow",
+    {
+      "type": "category",
+      "label": "Quick Start",
+      "collapsed": false,
+      "items": [
+        "quickstart/Avalonia Android cookbook"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Components",
+      "collapsed": false,
+      "items": [
+        "doc/GeneralUpdate.Avalonia.Android",
+        {
+          "type": "category",
+          "label": "执行流程详解",
+          "collapsible": true,
+          "collapsed": true,
+          "items": [
+            "doc/Avalonia.Android-flow"
+          ]
+        }
+      ]
+    },
     {
       "type": "category",
       "label": "Release Log",
       "collapsed": true,
-      "items": ["releaselog/GeneralUpdateAvaloniaReleaselog"]
+      "items": [
+        "releaselog/GeneralUpdateAvaloniaReleaselog"
+      ]
     }
   ]
 }

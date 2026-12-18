@@ -1,13 +1,37 @@
 {
   "mauiSidebar": [
-    "quickstart/Maui Android cookbook",
-    "doc/GeneralUpdate.Maui.Android",
-    "doc/Maui.Android-flow",
+    {
+      "type": "category",
+      "label": "Quick Start",
+      "collapsed": false,
+      "items": [
+        "quickstart/Maui Android cookbook"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Components",
+      "collapsed": false,
+      "items": [
+        "doc/GeneralUpdate.Maui.Android",
+        {
+          "type": "category",
+          "label": "执行流程详解",
+          "collapsible": true,
+          "collapsed": true,
+          "items": [
+            "doc/Maui.Android-flow"
+          ]
+        }
+      ]
+    },
     {
       "type": "category",
       "label": "Release Log",
       "collapsed": true,
-      "items": ["releaselog/GeneralUpdateMauiReleaselog"]
+      "items": [
+        "releaselog/GeneralUpdateMauiReleaselog"
+      ]
     }
   ]
 }

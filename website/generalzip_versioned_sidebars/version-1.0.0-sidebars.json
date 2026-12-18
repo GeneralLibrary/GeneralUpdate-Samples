@@ -1,6 +1,21 @@
 {
   "zipSidebar": [
-    "doc/GeneralZip",
+    {
+      "type": "category",
+      "label": "Quick Start",
+      "collapsed": false,
+      "items": [
+        "quickstart/GeneralZip cookbook"
+      ]
+    },
+    {
+      "type": "category",
+      "label": "Components",
+      "collapsed": false,
+      "items": [
+        "doc/GeneralZip"
+      ]
+    },
     {
       "type": "category",
       "label": "Release Log",

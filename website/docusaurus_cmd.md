@@ -29,14 +29,17 @@ https://www.youtube.com/watch?v=2Arz1j5n2u0
 
 ## 文档版本化（多实例）
 
-站点按产品拆分为 6 个 docs 实例，各自独立版本线。导航栏左侧是单个 **"文档 ▾" 分组下拉**：产品名做分组标题，已发布版本号做菜单项（悬停/点开才显示，隐藏未发布的 Next 子项）——由自定义导航项 `src/theme/NavbarItem/ProductsVersionsNavbarItem` 实现（经 `src/theme/NavbarItem/ComponentTypes` swizzle 注册为 `custom-productsVersions` 类型；`custom-` 前缀是官方 schema 允许的自定义类型白名单）。版本列表随 `docs:version` 自动更新，发布新版无需改导航配置。
+站点按产品拆分为 9 个 docs 实例，各自独立版本线。导航栏左侧是单个 **"文档 ▾" 分组下拉**：产品名做分组标题，已发布版本号做菜单项（悬停/点开才显示，隐藏未发布的 Next 子项）——由自定义导航项 `src/theme/NavbarItem/ProductsVersionsNavbarItem` 实现（经 `src/theme/NavbarItem/ComponentTypes` swizzle 注册为 `custom-productsVersions` 类型；`custom-` 前缀是官方 schema 允许的自定义类型白名单）。版本列表随 `docs:version` 自动更新，发布新版无需改导航配置。
 
 | 实例 | 内容目录 | 路由 | 版本化 | 版本命令 |
 |------|----------|------|--------|----------|
 | GeneralUpdate | `docs/` | `/docs`（稳定版）、`/docs/next`（开发中） | ✓ | `npm run docusaurus docs:version <版本号>` |
 | GeneralZip | `generalzip/` | `/zip`、`/zip/next` | ✓ | `npm run docusaurus docs:version:generalzip <版本号>` |
+| Bowl | `bowl/` | `/bowl`、`/bowl/next` | ✓ | `npm run docusaurus docs:version:bowl <版本号>` |
 | GeneralUpdate.Maui | `maui/` | `/maui`、`/maui/next` | ✓ | `npm run docusaurus docs:version:gumaui <版本号>` |
 | GeneralUpdate.Avalonia | `avalonia/` | `/avalonia`、`/avalonia/next` | ✓ | `npm run docusaurus docs:version:guavalonia <版本号>` |
+| GeneralUpdate.Tools | `tools/` | `/tools` | 暂不（尚未冻结） | — |
+| GeneralUpdate-Samples | `samples/` | `/samples` | 暂不（尚未冻结） | — |
 | Agent Skills | `agent-skills/` | `/agent-skills` | 暂不 | — |
 | GeneralSpacestation | `spacestation/` | `/spacestation` | 不 | — |
 
@@ -62,6 +65,26 @@ https://www.youtube.com/watch?v=2Arz1j5n2u0
 
 - 修 bug/补文档：直接改 `versioned_docs/version-<版本号>/`（en 同步改 `i18n/en/.../version-<版本号>/`），不要回灌 `docs/`
 - 新内容永远写在 `docs/`（= Next），等下个版本发布时冻结
+
+### 统一侧边栏结构
+
+「文档」下拉里各产品的侧边栏结构保持一致（以 GeneralUpdate 的 `sidebars.js` 为基准），按固定顺序分组，**没有内容的分组直接不建**：
+
+| 顺序 | 分组（源标签） | 中文 | 内容 | 默认 |
+|------|----------------|------|------|------|
+| 1 | `Quick Start` | 快速入门 | 入门实战手册 / 使用指南 | 展开 |
+| 2 | `Components` | 组件文档 | 组件参考文档；执行流程类文档收进二级分组 `执行流程详解`（默认折叠） | 展开 |
+| 3 | `Release Log` | 发布日志 | 发布日志 | 折叠 |
+
+当前各实例：GeneralUpdate、Maui、Avalonia、GeneralZip 三组齐全；Bowl = Quick Start + Components（Release Log 暂缺）；Tools = Quick Start + Release Log；Samples = Quick Start。
+
+调整结构时需同步三处（已冻结版本的实例缺一不可）：
+
+1. 当前版本：`sidebars[.<实例id>].js`
+2. 已冻结版本：`<实例id>_versioned_sidebars/version-<版本号>-sidebars.json`——从「文档」下拉点版本号进入的是快照侧边栏，只改第 1 处看不到效果
+3. 分组标签翻译：`i18n/zh-Hans/docusaurus-plugin-content-docs[-<实例id>]/current.json` 与 `version-<版本号>.json`（键为 `sidebar.<侧边栏名>.category.<源标签>`）；源标签是中文的 `执行流程详解` 需在 `i18n/en/...` 下补 `Execution Flow`
+
+注意：分组内文档的相对顺序不要调换——版本落地页取第一个侧边栏的第一个叶子文档（`mainDocId`），「文档」下拉回退跳转依赖它。
 
 ### 导航栏"文档"分组下拉（swizzle 组件）
 

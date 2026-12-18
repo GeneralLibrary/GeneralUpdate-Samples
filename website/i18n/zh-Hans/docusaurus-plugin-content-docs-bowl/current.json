@@ -2,5 +2,17 @@
   "version.label": {
     "message": "当前",
     "description": "The label for version current"
+  },
+  "sidebar.bowlSidebar.category.Quick Start": {
+    "message": "快速入门",
+    "description": "The label for category Quick Start in sidebar bowlSidebar"
+  },
+  "sidebar.bowlSidebar.category.Components": {
+    "message": "组件文档",
+    "description": "The label for category Components in sidebar bowlSidebar"
+  },
+  "sidebar.bowlSidebar.category.执行流程详解": {
+    "message": "执行流程详解",
+    "description": "The label for category 执行流程详解 in sidebar bowlSidebar"
   }
 }

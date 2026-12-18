@@ -3,6 +3,10 @@
     "message": "当前",
     "description": "The label for version current"
   },
+  "sidebar.toolsSidebar.category.Quick Start": {
+    "message": "快速入门",
+    "description": "The label for category Quick Start in sidebar toolsSidebar"
+  },
   "sidebar.toolsSidebar.category.Release Log": {
     "message": "发布日志",
     "description": "The label for category Release Log in sidebar toolsSidebar"
