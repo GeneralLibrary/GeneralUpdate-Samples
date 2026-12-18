@@ -5,6 +5,26 @@ title: MAUI Android 实战手册
 
 # GeneralUpdate.Maui.Android 实战手册
 
+:::tip 🤖 AI Agent 一键集成
+复制下面的提示词，粘贴到 AI 编程助手（Cursor、Claude Code、GitHub Copilot 等）的对话框中，即可让它按官方文档把 GeneralUpdate.Maui.Android 集成到你的 MAUI 项目：
+
+```text
+请为我的 .NET MAUI Android 项目集成 APK 自动更新（组件：GeneralUpdate.Maui.Android，NuGet：dotnet add package GeneralUpdate.Maui.Android）。请严格遵守以下来自官方文档的事实，不要臆造其它 API：
+
+1. AndroidManifest.xml（Platforms/Android/）配置 FileProvider：androidx.core.content.FileProvider，authorities 形如 ${applicationId}.fileprovider，exported=false、grantUriPermissions=true，meta-data 指向 @xml/file_paths；并创建 Platforms/Android/Resources/xml/file_paths.xml，用 <cache-path name="cache" path="update/" /> 覆盖下载目录。
+2. 推荐 DI 集成：MauiProgram.cs 中 builder.Services.AddGeneralUpdateMauiAndroid()（命名空间 GeneralUpdate.Maui.Android.Services）；无 DI 时用 GeneralUpdateBootstrap.CreateDefault()（命名空间 GeneralUpdate.Maui.Android）。
+3. 构造更新参数：UpdatePackageInfo { Version, DownloadUrl, Sha256, PackageSize, ApkFileName }（命名空间 GeneralUpdate.Maui.Android.Models）与 UpdateOptions { CurrentVersion, InstallOptions = new AndroidInstallOptions { FileProviderAuthority = "..." } }。
+4. 更新流程（IAndroidBootstrap，命名空间 GeneralUpdate.Maui.Android.Abstractions）：
+   var check = await bootstrap.ValidateAsync(package, options, CancellationToken.None);   // check.IsUpdateAvailable
+   var result = await bootstrap.ExecuteUpdateAsync(package, options, CancellationToken.None); // 下载 → SHA256 校验 → 拉起安装器；result.IsSuccess / result.Message
+   进度事件：bootstrap.AddListenerDownloadProgressChanged。
+5. 服务端可先用示例 Server：git clone https://github.com/GeneralLibrary/GeneralUpdate-Samples.git 后 cd src/Server && dotnet run；Android 模拟器访问宿主机用 http://10.0.2.2:5000。
+
+完成后请输出：AndroidManifest.xml、file_paths.xml、MauiProgram.cs、更新调用代码的完整内容，以及一次端到端验证步骤。
+官方文档：https://www.justerzhu.cn/maui/quickstart/Maui%20Android%20cookbook
+```
+:::
+
 这篇手册面向需要在 MAUI 应用中集成 Android APK 自动更新的开发者。目标是用最少的代码跑通"检查更新 → 下载 APK → 校验 SHA256 → 启动安装器"的完整流程。
 
 <iframe

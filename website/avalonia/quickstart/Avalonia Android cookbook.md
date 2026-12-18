@@ -5,6 +5,24 @@ title: Avalonia Android 实战手册
 
 # GeneralUpdate.Avalonia.Android 实战手册
 
+:::tip 🤖 AI Agent 一键集成
+复制下面的提示词，粘贴到 AI 编程助手（Cursor、Claude Code、GitHub Copilot 等）的对话框中，即可让它按官方文档把 GeneralUpdate.Avalonia.Android 集成到你的 Avalonia 项目：
+
+```text
+请为我的 Avalonia Android 项目（net10.0-android、Avalonia 12+、Android API 26+）集成 APK 自动更新（组件：GeneralUpdate.Avalonia.Android，NuGet：dotnet add package GeneralUpdate.Avalonia.Android）。请严格遵守以下来自官方文档的事实，不要臆造其它 API：
+
+1. AndroidManifest.xml：声明 <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />；配置 FileProvider，authorities 必须与代码中的 FileProviderAuthority 完全一致；创建 Resources/xml/generalupdate_file_paths.xml，paths 必须覆盖下载目录（默认 <CacheDir>/update），例如 <cache-path name="update_cache" path="update/" />。
+2. 配置 AndroidUpdateOptions { FileProviderAuthority, DownloadDirectoryPath, UpdateServer = new UpdateServerOptions { RequestUrl, AppKey, AppType, Platform, ProductId } }（命名空间 GeneralUpdate.Avalonia.Android.Models）；默认走 GeneralUpdate 验证协议（UseJsonEndpoint=false），静态 JSON 端点设 UseJsonEndpoint=true；服务端协议完全不同时实现 IUpdatePackageSource.GetLatestAsync 并通过 GeneralUpdateBootstrap.CreateDefault(options, packageSource: mySource) 注入。
+3. 一体化流程：bootstrap.PrepareUpdateAsync(当前版本) → 检查 Success / UpdateFound / IsReadyToInstall → 未授权"安装未知应用"时先引导授权 → LaunchInstallerAsync(package, filePath) 拉起安装器；应用下次启动调 CheckInstallationAsync 确认安装是否生效。
+4. 需要中间 UI 控制时用分阶段 API：ValidateAsync(currentVersion) → DownloadAndVerifyAsync(packageInfo) → LaunchInstallerAsync(packageInfo, filePath)。进度与结果事件：AddListenerDownloadProgressChanged、AddListenerUpdateFailed、AddListenerInstallationConfirmed；更新前拦截用 AddListenerUpdatePrecheck（强制更新不经过该回调）。
+5. 组件默认拒绝 HTTP 下载（返回 InvalidMetadata），仅本地演示可设 AllowInsecureHttpDownloads=true 并配 android:usesCleartextTraffic="true"；服务端 sha256 必须是 APK 实际的 64 位十六进制 SHA-256；服务端需支持 Range 请求才能断点续传。
+6. 服务端可先用示例 Server：git clone https://github.com/GeneralLibrary/GeneralUpdate-Samples.git 后 cd src/Server && dotnet run；模拟器访问宿主机用 http://10.0.2.2:5000。
+
+完成后请输出：AndroidManifest.xml、file_paths xml、初始化与更新代码、安装确认代码的完整内容，以及一次端到端验证步骤。
+官方文档：https://www.justerzhu.cn/avalonia/quickstart/Avalonia%20Android%20cookbook
+```
+:::
+
 这篇手册面向需要在 Avalonia 应用中集成 Android APK 自动更新的开发者。目标是用最少的代码跑通"查询服务端 → 下载 APK → 校验 SHA256 → 拉起安装器 → 下次启动确认安装"的完整闭环。
 
 <iframe

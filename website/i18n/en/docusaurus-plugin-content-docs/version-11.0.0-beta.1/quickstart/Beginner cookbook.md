@@ -5,6 +5,29 @@ title: Beginner cookbook
 
 # GeneralUpdate beginner cookbook
 
+:::tip 🤖 One-click AI agent integration
+Copy the prompt below and paste it into your AI coding assistant (Cursor, Claude Code, GitHub Copilot, etc.) to have it integrate GeneralUpdate into your project following the official docs:
+
+```text
+Please integrate the GeneralUpdate auto-update system into my .NET project (.NET 8+; WPF/WinForms/Avalonia/MAUI/console all work). Strictly follow these facts from the official docs — do not invent other APIs:
+
+1. Use the Client + Upgrade dual-process architecture: create (or reuse) two separate projects — the main app (Client: checks for updates, downloads patches, launches the upgrader) and the upgrader (Upgrade: verifies hashes, extracts and replaces files, restarts the main app). Both projects must reference the same NuGet package version: dotnet add package GeneralUpdate.Core
+2. Client entry point (namespaces GeneralUpdate.Core / GeneralUpdate.Core.Configuration / GeneralUpdate.Core.Event):
+   var request = new UpdateRequest { UpdateUrl = "...", ReportUrl = "...", AppSecretKey = "..." };
+   await new GeneralUpdateBootstrap().SetConfig(request).SetOption(Option.AppType, AppType.Client).AddListenerException((_, e) => ...).LaunchAsync();
+   Add listeners as needed: AddListenerUpdateInfo, AddListenerMultiDownloadStatistics, AddListenerMultiDownloadCompleted, AddListenerException.
+   Identity fields (MainAppName, ClientVersion, ProductId, ...) are auto-discovered by the framework from generalupdate.manifest.json — no need to hard-code them.
+3. The Upgrade entry point needs no SetConfig (parameters arrive via an encrypted IPC file from the Client):
+   await new GeneralUpdateBootstrap().SetOption(Option.AppType, AppType.Upgrade).AddListenerException((_, e) => ...).LaunchAsync();
+4. Use GeneralUpdate.Tools (Config tab) to run dotnet publish and generate generalupdate.manifest.json in one step; after publishing, the Upgrade exe MUST live in the manifest's updatePath subfolder (default update/), or the update chain breaks.
+5. Optional components (integrate as needed): differential updates GeneralUpdate.Differential (unified factory GeneralDifferential); driver updates GeneralUpdate.Drivelution (static class GeneralDrivelution); host extensions GeneralUpdate.Extension (GeneralExtensionHost); crash guard GeneralUpdate.Bowl.
+6. Do not install the app under protected folders like C:\Program Files to avoid UAC permission issues during updates.
+
+When done, output: the full code of every file to create/modify, the publish directory layout, and one end-to-end update verification walkthrough.
+Official docs: https://www.justerzhu.cn/en/docs/quickstart/Beginner%20cookbook
+```
+:::
+
 This cookbook is for first-time GeneralUpdate users. The goal is not to explain every API at once, but to take you from zero to a complete loop: write Client → write Upgrade → generate config with Tools → start Server → one command to verify the full "discover → download → apply → return to new version" flow.
 
 :::info What You'll Learn

@@ -5,6 +5,29 @@ title: 入门实战手册
 
 # GeneralUpdate 入门实战手册
 
+:::tip 🤖 AI Agent 一键集成
+复制下面的提示词，粘贴到 AI 编程助手（Cursor、Claude Code、GitHub Copilot 等）的对话框中，即可让它按官方文档把 GeneralUpdate 集成到你的项目：
+
+```text
+请把 GeneralUpdate 自动更新系统集成到我的 .NET 项目中（要求 .NET 8+，WPF/WinForms/Avalonia/MAUI/控制台均可）。请严格遵守以下来自官方文档的事实，不要臆造其它 API：
+
+1. 采用 Client + Upgrade 双进程架构：创建（或复用）两个独立项目——主程序（Client，负责检查更新、下载补丁、拉起升级进程）与升级进程（Upgrade，负责校验 Hash、解压覆盖、重启主程序）。两个项目引用同一版本的 NuGet 包：dotnet add package GeneralUpdate.Core
+2. Client 入口（命名空间 GeneralUpdate.Core / GeneralUpdate.Core.Configuration / GeneralUpdate.Core.Event）：
+   var request = new UpdateRequest { UpdateUrl = "...", ReportUrl = "...", AppSecretKey = "..." };
+   await new GeneralUpdateBootstrap().SetConfig(request).SetOption(Option.AppType, AppType.Client).AddListenerException((_, e) => ...).LaunchAsync();
+   按需添加监听器：AddListenerUpdateInfo、AddListenerMultiDownloadStatistics、AddListenerMultiDownloadCompleted、AddListenerException。
+   MainAppName、ClientVersion、ProductId 等身份字段由框架自动从 generalupdate.manifest.json 发现，无需手写。
+3. Upgrade 入口无需 SetConfig（参数由 Client 经加密 IPC 文件传入）：
+   await new GeneralUpdateBootstrap().SetOption(Option.AppType, AppType.Upgrade).AddListenerException((_, e) => ...).LaunchAsync();
+4. 用 GeneralUpdate.Tools（Config 页）一键 dotnet publish 并生成 generalupdate.manifest.json；发布后 Upgrade exe 必须位于 manifest 的 updatePath（默认 update/）子目录，否则更新链路中断。
+5. 可选组件（按需集成）：差分更新 GeneralUpdate.Differential（统一工厂 GeneralDifferential）；驱动更新 GeneralUpdate.Drivelution（静态类 GeneralDrivelution）；宿主扩展 GeneralUpdate.Extension（GeneralExtensionHost）；崩溃守护 GeneralUpdate.Bowl。
+6. 应用不要安装到 C:\Program Files 等受保护目录，避免更新时触发 UAC 权限问题。
+
+完成后请输出：需要新建/修改的每个文件的完整代码、发布后的目录结构、以及一次端到端更新验证步骤。
+官方文档：https://www.justerzhu.cn/docs/quickstart/Beginner%20cookbook
+```
+:::
+
 这篇手册面向第一次接触 GeneralUpdate 的开发者。目标不是一次讲完所有 API，而是让你从零开始，写完 Client → 写完 Upgrade → 用 Tools 生成配置 → 启动 Server → 一条命令跑通完整的"发现更新 → 下载 → 应用 → 回到新版本"闭环。
 
 :::info 你将学到什么

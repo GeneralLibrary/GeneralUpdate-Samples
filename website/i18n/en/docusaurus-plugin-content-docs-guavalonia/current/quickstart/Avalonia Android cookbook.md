@@ -5,6 +5,24 @@ title: Avalonia Android Cookbook
 
 # GeneralUpdate.Avalonia.Android Cookbook
 
+:::tip 🤖 One-click AI agent integration
+Copy the prompt below and paste it into your AI coding assistant (Cursor, Claude Code, GitHub Copilot, etc.) to have it integrate GeneralUpdate.Avalonia.Android into your Avalonia project following the official docs:
+
+```text
+Please integrate APK auto-update into my Avalonia Android project (net10.0-android, Avalonia 12+, Android API 26+; component: GeneralUpdate.Avalonia.Android; NuGet: dotnet add package GeneralUpdate.Avalonia.Android). Strictly follow these facts from the official docs — do not invent other APIs:
+
+1. AndroidManifest.xml: declare <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />; configure a FileProvider whose authorities exactly match FileProviderAuthority in code; create Resources/xml/generalupdate_file_paths.xml whose paths cover the download folder (default <CacheDir>/update), e.g. <cache-path name="update_cache" path="update/" />.
+2. Configure AndroidUpdateOptions { FileProviderAuthority, DownloadDirectoryPath, UpdateServer = new UpdateServerOptions { RequestUrl, AppKey, AppType, Platform, ProductId } } (namespace GeneralUpdate.Avalonia.Android.Models); the default protocol is the GeneralUpdate verification protocol (UseJsonEndpoint=false); for a static JSON endpoint set UseJsonEndpoint=true; if your server speaks a completely different protocol, implement IUpdatePackageSource.GetLatestAsync and inject it via GeneralUpdateBootstrap.CreateDefault(options, packageSource: mySource).
+3. All-in-one flow: bootstrap.PrepareUpdateAsync(currentVersion) → check Success / UpdateFound / IsReadyToInstall → if "install unknown apps" is not granted, guide the user to grant it first → LaunchInstallerAsync(package, filePath) launches the installer; on next app start call CheckInstallationAsync to confirm the installation took effect.
+4. For intermediate UI control use the staged API: ValidateAsync(currentVersion) → DownloadAndVerifyAsync(packageInfo) → LaunchInstallerAsync(packageInfo, filePath). Progress and result events: AddListenerDownloadProgressChanged, AddListenerUpdateFailed, AddListenerInstallationConfirmed; pre-update interception via AddListenerUpdatePrecheck (forced updates skip this callback).
+5. The component rejects HTTP downloads by default (returns InvalidMetadata); set AllowInsecureHttpDownloads=true only for local demos together with android:usesCleartextTraffic="true"; the server's sha256 must be the APK's actual 64-character hex SHA-256; the server must support Range requests for resumable downloads.
+6. For the server you can start with the sample Server: git clone https://github.com/GeneralLibrary/GeneralUpdate-Samples.git then cd src/Server && dotnet run; Android emulators reach the host machine via http://10.0.2.2:5000.
+
+When done, output: the full content of AndroidManifest.xml, the file_paths xml, initialization/update code and installation-confirmation code, plus one end-to-end verification walkthrough.
+Official docs: https://www.justerzhu.cn/en/avalonia/quickstart/Avalonia%20Android%20cookbook
+```
+:::
+
 This guide is for developers who need to integrate Android APK auto-update into their Avalonia applications. The goal is to complete the full loop — "query the server → download APK → verify SHA256 → launch the installer → confirm the installation on next launch" — with minimal code.
 
 <iframe
