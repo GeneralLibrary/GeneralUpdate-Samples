@@ -17,6 +17,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
     <AdditionalFiles Include="Resources\*.json" />
+    <AvaloniaResource Include="..\..\imgs\GeneralUpdate.png" Link="Assets\GeneralUpdate.png" />
     <EmbeddedResource Include="Samples\**\*Sample.cs" />
     <EmbeddedResource Include="Samples\Zip\sample.zip" LogicalName="GeneralZip.Fixtures.sample.zip" />
     <None Update="Samples\Zip\GeneralZip.LICENSE" TargetPath="GeneralZip.LICENSE" CopyToOutputDirectory="PreserveNewest" />
