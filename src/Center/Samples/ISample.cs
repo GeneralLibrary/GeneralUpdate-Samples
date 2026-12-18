@@ -5,25 +5,29 @@ using ServerSample;
 
 namespace Center.Samples;
 
-public enum Category { Core, Differential, Extension, Bowl, Zip, Drivelution }
+public enum Category { Core, Differential, Extension, Bowl, Zip, Drivelution, Native }
 
-// Points the "View code" dialog at the source file embedded alongside the sample.
+// Points the "View code" dialog at the source files embedded alongside the sample.
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
-public sealed class SampleCodeAttribute(string file) : Attribute
+public sealed class SampleCodeAttribute(params string[] files) : Attribute
 {
-    public string File => file;
+    public string[] Files => files;
+    public string File => files[0];
 }
 
 public static class SampleSource
 {
-    public static string FileName(ISample sample) =>
-        sample.GetType().GetCustomAttribute<SampleCodeAttribute>()?.File
+    public static string FileName(ISample sample) => Files(sample)[0];
+
+    // The files of the attribute first, then whatever else the sample brings into view.
+    public static IReadOnlyList<string> Files(ISample sample) =>
+        sample.GetType().GetCustomAttribute<SampleCodeAttribute>()?.Files.Concat(sample.RelatedSources).ToArray()
         ?? throw new InvalidOperationException($"{sample.GetType().Name} has no {nameof(SampleCodeAttribute)}");
 
     // Sample files are embedded as Center.Samples.<category>.<file>.
-    public static string Load(ISample sample)
+    public static string Load(ISample sample, string? file = null)
     {
-        var name = "Center.Samples." + FileName(sample).Replace('/', '.').Replace('\\', '.');
+        var name = "Center.Samples." + (file ?? FileName(sample)).Replace('/', '.').Replace('\\', '.');
         using var stream = typeof(ISample).Assembly.GetManifestResourceStream(name)
             ?? throw new InvalidOperationException($"Embedded source '{name}' is missing");
         using var reader = new StreamReader(stream);
@@ -41,6 +45,8 @@ public interface ISample
     bool RequiresServer { get; }
     int Order => 100;
     string? SwitchKey => null;
+    // Sources "View code" lists after the sample's own: what the sample starts besides libraries.
+    IReadOnlyList<string> RelatedSources => Array.Empty<string>();
     string? ParameterKey => RequiresServer ? "shell.sample.version" : null;
     string DefaultParameter => "1.0.0.0";
     object? Options => null;
@@ -56,7 +62,13 @@ public static class SampleCatalog
             .Select(t => (ISample)Activator.CreateInstance(t)!)
             .OrderBy(s => s.Category).ThenBy(s => s.Order).ThenBy(s => s.Id, StringComparer.Ordinal).ToArray();
 
-    public static string LibraryName(Category category) => category == Category.Zip ? "GeneralZip" : $"GeneralUpdate.{category}";
+    public static string LibraryName(Category category) => category switch
+    {
+        Category.Zip => "GeneralZip",
+        // The two updater processes are built on Core.
+        Category.Native => "GeneralUpdate.Core",
+        _ => $"GeneralUpdate.{category}"
+    };
 
     public static Version LibraryVersion(Category category) => Assembly.Load(LibraryName(category)).GetName().Version!;
 }

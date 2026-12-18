@@ -6,5 +6,7 @@
     <Project Path="src/HelloPlugin/HelloPlugin.csproj" />
     <Project Path="src/Server/ServerSample.csproj" />
     <Project Path="src/Tests/Tests.csproj" />
+    <Project Path="src/Updater/Client/Client.csproj" />
+    <Project Path="src/Updater/Upgrade/Upgrade.csproj" />
   </Folder>
 </Solution>

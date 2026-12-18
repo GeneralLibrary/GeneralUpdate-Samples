@@ -1,6 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <!-- Only the published files of the running operating system are sample assets. -->
+    <NativeRid Condition="'$(NativeRid)' == '' and $([MSBuild]::IsOSPlatform('Windows'))">win-x64</NativeRid>
+    <NativeRid Condition="'$(NativeRid)' == ''">linux-x64</NativeRid>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -9,6 +12,8 @@
              Link="Fixtures\HelloPlugin.dll" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\content_client\**\*" Link="Fixtures\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\native\published\$(NativeRid)\**\*"
+             Link="Fixtures\native\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup Condition="'$(UseLocalGeneralUpdate)' != 'true'">
     <PackageReference Include="GeneralUpdate.Core" />

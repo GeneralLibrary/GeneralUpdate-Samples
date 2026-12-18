@@ -82,7 +82,8 @@ public sealed class SampleServer : IAsyncDisposable
         }
 
         // Drivelution names a download after the last URL segment, so driver files spell theirs out.
-        var packages = new[] { assets.V1, assets.V2, assets.Patch, assets.PluginV1, assets.PluginV2, assets.DriverV1, assets.DriverV2 };
+        var packages = new[] { assets.V1, assets.V2, assets.Patch, assets.PluginV1, assets.PluginV2, assets.DriverV1, assets.DriverV2 }
+            .Concat(assets.Native.Values);
         app.MapGet("/File/Download/{hash}/{name?}", async (string hash, HttpContext context) =>
         {
             var package = packages.FirstOrDefault(p => p.Hash.Equals(hash, StringComparison.OrdinalIgnoreCase));

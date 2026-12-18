@@ -1,0 +1,15 @@
+[package]
+name = "rust-app"
+version = "0.0.0"
+edition = "2021"
+publish = false
+# The product version is not the crate version: build.ps1 injects it through APP_VERSION.
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
