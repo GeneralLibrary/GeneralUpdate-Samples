@@ -4,13 +4,13 @@ sidebar_position: 6
 
 # GeneralUpdate.Differential
 
-**命名空间:** `GeneralUpdate.Differential` | **主要入口:** `IBinaryDiffer`、`BsdiffDiffer`、`StreamingHdiffDiffer` | **NuGet 包:** `GeneralUpdate.Differential`
+**命名空间:** `GeneralUpdate.Differential` | **主要入口:** `GeneralDifferential`（统一工厂）、`DifferentialAlgorithm`、`IBinaryDiffer`、`BsdiffDiffer`、`StreamingHdiffDiffer` | **NuGet 包:** `GeneralUpdate.Differential`
 
 ## 1. 组件简介
 
 ### 1.1 组件概述
 
-**GeneralUpdate.Differential** 是 GeneralUpdate 的二进制差分组件，专注解决"一个旧文件 + 一个补丁文件 = 一个新文件"的问题。它提供可替换的文件级差分算法（BSDIFF 4.0 / Streaming HDiff）、补丁压缩抽象（BZip2 / Deflate，源码中预留 .NET 6+ Brotli）和 BSDIFF 兼容补丁读写能力。
+**GeneralUpdate.Differential** 是 GeneralUpdate 的二进制差分组件，专注解决"一个旧文件 + 一个补丁文件 = 一个新文件"的问题。它提供可替换的文件级差分算法（BSDIFF 4.0 / Streaming HDiff）、补丁压缩抽象（BZip2 / Deflate，源码中预留 .NET 6+ Brotli）和 BSDIFF 兼容补丁读写能力。11.0.0 起推荐通过 `GeneralDifferential.Create(DifferentialAlgorithm)` 工厂统一创建算法实例，直接构造 `BsdiffDiffer` / `StreamingHdiffDiffer` 的方式仍然可用。
 
 目录级对比、批量补丁生成、并行调度、删除文件处理和更新流程编排由 `GeneralUpdate.Core` 的 `DiffPipeline` 或 `GeneralUpdate.Tools` 承担。
 
@@ -21,6 +21,7 @@ sidebar_position: 6
 | 文件级差分生成 | `CleanAsync(oldFile, newFile, patchFile)` — 对比新旧文件生成 `.patch` 补丁 |
 | 文件级差分应用 | `DirtyAsync(oldFile, newFile, patchFile)` — 旧文件 + 补丁 → 新文件 |
 | 可替换差分算法 | `BsdiffDiffer`（BSDIFF 4.0，后缀排序）和 `StreamingHdiffDiffer`（块哈希索引） |
+| 统一差分工厂 | `GeneralDifferential.Create(DifferentialAlgorithm)` 按枚举创建算法实例（11.0.0 新增）：`Bsdiff`（默认）、`BlockHash`、`StreamingHdiff`（旧名兼容别名） |
 | 可替换压缩格式 | BZip2 (0x00)、Deflate (0x01)、Brotli (0x02, net8.0+)、LZMA (0x03, 10.6 新增) |
 | BSDIFF 兼容格式 | 10.6 起新补丁写入 33 字节扩展头（格式字节带 0x80 footer 标志）+ 72 字节完整性 footer；旧版 32/33 字节头、无 footer 补丁保持可读 |
 | 补丁完整性校验 | footer 携带基础文件与目标文件的 SHA256，应用时逐一验证，损坏补丁明确报 `PatchFormatException` |
@@ -61,6 +62,7 @@ sidebar_position: 6
 | BSDIFF 4.0 差分生成 | 基于后缀排序的经典差分算法，补丁体积稳定 | 基础 | 可选 | `BsdiffDiffer`，默认 BZip2 压缩 |
 | BSDIFF 4.0 补丁应用 | 将 BSDIFF 格式补丁应用到旧文件 | 基础 | 可选 | 支持 32/33 字节旧头与 10.6 带完整性 footer 的新格式 |
 | Streaming HDiff 差分生成 | 基于 FNV-1a 块哈希索引的快速差分 | 基础 | 可选 | `StreamingHdiffDiffer`，默认 Deflate 压缩 |
+| 统一差分工厂 | `GeneralDifferential.Create` 按 `DifferentialAlgorithm` 枚举返回 differ 实例 | 基础 | 可选 | 11.0.0 新增；默认 `Bsdiff`，`BlockHash` 与 `StreamingHdiff` 指同一块哈希算法（后者为旧名兼容） |
 | BZip2 压缩 | 补丁控制段/差异段/额外段的 BZip2 压缩 | 基础 | 可选 | 格式字节 `0x00`，`BsdiffDiffer` 默认 |
 | Deflate 压缩 | 补丁段的 Deflate 压缩，解压更快 | 基础 | 可选 | 格式字节 `0x01`，`StreamingHdiffDiffer` 默认 |
 | LZMA 压缩 | 高压缩比场景的 LZMA 压缩（10.6 新增，内嵌 LZMA SDK） | 基础 | 可选 | 格式字节 `0x03`，仅随完整性 footer 出现 |
@@ -91,6 +93,15 @@ Differential 本身是底层库，不提供配置类。所有参数通过构造�
 | `compressionProvider` | `ICompressionProvider` | `DeflateCompressionProvider` | 可选 | `BZip2CompressionProvider` / `DeflateCompressionProvider` | 补丁压缩提供器 |
 | `blockSize` | `int` | `65536`（64 KB） | 可选 | 正整数字节数 | 块大小，用于旧文件哈希索引 |
 | `maxWindowSize` | `int` | `134217728`（128 MB） | 可选 | 正整数字节数 | 参与计算的最大内存窗口 |
+
+**GeneralDifferential 工厂参数（Create 重载）：**
+
+| 参数 | 数据类型 | 默认值 | 是否必填 | 枚举/取值范围 | 说明 |
+| --- | --- | --- | --- | --- | --- |
+| `algorithm` | `DifferentialAlgorithm` | `Bsdiff` | 可选 | `Bsdiff` / `BlockHash` / `StreamingHdiff`（旧名兼容） | 差分算法选择，不传时默认 `Bsdiff` |
+| `compressionProvider` | `ICompressionProvider` | 按算法各自默认（Bsdiff→BZip2；BlockHash/StreamingHdiff→Deflate） | 可选 | 任意 `ICompressionProvider` 实现 | 补丁压缩提供器；传 `null` 抛 `ArgumentNullException` |
+| `blockSize` | `int` | `65536`（64 KB） | 可选 | 正整数字节 | 仅 `BlockHash` / `StreamingHdiff` 有效；对 `Bsdiff` 传入抛 `NotSupportedException` |
+| `maxWindowSize` | `int` | `134217728`（128 MB） | 可选 | 正整数字节 | 仅 `BlockHash` / `StreamingHdiff` 有效 |
 
 **DeflateCompressionProvider 构造参数：**
 
@@ -235,10 +246,12 @@ await differ.CleanAsync(oldLargeFile, newLargeFile, patchFile);
 ### 5.1 快速入门示例（最简 demo）
 
 ```csharp
+using GeneralUpdate.Differential;
 using GeneralUpdate.Differential.Abstractions;
-using GeneralUpdate.Differential.Differ;
 
-IBinaryDiffer differ = new BsdiffDiffer();
+// 11.0.0 起推荐通过工厂创建；Create() 默认返回 Bsdiff 算法
+IBinaryDiffer differ = GeneralDifferential.Create();
+// 等价于 GeneralDifferential.Create(DifferentialAlgorithm.Bsdiff)
 
 var oldFile = @"D:\releases\1.0.0\app.dll";
 var newFile = @"D:\releases\1.0.1\app.dll";
@@ -269,8 +282,9 @@ var differA = new BsdiffDiffer();
 // 方案 B：经典 BSDIFF + Deflate → 补丁体积小 + 应用更快
 var differB = new BsdiffDiffer(new DeflateCompressionProvider(optimalLevel: true));
 
-// 方案 C：Streaming HDiff + Deflate → 生成快 + 应用最快
-var differC = new StreamingHdiffDiffer(
+// 方案 C：工厂创建块哈希算法（BlockHash，即原 StreamingHdiffDiffer）+ Deflate → 生成快 + 应用最快
+var differC = GeneralDifferential.Create(
+    DifferentialAlgorithm.BlockHash,
     new DeflateCompressionProvider(optimalLevel: true),
     blockSize: 64 * 1024,
     maxWindowSize: 128 * 1024 * 1024);
@@ -295,11 +309,11 @@ foreach (var differ in new IBinaryDiffer[] { differA, differB, differC })
 using GeneralUpdate.Core;
 using GeneralUpdate.Core.Pipeline;
 using GeneralUpdate.Core.Models;
-using GeneralUpdate.Differential.Differ;
+using GeneralUpdate.Differential;
 
 // 构建端：对比新旧版本目录，生成补丁
 var pipeline = new DiffPipelineBuilder()
-    .UseDiffer(new StreamingHdiffDiffer())
+    .UseDiffer(GeneralDifferential.Create(DifferentialAlgorithm.BlockHash))
     .WithParallelism(8)         // CI 构建机，高并行度
     .WithStopOnFirstError(true)
     .WithProgress(new Progress<DiffProgress>(p =>
@@ -323,7 +337,7 @@ await new GeneralUpdateBootstrap()
     .SetOption(Option.DiffMode, DiffMode.Parallel)
     .SetOption(Option.MaxConcurrency, 4)
     .UseDiffPipeline(builder => builder
-        .UseDiffer(new StreamingHdiffDiffer())
+        .UseDiffer(GeneralDifferential.Create(DifferentialAlgorithm.BlockHash))
         .WithParallelism(4))
     .LaunchAsync();
 ```

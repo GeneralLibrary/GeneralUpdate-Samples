@@ -4,13 +4,13 @@ sidebar_position: 6
 
 # GeneralUpdate.Differential
 
-**Namespace:** `GeneralUpdate.Differential` | **Main Entry Points:** `IBinaryDiffer`, `BsdiffDiffer`, `StreamingHdiffDiffer` | **NuGet Package:** `GeneralUpdate.Differential`
+**Namespace:** `GeneralUpdate.Differential` | **Main Entry Points:** `GeneralDifferential` (unified factory), `DifferentialAlgorithm`, `IBinaryDiffer`, `BsdiffDiffer`, `StreamingHdiffDiffer` | **NuGet Package:** `GeneralUpdate.Differential`
 
 ## 1. Component Overview
 
 ### 1.1 Introduction
 
-**GeneralUpdate.Differential** is the binary differential component of GeneralUpdate, focused on solving "one old file + one patch file = one new file". It provides pluggable file-level diff algorithms (BSDIFF 4.0 / Streaming HDiff), patch compression abstractions (BZip2 / Deflate / Brotli reserved), and BSDIFF-compatible patch read/write capabilities.
+**GeneralUpdate.Differential** is the binary differential component of GeneralUpdate, focused on solving "one old file + one patch file = one new file". It provides pluggable file-level diff algorithms (BSDIFF 4.0 / Streaming HDiff), patch compression abstractions (BZip2 / Deflate / Brotli reserved), and BSDIFF-compatible patch read/write capabilities. Since 11.0.0 the recommended way to create algorithm instances is the `GeneralDifferential.Create(DifferentialAlgorithm)` factory; direct construction of `BsdiffDiffer` / `StreamingHdiffDiffer` remains supported.
 
 Directory-level comparison, batch patch generation, parallel scheduling, deleted file handling, and update workflow orchestration are handled by `GeneralUpdate.Core`'s `DiffPipeline` or `GeneralUpdate.Tools`.
 
@@ -21,6 +21,7 @@ Directory-level comparison, batch patch generation, parallel scheduling, deleted
 | File-Level Diff Generation | `CleanAsync(oldFile, newFile, patchFile)` — compare old & new files to generate `.patch` |
 | File-Level Diff Application | `DirtyAsync(oldFile, newFile, patchFile)` — old file + patch → new file |
 | Pluggable Diff Algorithms | `BsdiffDiffer` (BSDIFF 4.0, suffix sort) and `StreamingHdiffDiffer` (block hash indexing) |
+| Unified Diff Factory | `GeneralDifferential.Create(DifferentialAlgorithm)` creates algorithm instances by enum (new in 11.0.0): `Bsdiff` (default), `BlockHash`, `StreamingHdiff` (legacy alias) |
 | Pluggable Compression | BZip2 (0x00), Deflate (0x01), Brotli (0x02, .NET 8+), LZMA (0x03, new in 10.6) |
 | BSDIFF Compatible Format | patches produced since 10.6 carry a 33-byte extended header (format byte with the 0x80 footer flag) + a 72-byte integrity footer; legacy 32/33-byte headers and footer-less patches stay readable |
 | Patch Integrity Verification | the footer carries SHA256 of the base and target files, verified on application; corrupted patches raise `PatchFormatException` |
@@ -57,6 +58,7 @@ Directory-level comparison, batch patch generation, parallel scheduling, deleted
 | BSDIFF 4.0 Diff Generation | Classic suffix-sort diff algorithm with stable patch sizes | Core | Optional | `BsdiffDiffer`, default BZip2 |
 | BSDIFF 4.0 Patch Application | Apply BSDIFF format patches to old files | Core | Optional | Supports both 32/33 byte headers |
 | Streaming HDiff Generation | FNV-1a block hash-based fast diff | Core | Optional | `StreamingHdiffDiffer`, default Deflate |
+| Unified Diff Factory | `GeneralDifferential.Create` returns a differ instance for a `DifferentialAlgorithm` value | Core | Optional | New in 11.0.0; defaults to `Bsdiff`; `BlockHash` and `StreamingHdiff` both name the block-hash algorithm (the latter is the legacy alias) |
 | BZip2 Compression | BZip2 compression for patch segments | Core | Optional | Format byte `0x00`, `BsdiffDiffer` default |
 | Deflate Compression | Deflate compression for patch segments, faster decompression | Core | Optional | Format byte `0x01`, `StreamingHdiffDiffer` default |
 | LZMA Compression | High-ratio LZMA compression (new in 10.6, vendored LZMA SDK) | Core | Optional | Format byte `0x03`, always paired with the integrity footer |
@@ -87,6 +89,15 @@ Differential is a low-level library with no configuration classes. All parameter
 | `compressionProvider` | `ICompressionProvider` | `DeflateCompressionProvider` | Optional | `BZip2CompressionProvider` / `DeflateCompressionProvider` | Patch compression provider |
 | `blockSize` | `int` | `65536` (64 KB) | Optional | Positive integer bytes | Block size for old file hash indexing |
 | `maxWindowSize` | `int` | `134217728` (128 MB) | Optional | Positive integer bytes | Max memory window for computation |
+
+**GeneralDifferential Factory Parameters (Create overloads):**
+
+| Parameter | Type | Default | Required | Values | Description |
+| --- | --- | --- | --- | --- | --- |
+| `algorithm` | `DifferentialAlgorithm` | `Bsdiff` | Optional | `Bsdiff` / `BlockHash` / `StreamingHdiff` (legacy alias) | Diff algorithm selection; defaults to `Bsdiff` when omitted |
+| `compressionProvider` | `ICompressionProvider` | Per-algorithm default (Bsdiff→BZip2; BlockHash/StreamingHdiff→Deflate) | Optional | Any `ICompressionProvider` implementation | Patch compression provider; `null` throws `ArgumentNullException` |
+| `blockSize` | `int` | `65536` (64 KB) | Optional | Positive integer bytes | Block-hash algorithms only; throws `NotSupportedException` when given with `Bsdiff` |
+| `maxWindowSize` | `int` | `134217728` (128 MB) | Optional | Positive integer bytes | Block-hash algorithms only |
 
 **ICompressionProvider Format Identifiers:**
 
@@ -190,10 +201,12 @@ await differ.CleanAsync(oldLargeFile, newLargeFile, patchFile);
 ### 5.1 Quick Start (Minimal Demo)
 
 ```csharp
+using GeneralUpdate.Differential;
 using GeneralUpdate.Differential.Abstractions;
-using GeneralUpdate.Differential.Differ;
 
-IBinaryDiffer differ = new BsdiffDiffer();
+// Prefer the factory (new in 11.0.0); Create() defaults to the Bsdiff algorithm
+IBinaryDiffer differ = GeneralDifferential.Create();
+// Equivalent to GeneralDifferential.Create(DifferentialAlgorithm.Bsdiff)
 
 var oldFile = @"D:\releases\1.0.0\app.dll";
 var newFile = @"D:\releases\1.0.1\app.dll";
@@ -216,8 +229,9 @@ var differA = new BsdiffDiffer();
 // Option B: Classic BSDIFF + Deflate → small patch + faster apply
 var differB = new BsdiffDiffer(new DeflateCompressionProvider(optimalLevel: true));
 
-// Option C: Streaming HDiff + Deflate → fast generation + fastest apply
-var differC = new StreamingHdiffDiffer(
+// Option C: factory-created BlockHash (formerly StreamingHdiffDiffer) + Deflate → fast generation + fastest apply
+var differC = GeneralDifferential.Create(
+    DifferentialAlgorithm.BlockHash,
     new DeflateCompressionProvider(optimalLevel: true),
     blockSize: 64 * 1024,
     maxWindowSize: 128 * 1024 * 1024);
@@ -231,11 +245,11 @@ Most scenarios use Differential indirectly through Core's `DiffPipeline`:
 using GeneralUpdate.Core;
 using GeneralUpdate.Core.Pipeline;
 using GeneralUpdate.Core.Models;
-using GeneralUpdate.Differential.Differ;
+using GeneralUpdate.Differential;
 
 // Build side: compare old/new version directories, generate patches
 var pipeline = new DiffPipelineBuilder()
-    .UseDiffer(new StreamingHdiffDiffer())
+    .UseDiffer(GeneralDifferential.Create(DifferentialAlgorithm.BlockHash))
     .WithParallelism(8)
     .WithProgress(new Progress<DiffProgress>(p =>
         Console.WriteLine($"[Build] {p.Completed}/{p.Total} {p.CurrentFile}")))
@@ -249,7 +263,7 @@ await new GeneralUpdateBootstrap()
     .SetOption(Option.AppType, AppType.Client)
     .SetOption(Option.PatchEnabled, true)
     .UseDiffPipeline(builder => builder
-        .UseDiffer(new StreamingHdiffDiffer())
+        .UseDiffer(GeneralDifferential.Create(DifferentialAlgorithm.BlockHash))
         .WithParallelism(4))
     .LaunchAsync();
 ```
