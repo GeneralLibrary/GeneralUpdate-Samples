@@ -234,6 +234,19 @@ function Hero() {
     <div className={styles.heroShell}>
       <header className={styles.hero}>
         <div className={styles.heroInner}>
+          <p className={styles.heroNotice}>
+            {isEn
+              ? "Xinchuang (domestic IT) ready · Industrial-control software outsourcing — "
+              : "国产信创适配｜工控软件外包开发，有需求欢迎"}
+            <a
+              href="https://www.justerzhu.cn/outsourcing"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {isEn ? "contact us" : "联系我们"}
+            </a>
+            {isEn ? "." : "。"}
+          </p>
           <span className={styles.eyebrowBadge}>
             GeneralLibrary ·{" "}
             {isEn ? "Open-source .NET Toolkit" : "开源 .NET 工具集"}

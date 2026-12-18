@@ -116,6 +116,26 @@
   text-align: center;
 }
 
+/* Hero 徽标上方的一行小字：信创适配 / 外包联系入口 */
+.heroNotice {
+  margin: 0 0 0.7rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.heroNotice a {
+  color: rgba(255, 255, 255, 0.95);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(255, 255, 255, 0.45);
+}
+
+.heroNotice a:hover {
+  color: #fff;
+  text-decoration-color: rgba(255, 255, 255, 0.9);
+}
+
 .eyebrowBadge {
   display: inline-flex;
   align-items: center;
