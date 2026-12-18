@@ -45,6 +45,8 @@ The first restore uses the development snapshot packages shipped in `src/feed` (
 
 ## Reading a sample page
 
+![The GeneralUpdate-Samples Sample Center right after the Full update sample finished: the step timeline on the left, the live log on the right](/img/generalupdate-samples.webp)
+
 Every sample page has four areas, and reading them top to bottom is a complete rehearsal:
 
 1. **Header**: component name with its minimum library version, title and a one-line description. **View code** in the top-right opens the page's core source in a dialog; **Copy** at the bottom-right puts it on your clipboard — copying the code into your own project is the recommended way to learn this repository.
