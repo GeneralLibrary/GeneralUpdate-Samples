@@ -11,32 +11,63 @@ namespace Center.Samples.Drivelution;
 internal static partial class DriverTrace
 {
     private static readonly object Gate = new();
+    private static bool _adopted;
+    private static bool _unavailable;
 
-    // Runs once, before anything calls into the library: from then on its messages reach the
-    // sample log only, through the logger each run installs.
-    public static void Adopt()
+    // Runs once, at the first sample run rather than at startup: from then on the library's
+    // messages reach the sample log only, through the logger each run installs.
+    // The tracer's static initializer creates a Logs folder under the app directory without
+    // guarding that write, so adoption could throw on a read-only install location. A failure
+    // here must not take the whole application down — the sample reports it instead.
+    public static void Adopt(ILogSink? log = null)
     {
         lock (Gate)
         {
-            var listeners = Trace.Listeners.Cast<TraceListener>().ToArray();
-            var flush = Trace.AutoFlush;
-            // The first call runs the tracer's initializer first; its listeners leave with its file.
-            GeneralTracer.SetTracingEnabled(false);
-            GeneralTracer.Dispose();
+            if (_adopted || _unavailable) return;
+            TraceListener[] listeners;
+            bool flush;
+            try
+            {
+                listeners = Trace.Listeners.Cast<TraceListener>().ToArray();
+                flush = Trace.AutoFlush;
+                // The first call runs the tracer's initializer first; its listeners leave with its file.
+                GeneralTracer.SetTracingEnabled(false);
+                GeneralTracer.Dispose();
+            }
+            catch (Exception e) when (e is TypeInitializationException or UnauthorizedAccessException or IOException)
+            {
+                _unavailable = true;
+                log?.Write($"Drivelution tracer unavailable: {e.InnerException?.Message ?? e.Message}");
+                return;
+            }
+            // Both the failed initializer and Dispose() leave the process-wide collection cleared.
             Trace.Listeners.AddRange(listeners);
             Trace.AutoFlush = flush;
+            _adopted = true;
         }
+    }
+
+    public static bool Available
+    {
+        get { lock (Gate) return _adopted; }
     }
 
     public static IDisposable Attach(ILogSink sink)
     {
-        lock (Gate) GeneralTracer.SetExternalLogger(new Relay(sink));
+        Adopt(sink);
+        lock (Gate)
+        {
+            if (_adopted) GeneralTracer.SetExternalLogger(new Relay(sink));
+        }
         return new Detach();
     }
 
     private sealed class Detach : IDisposable
     {
-        public void Dispose() => GeneralTracer.SetExternalLogger(null);
+        public void Dispose()
+        {
+            lock (Gate) if (_adopted) GeneralTracer.SetExternalLogger(null);
+        }
     }
 
     private sealed partial class Relay(ILogSink sink) : ILogger

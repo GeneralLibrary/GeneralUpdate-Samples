@@ -294,5 +294,6 @@
   "drivelution.batch.update": "BatchUpdateAsync",
   "drivelution.batch.retention": "List and purge backups",
   "drivelution.batch.summary": "BatchUpdateResult",
-  "drivelution.batch.parallel": "Parallel · MaxDegreeOfParallelism = 2"
+  "drivelution.batch.parallel": "Parallel · MaxDegreeOfParallelism = 2",
+  "drivelution.shared.log-denied": "Drivelution could not create its trace log in the application directory. Run the app from a writable folder."
 }

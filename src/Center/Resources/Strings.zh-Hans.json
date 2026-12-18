@@ -294,5 +294,6 @@
   "drivelution.batch.update": "BatchUpdateAsync",
   "drivelution.batch.retention": "列出并清理备份",
   "drivelution.batch.summary": "BatchUpdateResult",
-  "drivelution.batch.parallel": "并行 · MaxDegreeOfParallelism = 2"
+  "drivelution.batch.parallel": "并行 · MaxDegreeOfParallelism = 2",
+  "drivelution.shared.log-denied": "Drivelution 无法在应用程序目录创建跟踪日志。请从可写目录运行本应用。"
 }
