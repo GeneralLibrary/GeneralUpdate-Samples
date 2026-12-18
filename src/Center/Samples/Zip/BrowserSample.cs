@@ -5,6 +5,7 @@ using ZipApi = GeneralZip.GeneralZip;
 namespace Center.Samples.Zip;
 
 /// <summary>GeneralZip/docs/ARCHITECTURE.md: path-backed entry streams and guarded extraction.</summary>
+[SampleCode("Zip/BrowserSample.cs")]
 public sealed class BrowserSample() : ZipSample("browser", 4)
 {
     public override async Task ExecuteAsync(SampleContext context)

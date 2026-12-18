@@ -6,6 +6,7 @@ using ServerSample;
 namespace Center.Samples;
 
 /// <summary>Install, activate, update, roll back and remove HelloPlugin. See docs/extension-system.md §§1–9.</summary>
+[SampleCode("Extension/LifecycleSample.cs")]
 public sealed class LifecycleSample : ISample
 {
     public string Id => "lifecycle";

@@ -7,6 +7,7 @@ using GeneralUpdate.Core.Hubs;
 namespace Center.Samples;
 
 /// <summary>Consume one SignalR payload as a download source. See docs/core-execution-flow.md §1.</summary>
+[SampleCode("Core/PushSample.cs")]
 public sealed class PushSample : ISample
 {
     public string Id => "push";

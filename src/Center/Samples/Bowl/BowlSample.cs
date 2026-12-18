@@ -6,12 +6,15 @@ using GeneralUpdate.Bowl;
 namespace Center.Samples.Bowl;
 
 /// <summary>Embedded surveillance, not the supervisor in Bowl/docs/protocol-v1.md.</summary>
+[SampleCode("Bowl/BowlSample.cs")]
 public sealed class NormalSample() : BowlSample("normal", 1);
 
 /// <summary>Explicit restore opt-in; see Bowl/docs/migration.md.</summary>
+[SampleCode("Bowl/BowlSample.cs")]
 public sealed class UpgradeSample() : BowlSample("upgrade", 2);
 
 /// <summary>Compare the actual files produced by Bowl's platform strategy.</summary>
+[SampleCode("Bowl/BowlSample.cs")]
 public sealed class CompareSample() : BowlSample("compare", 3);
 
 public abstract class BowlSample(string id, int order) : ISample

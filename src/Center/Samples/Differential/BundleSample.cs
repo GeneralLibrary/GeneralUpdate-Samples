@@ -4,6 +4,7 @@ using ServerSample;
 namespace Center.Samples;
 
 /// <summary>Pack and extract a GUBUNDLE1 container. See tests/DifferentialTest/Bundle/BundleTests.cs.</summary>
+[SampleCode("Differential/BundleSample.cs")]
 public sealed class BundleSample : ISample
 {
     public string Id => "bundle";

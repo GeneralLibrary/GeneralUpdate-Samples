@@ -6,6 +6,7 @@ using ServerSample;
 namespace Center.Samples;
 
 /// <summary>Restore a real pre-update snapshot after applying v2. See docs/core-execution-flow.md §§3, 13.</summary>
+[SampleCode("Core/BackupSample.cs")]
 public sealed class BackupSample : ISample
 {
     public string Id => "backup";

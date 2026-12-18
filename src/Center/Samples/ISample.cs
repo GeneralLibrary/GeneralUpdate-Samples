@@ -5,7 +5,31 @@ using ServerSample;
 
 namespace Center.Samples;
 
-public enum Category { Core, Differential, Extension, Bowl, Zip }
+public enum Category { Core, Differential, Extension, Bowl, Zip, Drivelution }
+
+// Points the "View code" dialog at the source file embedded alongside the sample.
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
+public sealed class SampleCodeAttribute(string file) : Attribute
+{
+    public string File => file;
+}
+
+public static class SampleSource
+{
+    public static string FileName(ISample sample) =>
+        sample.GetType().GetCustomAttribute<SampleCodeAttribute>()?.File
+        ?? throw new InvalidOperationException($"{sample.GetType().Name} has no {nameof(SampleCodeAttribute)}");
+
+    // Sample files are embedded as Center.Samples.<category>.<file>.
+    public static string Load(ISample sample)
+    {
+        var name = "Center.Samples." + FileName(sample).Replace('/', '.').Replace('\\', '.');
+        using var stream = typeof(ISample).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"Embedded source '{name}' is missing");
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+}
 
 public interface ISample
 {

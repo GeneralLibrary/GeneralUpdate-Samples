@@ -58,7 +58,7 @@
             </Grid>
         </Border>
         <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" Margin="24,16,24,24" RowSpacing="10">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="12">
                 <Button Command="{Binding ShowServerCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Ellipse Classes="dot" Classes.done="{Binding Online}" />
@@ -67,12 +67,16 @@
                         <TextBlock IsVisible="{Binding !Online}" Text="{Binding Text.shell_server_offline^}" />
                     </StackPanel>
                 </Button>
-                <ProgressBar Grid.Column="1" IsVisible="{Binding Busy}" IsIndeterminate="{Binding Busy}" VerticalAlignment="Center" />
-                <icon:Translate Grid.Column="2" Width="18" Height="18" OuterStroke="{DynamicResource SemiColorText1}" />
-                <ComboBox Grid.Column="3" Width="132" SelectedIndex="{Binding Preferences.LanguageIndex, Mode=TwoWay}">
-                    <ComboBoxItem Content="{Binding Text.shell_settings_chinese^}" />
-                    <ComboBoxItem Content="{Binding Text.shell_settings_english^}" />
-                </ComboBox>
+                <Border Grid.Column="1" Width="1" Margin="2,6" Background="{DynamicResource SemiColorBorder}" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <icon:Translate Width="18" Height="18" OuterStroke="{DynamicResource SemiColorText1}" />
+                    <ComboBox Width="132" SelectedIndex="{Binding Preferences.LanguageIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="{Binding Text.shell_settings_chinese^}" />
+                        <ComboBoxItem Content="{Binding Text.shell_settings_english^}" />
+                    </ComboBox>
+                </StackPanel>
+                <ProgressBar Grid.Column="3" IsVisible="{Binding Busy}" IsIndeterminate="{Binding Busy}"
+                             Margin="4,0,0,0" VerticalAlignment="Center" />
             </Grid>
             <TextBlock Grid.Row="1" Classes="error" Text="{Binding Error}" IsVisible="{Binding !!Error}" />
             <ContentControl Grid.Row="2" Content="{Binding Selected}" IsVisible="{Binding IsSample}"
@@ -80,11 +84,19 @@
                 <ContentControl.ContentTemplate>
                     <DataTemplate x:DataType="vm:SamplePage">
                         <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                             <StackPanel Spacing="6">
                                 <TextBlock Classes="caption" Text="{Binding VersionLabel}" />
                                 <TextBlock Classes="title" Text="{Binding Title^}" />
                                 <TextBlock Classes="muted" Text="{Binding Description^}" />
                             </StackPanel>
+                            <Button Grid.Column="1" VerticalAlignment="Top" Click="ShowSampleCode">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <icon:SourceCode Width="15" Height="15" OuterStroke="{DynamicResource SemiColorText1}" />
+                                    <TextBlock Text="{Binding Text.shell_sample_code^}" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
                             <Border Grid.Row="1" Classes="panel">
                                 <StackPanel Spacing="12">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">

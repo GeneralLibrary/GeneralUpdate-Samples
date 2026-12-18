@@ -4,6 +4,7 @@ using GeneralUpdate.Core.Configuration;
 namespace Center.Samples;
 
 /// <summary>Observe silent background polling and deferred installation. See docs/core-execution-flow.md §11.</summary>
+[SampleCode("Core/SilentSample.cs")]
 public sealed class SilentSample : ISample
 {
     public string Id => "silent";

@@ -5,6 +5,7 @@ using GeneralUpdate.Core.Download.Models;
 namespace Center.Samples;
 
 /// <summary>Full in-place package, SHA256 and reports. See docs/core-execution-flow.md §§3–6.</summary>
+[SampleCode("Core/StandardUpdateSample.cs")]
 public sealed class StandardUpdateSample : ISample
 {
     public string Id => "standard-update";

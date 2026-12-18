@@ -5,6 +5,7 @@ using GeneralUpdate.Core.Download.Sources;
 namespace Center.Samples;
 
 /// <summary>Read PascalCase OSS records and fetch newer archives. See docs/core-execution-flow.md §1.</summary>
+[SampleCode("Core/OssSample.cs")]
 public sealed class OssSample : ISample
 {
     public string Id => "oss";

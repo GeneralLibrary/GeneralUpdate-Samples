@@ -6,6 +6,7 @@ using ZipApi = GeneralZip.GeneralZip;
 namespace Center.Samples.Zip;
 
 /// <summary>GeneralZip/samples/GeneralZip.Samples: use the path facade for all three stages.</summary>
+[SampleCode("Zip/FlowSample.cs")]
 public sealed class FlowSample() : ZipSample("flow", 1)
 {
     public override async Task ExecuteAsync(SampleContext context)
@@ -51,6 +52,7 @@ public sealed class FlowSample() : ZipSample("flow", 1)
 }
 
 /// <summary>Measure the same mixed file with each writable format; see GeneralZip/docs/BENCHMARKS.md.</summary>
+[SampleCode("Zip/FlowSample.cs")]
 public sealed class MatrixSample() : ZipSample("matrix", 2)
 {
     public override async Task ExecuteAsync(SampleContext context)

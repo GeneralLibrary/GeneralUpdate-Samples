@@ -4,6 +4,7 @@ using ServerSample;
 namespace Center.Samples;
 
 /// <summary>Follow download and install phases through host events. See docs/extension-system.md §2.</summary>
+[SampleCode("Extension/ExtensionEventsSample.cs")]
 public sealed class ExtensionEventsSample : ISample
 {
     public string Id => "events";

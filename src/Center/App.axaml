@@ -2,11 +2,14 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:semi="https://irihi.tech/semi"
              xmlns:bowl="using:Center.Samples.Bowl"
+             xmlns:driver="using:Center.Samples.Drivelution"
              xmlns:zip="using:Center.Samples.Zip"
              x:Class="Center.App">
     <Application.DataTemplates>
         <DataTemplate DataType="bowl:BowlOptions"><bowl:BowlForm /></DataTemplate>
         <DataTemplate DataType="bowl:BowlOutput"><bowl:BowlPanel /></DataTemplate>
+        <DataTemplate DataType="driver:DriverOptions"><driver:DriverForm /></DataTemplate>
+        <DataTemplate DataType="driver:DriverOutput"><driver:DriverPanel /></DataTemplate>
         <DataTemplate DataType="zip:ZipSample"><zip:ZipForm /></DataTemplate>
         <DataTemplate DataType="zip:ZipOutput"><zip:ZipPanel /></DataTemplate>
     </Application.DataTemplates>

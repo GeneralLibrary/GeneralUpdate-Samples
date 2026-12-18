@@ -5,6 +5,7 @@ using ServerSample;
 namespace Center.Samples;
 
 /// <summary>Read the BSDIFF header and integrity footer. See tests/DifferentialTest/Differ/PatchMetadataTests.cs.</summary>
+[SampleCode("Differential/MetadataSample.cs")]
 public sealed class MetadataSample : ISample
 {
     public string Id => "metadata";

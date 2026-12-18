@@ -7,6 +7,7 @@ using ServerSample;
 namespace Center.Samples;
 
 /// <summary>Apply a directory delta with per-file progress. See tests/DifferentialTest/Pipeline/DiffPipelineTests.cs.</summary>
+[SampleCode("Differential/DirectorySample.cs")]
 public sealed class DirectorySample : ISample
 {
     public string Id => "directory";

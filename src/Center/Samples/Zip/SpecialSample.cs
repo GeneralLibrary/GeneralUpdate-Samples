@@ -5,6 +5,7 @@ using ZipApi = GeneralZip.GeneralZip;
 namespace Center.Samples.Zip;
 
 /// <summary>Format-specific behavior, see GeneralZip/README.en.md.</summary>
+[SampleCode("Zip/SpecialSample.cs")]
 public sealed class SpecialSample() : ZipSample("special", 6)
 {
     public override async Task ExecuteAsync(SampleContext context)

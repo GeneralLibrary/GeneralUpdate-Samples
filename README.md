@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README_zh.md) · [GeneralUpdate](https://github.com/GeneralLibrary/GeneralUpdate) · [Documentation](https://www.justerzhu.cn/)
 
-Explore **22 runnable samples** in one Avalonia desktop app. Each page calls the library directly and shows the current step, a copyable timestamped log, progress and throughput.
+Explore **27 runnable samples** in one Avalonia desktop app. Each page calls the library directly and shows the current step, a copyable timestamped log, progress and throughput.
 
 ## Quick start
 
@@ -29,6 +29,7 @@ Switch English/Chinese in the top bar or **Settings**. System, light and dark th
 | [Extension](src/Center/Samples/Extension) | Plugin lifecycle and event stream | [Extension system](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/extension-system.md) |
 | [Bowl](src/Center/Samples/Bowl) | Normal monitoring, Upgrade with restore, dump size comparison | [Bowl](https://github.com/GeneralLibrary/Bowl) |
 | [GeneralZip](src/Center/Samples/Zip) | Round trip, format comparison, encryption, safe browsing, maintenance, special formats | [GeneralZip](https://github.com/GeneralLibrary/GeneralZip) |
+| [Drivelution](src/Center/Samples/Drivelution) | Driver inventory, package validation, mirror resume, the full update pipeline, batch update and retention | [Drivelution guide](website/docs/doc/GeneralUpdate.Drivelution.md) |
 
 The [standard sample](src/Center/Samples/Core/StandardUpdateSample.cs) calls `SetSource` and `LaunchAsync` as a Client. `?inPlace` selects Core's **Upgrade-only** scenario. This applies a real full package to a disposable v1 directory and advances `upgradeClientVersion`, without exiting or replacing the desktop process. Resume deliberately interrupts the first response halfway; compare `Range: bytes=…` / `206` with the full retry when disabled. Silent mode polls immediately and stops once staged, detaching the exit handler instead of launching an updater.
 
@@ -54,15 +55,27 @@ The status strip uses `NativeCoreLoader.TryLoad()` and registry capabilities. IS
 
 `GeneralZipVersion` defaults to NuGet 1.0.0, matching Core’s dependency. `UseLocalGeneralUpdate=true` also switches to `D:\GitHub\GeneralZip` (override `-p:GeneralZipRoot=<checkout>`). The app resolves the local project instead of loading two versions; the development checkout is 2.0.0. Source mode copies available runtime binaries from that checkout.
 
+## Drivelution drivers
+
+Five pages cover GeneralUpdate.Drivelution on Windows and Linux. **Inventory** reads the platform and enumerates installed drivers — `pnputil /enum-drivers` on Windows, `lsmod` plus `modinfo` on Linux — and is strictly read-only. **Validate** parses the generated package through `GetDriversFromDirectoryAsync` (the INF on Windows, the `.deb` through `dpkg-deb` on Linux), then runs the SHA256, signer trust and OS/architecture gates of `ValidateAsync` and a dry run through the real pipeline; the switch damages the copied package first to show rejection. The placeholder catalog is not signed, so the signer gate rejects the intact package on purpose.
+
+**Download** drives `HttpNetworkDownloader`: the embedded server cuts the primary transfer halfway, the request moves to the mirror and resumes with HTTP `Range` / `206`, and the file is accepted only after its published SHA256 matches. The switch publishes the previous release's hash instead, so the mirror completes the transfer and the file is still rejected and deleted. The server is addressed as `localhost` because the downloader refuses literal loopback IPs.
+
+**Pipeline** runs the genuine platform updater (`WindowsGeneralDrivelution` or `LinuxGeneralDrivelution`) with its real validator, backup, retry and rollback classes, but every `pnputil`/`dpkg` call goes to a scripted `ICommandRunner` that records the exact arguments and answers from an in-memory driver store. Nothing on the machine is installed, exported, deleted or restarted. Scenarios end in different `UpdateStatus` values: fresh install, dry run, restart required (`pnputil` exit 3010 answered through `RestartPromptCallback`), incremental upgrade followed by an explicit `RollbackAsync`, an already-installed skip, a connected device reporting problem code 10 with automatic rollback, an install command denied after retries, and a timeout. The store, export and 3010 scenarios exist on Windows only; Linux rehearses install, dry run, denied (`dpkg -i`, `apt-get -f install`, rollback through `dpkg -r`) and timeout.
+
+**Batch** runs three generated packages through `BatchUpdateAsync`, ordered by `Metadata["Priority"]` regardless of input order or completion order; the switch sets `MaxDegreeOfParallelism = 2`. The lowest-priority package fails (a device problem on Windows, `dpkg -i` exit 1 on Linux) and rolls back while the other two succeed. `ListBackupsAsync`, `BackupManifestStore.Pin` and `PurgeBackupsAsync` then demonstrate retention: a pinned backup survives the purge of everything but the newest.
+
+The driver fixtures are generated, never real drivers: an INF plus placeholder `.cat`/`.sys` bytes on Windows, and the smallest valid `.deb` (an `ar` archive holding `debian-binary`, `control.tar.gz` and `data.tar.gz`) on Linux. The library tracer replaces the process-wide `Trace.Listeners` on its first use; the sample catalog adopts it once at startup, silences its file and console listeners, and relays each run's messages into the page log.
+
 ## Embedded protocol
 
-[SampleServer](src/Server/SampleServer.cs) is the only server. [DemoAssets](src/Server/DemoAssets.cs) builds the two application ZIPs, patch, plugin versions and OSS manifest from `src/content_client` and the build output. Unknown JSON properties are ignored; omitted request properties use defaults.
+[SampleServer](src/Server/SampleServer.cs) is the only server. [DemoAssets](src/Server/DemoAssets.cs) builds the two application ZIPs, patch, plugin versions, driver packages and OSS manifest from `src/content_client` and the build output. Unknown JSON properties are ignored; omitted request properties use defaults.
 
 | Method and path | Contract |
 | --- | --- |
 | `POST /Upgrade/Verification` | `{version, appType, appKey, platform, productId}` → `{code:200, body:VersionEntry[]}` |
 | `POST /Upgrade/Report` | `{recordId, status, type}` → `{code:200, body:true}` |
-| `GET /File/Download/{hash}` | SHA256 lookup, HTTP Range |
+| `GET /File/Download/{hash}/{name?}` | SHA256 lookup, HTTP Range; the optional last segment names the download |
 | `GET` or `POST /Extension/Query` | `ExtensionQueryDTO` → `HttpResponseDTO<PagedResultDTO<ExtensionDTO>>` |
 | `GET /Extension/Download/{id}` | Latest plugin ZIP, or `HelloPlugin@1.0.0` for the previous release |
 | `/UpgradeHub` | SignalR `ReceiveMessage` with a serialized `PushPayload` |
@@ -85,7 +98,7 @@ dotnet run -p:UseLocalGeneralUpdate=true
 
 The root project launches the desktop and keeps central package management disabled. [src/Directory.Packages.props](src/Directory.Packages.props) owns all sample versions. Default `PackageReference` restore uses `src/feed` for an Apache-2.0 **development snapshot**, not a public 11.0 release: nuget.org 10.5.0 lacks the required loader and APIs. No local GeneralUpdate checkout is needed.
 
-The optional switch uses `D:\GitHub\GeneralUpdate` via `ProjectReference`; override with `-p:GeneralUpdateRoot=<checkout>`. The development tree also targets .NET 11, so its restore may require the .NET 11 SDK. Before changing `GeneralUpdateVersion`, diff `VersionEntry`, `OssVersionRecord`, `PushPayload` and `ExtensionDTO` against [Protocol.cs](src/Server/Protocol.cs), then run the tests. The runtime gate uses the actual assembly version; Differential is 10.6.0 in this snapshot.
+The optional switch uses `D:\GitHub\GeneralUpdate` via `ProjectReference`; override with `-p:GeneralUpdateRoot=<checkout>`. The development tree also targets .NET 11, so its restore may require the .NET 11 SDK. Before changing `GeneralUpdateVersion`, diff `VersionEntry`, `OssVersionRecord`, `PushPayload` and `ExtensionDTO` against [Protocol.cs](src/Server/Protocol.cs), then run the tests. The runtime gate uses the actual assembly version; Differential is 10.6.0 and Drivelution is 10.5.0 in this snapshot.
 
 The snapshot adds [`SilentPollOrchestrator.Completion`](src/feed/silent-completion.patch) to upstream commit [`7c0e133`](https://github.com/GeneralLibrary/GeneralUpdate/commit/7c0e133d0ae47488e272b731e8c5181000552363). `Stop()` cancels scheduling but does not wait for the current cycle. The demo awaits completion before the shell resets shared listeners. Source mode uses Git to apply the same patch to a build copy under `obj`, not the original source. Remove the patch and [build target](src/feed/SilentCompletion.targets) when upstream provides the API.
 
@@ -94,7 +107,7 @@ To reproduce the feed, run this PowerShell in a disposable checkout of that comm
 ```powershell
 git apply --ignore-space-change "$feed\silent-completion.patch"
 if ($LASTEXITCODE) { throw 'Core patch failed' }
-foreach ($lib in 'Differential','Core','Extension','Extension.Loader') {
+foreach ($lib in 'Differential','Core','Extension','Extension.Loader','Drivelution') {
     $tfm = @()
     if ($lib -in 'Core','Differential') { $tfm += '-p:TargetFrameworks=net10.0' }
     dotnet pack "src\GeneralUpdate.$lib" -c Release -o $feed @tfm `

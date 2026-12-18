@@ -4,6 +4,7 @@ using GeneralUpdate.Core.Configuration;
 namespace Center.Samples;
 
 /// <summary>Retry a truncated HTTP response with or without Range. See docs/core-execution-flow.md §5.</summary>
+[SampleCode("Core/ResumeSample.cs")]
 public sealed class ResumeSample : ISample
 {
     public string Id => "resume";

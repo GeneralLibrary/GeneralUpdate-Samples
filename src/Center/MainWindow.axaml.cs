@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Center.Samples;
 using Center.ViewModels;
 using Ursa.Controls;
 
@@ -29,6 +31,14 @@ public sealed partial class MainWindow : UrsaWindow
         catch (Exception e) { shell.ServerLog.Write(e.Message); }
         _disposed = true;
         Close();
+    }
+
+    private async void ShowSampleCode(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: SamplePage page } control) return;
+        if (TopLevel.GetTopLevel(control) is not Window owner) return;
+        var dialog = new CodeDialog(SampleSource.FileName(page.Sample), SampleSource.Load(page.Sample));
+        await dialog.ShowDialog<bool?>(owner);
     }
 
     private void FollowTimeline(object? sender, ScrollChangedEventArgs e)

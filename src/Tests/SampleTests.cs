@@ -9,17 +9,20 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Center;
 using Center.Samples;
 using Center.Samples.Bowl;
+using Center.Samples.Drivelution;
 using Center.Samples.Zip;
 using Center.ViewModels;
 using GeneralUpdate.Bowl;
 using GeneralUpdate.Core.Configuration;
 using GeneralUpdate.Core.Event;
+using GeneralUpdate.Drivelution.Abstractions.Models;
 using ServerSample;
 using Xunit;
 using Xunit.Abstractions;
@@ -31,6 +34,18 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
     void ILogSink.Write(string message) => output.WriteLine(message);
 
     public static IEnumerable<object[]> Samples => SampleCatalog.Discover().Select(s => new object[] { s.Key });
+
+    [Fact]
+    public void EverySampleShipsItsSource()
+    {
+        foreach (var sample in SampleCatalog.Discover())
+        {
+            var file = SampleSource.FileName(sample);
+            Assert.EndsWith(".cs", file);
+            var code = SampleSource.Load(sample);
+            Assert.Contains($"class {sample.GetType().Name}", code);
+        }
+    }
 
     [Theory]
     [MemberData(nameof(Samples))]
@@ -52,7 +67,7 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
             if (sample.RequiresServer) await server.StartAsync(assets, timeout.Token);
             var context = new SampleContext(this, new InlineProgress<SampleStep>(s => { steps.Enqueue(s); output.WriteLine(s.ToString()); }),
                 server.Address ?? "", assets, root, timeout.Token, sample.DefaultParameter, true, server.Reports);
-            if (sample is BowlSample { Output.Tools.Unsupported: true })
+            if (sample is BowlSample { Output.Tools.Unsupported: true } or DrivelutionSample { Output.Environment.Supported: false })
             {
                 await Assert.ThrowsAsync<PlatformNotSupportedException>(() => sample.ExecuteAsync(context));
                 return;
@@ -147,6 +162,49 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                     Assert.Contains(steps, step => step.Key == "bowl.upgrade.callback" && step.Highlight);
                     Assert.Equal(bowl is UpgradeSample, result.Restored);
                     if (result.Restored) Assert.Equal(assets.V1.Version, row.Files.Single(f => f.Name == "restored.txt").Preview);
+                }
+            }
+            if (sample is DrivelutionSample { Output.Environment.Supported: true } driver)
+            {
+                var windows = OperatingSystem.IsWindows();
+                switch (sample)
+                {
+                    // lsmod need not exist on a Linux runner; the Windows driver store is never empty.
+                    case InventorySample inventory:
+                        Assert.Equal(windows ? "Windows" : "Linux", inventory.Output.Environment.Platform);
+                        Assert.All(inventory.Output.Drivers, row => Assert.False(string.IsNullOrEmpty(row.Identity)));
+                        if (windows) Assert.NotEmpty(inventory.Output.Drivers);
+                        break;
+                    // The switch damaged the copy after its hash was published.
+                    case ValidateSample validate:
+                        Assert.Equal([false, false, false, false, false], validate.Output.Verdicts.Select(v => v.Passed));
+                        break;
+                    // The switch published a stale hash: the mirror's file is rejected and removed.
+                    case DownloadSample download:
+                        Assert.Equal(Language.Read("drivelution.download.mismatch"), download.Output.Notice);
+                        Assert.Empty(Directory.GetFileSystemEntries(Path.Combine(root, "downloads")));
+                        Assert.Contains(requests, r => r.Contains("/File/Download/") && r.Contains("bytes=") && r.EndsWith("206"));
+                        break;
+                    case PipelineSample { Output.Result.Result: var updated } pipeline:
+                        Assert.Equal(UpdateStatus.Succeeded, updated.Status);
+                        Assert.Equal(assets.DriverV2.Version, updated.InstalledVersion);
+                        Assert.Equal(BackupManifest.SourcePackage, pipeline.Output.Backup!.Manifest.Source);
+                        // INF, catalog and binary on Windows; the self-contained package on Linux.
+                        Assert.Equal(windows ? 3 : 1, pipeline.Output.Backup.Files.Length);
+                        Assert.Contains(pipeline.Output.Commands, c => c.Text.Contains(windows ? "/add-driver " : "dpkg -i "));
+                        Assert.All(pipeline.Output.Commands, c => Assert.True(c.Succeeded, c.Text));
+                        break;
+                    case BatchSample { Output.Batch.Result: var batch }:
+                        // Parallel: results still arrive by priority, not by completion or input order.
+                        Assert.Equal(["generalupdatedemonetcard", "generalupdatedemosensor", "generalupdatedemocamera"],
+                            batch.Results.Select(r => r.DriverInfo.Name));
+                        Assert.Equal((false, 2, 1), (batch.AllSucceeded, batch.SucceededCount, batch.FailedCount));
+                        var camera = batch.Results.Single(r => r.DriverInfo.Name == "generalupdatedemocamera").Result!;
+                        Assert.True(camera.RolledBack);
+                        // Windows verifies the device and rolls back; Linux's package manager refuses the package.
+                        Assert.Equal(windows ? UpdateStatus.RolledBack : UpdateStatus.Failed, camera.Status);
+                        Assert.StartsWith("3 backups · PurgeBackupsAsync(keep = 1) deleted 1 · 2 left · pinned ", driver.Output.Retention);
+                        break;
                 }
             }
             if (key == "core.standard-update")
@@ -292,6 +350,27 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
         public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new());
     }
 
+    private static void AssertVisible(Control panel, string text) =>
+        Assert.Contains(panel.GetVisualDescendants().OfType<TextBlock>(), b => b.IsEffectivelyVisible && b.Text == text);
+
+    // Opens the shared code viewer from the page header and closes it with the chosen dialog button.
+    private static async Task ShowCodeDialog(MainWindow window, string button,
+        CancellationToken token, string expected)
+    {
+        var open = window.GetVisualDescendants().OfType<Button>().Single(b =>
+            b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == Language.Read("shell.sample.code")));
+        open.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        CodeDialog? dialog;
+        while ((dialog = window.OwnedWindows.OfType<CodeDialog>().SingleOrDefault()) == null)
+            await Task.Delay(10, token);
+        await Dispatcher.UIThread.InvokeAsync(window.UpdateLayout, DispatcherPriority.Background);
+        var code = dialog!.GetVisualDescendants().OfType<TextBox>().Single();
+        Assert.Contains(expected, code.Text);
+        dialog!.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == button)
+            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        while (window.OwnedWindows.OfType<CodeDialog>().Any()) await Task.Delay(10, token);
+    }
+
     [Fact]
     public async Task DesktopWorkflow()
     {
@@ -316,6 +395,8 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                 Assert.Contains("/Upgrade/Report", page.Log.Text);
                 Assert.Contains(page.Timeline, item => item.Key == "core.standard-update.report" && item.Done);
                 Assert.Equal(100, page.Percent);
+                await ShowCodeDialog(window, Language.Read("shell.code.cancel"), timeout.Token, "class StandardUpdateSample");
+                await ShowCodeDialog(window, Language.Read("shell.code.copy"), timeout.Token, "class StandardUpdateSample");
                 await shell.ToggleServerCommand.ExecuteAsync(null);
                 Assert.True(shell.MissingServer);
                 Assert.False(run.IsEffectivelyEnabled);
@@ -443,6 +524,55 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                         Assert.Empty(window.OwnedWindows);
                         Assert.Equal("shell.sample.cancelled", zipPage.Timeline.Last().Key);
                     }
+                }
+                var driverPage = shell.Groups.SelectMany(g => g.Pages).Single(p => p.Sample is PipelineSample);
+                shell.Open(driverPage);
+                window.UpdateLayout();
+                var pipeline = (PipelineSample)driverPage.Sample;
+                Assert.True(shell.CanRun);
+                var driverForm = window.GetVisualDescendants().OfType<DriverForm>().Single();
+                var driverPanel = window.GetVisualDescendants().OfType<DriverPanel>().Single();
+                Assert.True(driverForm.IsEffectivelyVisible);
+                Assert.True(driverPanel.IsEffectivelyVisible);
+                var scenarios = driverForm.GetVisualDescendants().OfType<ComboBox>().Single();
+                Assert.Equal(pipeline.Options.Choices, scenarios.ItemsSource!);
+                var supported = pipeline.Output.Environment.Supported;
+                foreach (var language in new[] { 0, 1 })
+                {
+                    shell.Preferences.LanguageIndex = language;
+                    shell.Preferences.ThemeIndex = language + 1;
+                    window.UpdateLayout();
+                    Assert.Contains(driverForm.GetVisualDescendants().OfType<TextBlock>(), b => b.IsEffectivelyVisible &&
+                        b.Text == Language.Read($"drivelution.pipeline.case.{pipeline.Options.Scenario.Id}.info"));
+                    Assert.Equal(!supported, driverPanel.GetVisualDescendants().OfType<TextBlock>().Any(b => b.IsEffectivelyVisible &&
+                        b.Text == Language.Read("drivelution.shared.unsupported")));
+                }
+                if (supported)
+                {
+                    await shell.RunCommand.ExecuteAsync(null);
+                    await Dispatcher.UIThread.InvokeAsync(window.UpdateLayout, DispatcherPriority.Background);
+                    Assert.True(driverPage.Timeline.Last().Key == "shell.sample.complete", driverPage.Log.Text);
+                    Assert.Contains(driverPage.Timeline, t => t.Key == "drivelution.pipeline.step" && t.Detail == "Install");
+                    var windows = OperatingSystem.IsWindows();
+                    AssertVisible(driverPanel, "Succeeded");
+                    foreach (var key in new[] { "drivelution.shared.simulated", "drivelution.shared.commands", "drivelution.shared.backup", "drivelution.shared.steplogs" })
+                        AssertVisible(driverPanel, Language.Read(key));
+                    // The page lists the arguments the library built for the install command.
+                    Assert.Contains(driverPanel.GetVisualDescendants().OfType<SelectableTextBlock>(), b => b.IsEffectivelyVisible &&
+                        b.Text == pipeline.Output.Commands.Single(c => c.Text.Contains(windows ? "/add-driver " : "dpkg -i ")).Text);
+                    // The scenario box drives the sample: the dry run reports another status and records nothing.
+                    scenarios.SelectedItem = pipeline.Options.Choices.Single(s => s.Id == DriverScenario.DryRun);
+                    window.UpdateLayout();
+                    Assert.Equal(DriverScenario.DryRun, pipeline.Options.Scenario.Id);
+                    await shell.RunCommand.ExecuteAsync(null);
+                    await Dispatcher.UIThread.InvokeAsync(window.UpdateLayout, DispatcherPriority.Background);
+                    Assert.True(driverPage.Timeline.Last().Key == "shell.sample.complete", driverPage.Log.Text);
+                    Assert.Equal(UpdateStatus.DryRunCompleted, pipeline.Output.Result!.Result.Status);
+                    Assert.Empty(pipeline.Output.Commands);
+                    Assert.Null(pipeline.Output.Backup);
+                    AssertVisible(driverPanel, "DryRunCompleted");
+                    Assert.DoesNotContain(driverPanel.GetVisualDescendants().OfType<TextBlock>(), b => b.IsEffectivelyVisible &&
+                        b.Text == Language.Read("drivelution.shared.commands"));
                 }
                 shell.Open(shell.Groups.SelectMany(g => g.Pages).First(p => !p.Sample.RequiresServer));
                 Assert.True(shell.CanRun);

@@ -5,6 +5,7 @@ using ZipApi = GeneralZip.GeneralZip;
 namespace Center.Samples.Zip;
 
 /// <summary>ZIP encryption and 7z header protection. See GeneralZip/docs/CRYPTO-SPEC.md.</summary>
+[SampleCode("Zip/EncryptionSample.cs")]
 public sealed class EncryptionSample() : ZipSample("encryption", 3)
 {
     public Func<int, CancellationToken, string?>? AskPassword { get; set; }

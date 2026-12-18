@@ -1,0 +1,143 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:driver="using:Center.Samples.Drivelution"
+             xmlns:models="using:GeneralUpdate.Drivelution.Abstractions.Models"
+             x:Class="Center.Samples.Drivelution.DriverPanel" x:DataType="driver:DriverOutput">
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="driver:DriverResult">
+            <StackPanel Spacing="5">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <TextBlock Classes="heading" Text="{Binding $parent[UserControl].((driver:DriverOutput)DataContext).Text.drivelution_pipeline_result^}" />
+                    <TextBlock Grid.Column="1" Classes.active="{Binding Highlight}" Classes.error="{Binding Failed}" Text="{Binding Status}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="2" Classes="caption" VerticalAlignment="Center" Text="{Binding Duration}" />
+                </Grid>
+                <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+                <TextBlock IsVisible="{Binding !!Versions}" Text="{Binding Versions}" />
+                <TextBlock Classes="error" IsVisible="{Binding !!Error}" Text="{Binding Error}" TextWrapping="Wrap" />
+                <Expander Header="{Binding $parent[UserControl].((driver:DriverOutput)DataContext).Text.drivelution_shared_steplogs^}"
+                          HorizontalAlignment="Stretch">
+                    <ItemsControl ItemsSource="{Binding StepLogs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <SelectableTextBlock FontFamily="Cascadia Mono,Consolas,monospace" FontSize="{DynamicResource SemiFontSizeSmall}"
+                                                     Text="{Binding}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Expander>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="driver:DriverBackup">
+            <Expander Header="{Binding $parent[UserControl].((driver:DriverOutput)DataContext).Text.drivelution_shared_backup^}"
+                      HorizontalAlignment="Stretch">
+                <StackPanel Spacing="5">
+                    <TextBlock Text="{Binding Heading}" />
+                    <SelectableTextBlock Classes="caption" Text="{Binding Location}" TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Files}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:BackupFileEntry">
+                                <StackPanel Spacing="2" Margin="0,3">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                        <SelectableTextBlock FontFamily="Cascadia Mono,Consolas,monospace" FontSize="{DynamicResource SemiFontSizeSmall}"
+                                                             Text="{Binding RelativePath}" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center" Text="{Binding Size, StringFormat={}{0:N0} B}" />
+                                    </Grid>
+                                    <SelectableTextBlock Classes="caption" FontFamily="Cascadia Mono,Consolas,monospace" Text="{Binding Sha256}"
+                                                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Sha256}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+        </DataTemplate>
+        <DataTemplate DataType="driver:DriverBatch">
+            <StackPanel Spacing="5">
+                <TextBlock Classes="heading" Text="{Binding $parent[UserControl].((driver:DriverOutput)DataContext).Text.drivelution_batch_summary^}" />
+                <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="driver:DriverBatchRow">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Margin="0,3">
+                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center" Text="{Binding Order}" />
+                                <TextBlock Grid.Column="2" Classes.error="{Binding Failed}" Text="{Binding Status}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="10" Margin="0,8,10,6">
+            <Border Padding="8,5" CornerRadius="5" Background="{DynamicResource SemiColorFill0}">
+                <WrapPanel>
+                    <TextBlock FontWeight="SemiBold" Text="{Binding Environment.Platform}" Margin="0,0,10,0" />
+                    <TextBlock Text="{Binding Environment.System}" Margin="0,0,10,0" />
+                    <TextBlock Text="{Binding Environment.Architecture}" Margin="0,0,10,0" />
+                    <TextBlock Text="{Binding Environment.Rights^}" IsVisible="{Binding Environment.Supported}" />
+                </WrapPanel>
+            </Border>
+            <TextBlock Classes="error" IsVisible="{Binding !Environment.Supported}" TextWrapping="Wrap" Text="{Binding Text.drivelution_shared_unsupported^}" />
+            <Border IsVisible="{Binding Simulated}" Padding="10,7" CornerRadius="5" BorderThickness="4,0,0,0"
+                    BorderBrush="{DynamicResource SemiColorWarning}" Background="{DynamicResource SemiColorWarningLight}">
+                <TextBlock TextWrapping="Wrap" Text="{Binding Text.drivelution_shared_simulated^}" />
+            </Border>
+            <TextBlock Classes="error" IsVisible="{Binding !!Notice}" TextWrapping="Wrap" Text="{Binding Notice}" />
+            <SelectableTextBlock IsVisible="{Binding !!Detail}" TextWrapping="Wrap" Text="{Binding Detail}" />
+            <ItemsControl IsVisible="{Binding !!Verdicts.Length}" ItemsSource="{Binding Verdicts}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="driver:DriverVerdict">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,4">
+                            <Ellipse Classes="dot" Classes.done="{Binding Passed}" Classes.error="{Binding !Passed}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{Binding Title^}" TextWrapping="Wrap" />
+                                <SelectableTextBlock Classes="caption" FontFamily="Cascadia Mono,Consolas,monospace" Text="{Binding Detail}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel IsVisible="{Binding !!Drivers.Length}" Spacing="6">
+                <Grid ColumnDefinitions="*,220" ColumnSpacing="10">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock Classes="heading" Text="{Binding Drivers.Length}" />
+                        <TextBlock Classes="caption" VerticalAlignment="Center" Text="{Binding Text.drivelution_inventory_count^}" />
+                    </StackPanel>
+                    <TextBox Grid.Column="1" Text="{Binding Filter, Mode=TwoWay}" PlaceholderText="{Binding Text.drivelution_inventory_filter^}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding VisibleDrivers}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="driver:DriverRow">
+                            <Border BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="0,0,0,1" Padding="0,5">
+                                <StackPanel Spacing="2">
+                                    <SelectableTextBlock Text="{Binding Identity}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="caption" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+            <ContentControl Content="{Binding Result}" HorizontalContentAlignment="Stretch" />
+            <ContentControl Content="{Binding Backup}" HorizontalContentAlignment="Stretch" />
+            <ContentControl Content="{Binding Batch}" HorizontalContentAlignment="Stretch" />
+            <TextBlock IsVisible="{Binding !!Retention}" TextWrapping="Wrap" Text="{Binding Retention}" />
+            <StackPanel IsVisible="{Binding !!Commands.Length}" Spacing="5">
+                <TextBlock Classes="heading" Text="{Binding Text.drivelution_shared_commands^}" />
+                <ItemsControl ItemsSource="{Binding Commands}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="driver:DriverCommand">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,2">
+                                <SelectableTextBlock FontFamily="Cascadia Mono,Consolas,monospace" FontSize="{DynamicResource SemiFontSizeSmall}"
+                                                     Text="{Binding Text}" TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="1" Classes="caption" Classes.error="{Binding !Succeeded}" VerticalAlignment="Center" Text="{Binding ExitCode}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

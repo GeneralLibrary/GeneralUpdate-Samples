@@ -5,6 +5,7 @@ using ServerSample;
 namespace Center.Samples;
 
 /// <summary>Round-trip one file and compare SHA256. See tests/DifferentialTest/Differ/BsdiffDifferTests.cs.</summary>
+[SampleCode("Differential/BinarySample.cs")]
 public sealed class BinarySample : ISample
 {
     public string Id => "binary";

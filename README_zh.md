@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README_zh.md) · [GeneralUpdate 主仓库](https://github.com/GeneralLibrary/GeneralUpdate) · [官方文档](https://www.justerzhu.cn/)
 
-一个 Avalonia 桌面应用，包含 **22 个可直接运行的示例**。每页直接调用库的公开 API，并显示步骤时间线、可复制的时间戳日志、百分比和平均速度。
+一个 Avalonia 桌面应用，包含 **27 个可直接运行的示例**。每页直接调用库的公开 API，并显示步骤时间线、可复制的时间戳日志、百分比和平均速度。
 
 ## 快速开始
 
@@ -29,6 +29,7 @@ dotnet run
 | [Extension](src/Center/Samples/Extension) | 插件生命周期、插件事件订阅 | [扩展系统指南](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/extension-system.md) |
 | [Bowl](src/Center/Samples/Bowl) | Normal 模式监控、Upgrade 自动回滚、DumpType 体积对比 | [Bowl 仓库](https://github.com/GeneralLibrary/Bowl) |
 | [GeneralZip](src/Center/Samples/Zip) | 压缩校验解压、格式对比、加密、安全浏览、归档维护、特殊格式 | [GeneralZip 仓库](https://github.com/GeneralLibrary/GeneralZip) |
+| [Drivelution](src/Center/Samples/Drivelution) | 驱动清单、驱动包校验、镜像续传、完整更新流水线、批量更新与备份保留 | [Drivelution 指南](website/docs/doc/GeneralUpdate.Drivelution.md) |
 
 [标准更新示例](src/Center/Samples/Core/StandardUpdateSample.cs) 以 Client 身份调用 `SetSource` 和 `LaunchAsync`。请求的 `?inPlace` 使服务端仅返回 Upgrade 角色的全量包，走 Core 的 **Upgrade-only 原地更新**分支。在 v1 副本中实际应用 v2 并写回 `upgradeClientVersion`，不会退出或替换桌面应用。断点续传会让首次响应在中途断开，可对比开关前后的 `Range: bytes=…` 和 `206`。静默模式立即轮询，暂存完成即解除退出处理，不拉起外部升级程序。
 
@@ -54,15 +55,27 @@ dotnet run
 
 `GeneralZipVersion` 默认使用与 Core 依赖一致的 NuGet 1.0.0。`UseLocalGeneralUpdate=true` 同时切到 `D:\GitHub\GeneralZip`（可用 `-p:GeneralZipRoot=<源码目录>` 覆盖）。应用解析到本地项目（当前开发版 2.0.0），不同时加载两个版本，并复制该源码目录中已有的原生运行库。
 
+## Drivelution 驱动更新
+
+五页覆盖 GeneralUpdate.Drivelution（Windows 与 Linux）。**驱动清单**读取平台信息并枚举已安装驱动——Windows 走 `pnputil /enum-drivers`，Linux 走 `lsmod` 加 `modinfo`——全程只读。**驱动校验**通过 `GetDriversFromDirectoryAsync` 解析生成的驱动包（Windows 解析 INF，Linux 经 `dpkg-deb` 解析 `.deb`），随后运行 `ValidateAsync` 的 SHA256、签名者信任、操作系统与架构三道闸门，并用真实流水线跑一次演练；开关会先损坏副本以展示拒绝。占位 catalog 未签名，因此完整包的签名者闸门也是按设计被拒绝。
+
+**下载与续传**驱动 `HttpNetworkDownloader`：内嵌服务端把首次传输在中途切断，请求转向镜像并以 HTTP `Range` / `206` 续传，文件只有在与发布的 SHA256 一致时才被接受。开关改为发布上一版的哈希，镜像即使传完也会被拒绝并删除文件。服务端地址使用 `localhost`，因为下载器拒绝字面回环 IP。
+
+**更新流水线**运行真正的平台更新器（`WindowsGeneralDrivelution` / `LinuxGeneralDrivelution`），校验、备份、重试、回滚类全部为真实实现，但所有 `pnputil`/`dpkg` 调用都交给脚本化的 `ICommandRunner`：原始参数被逐条记录，应答来自内存中的驱动仓库，本机不会安装、导出、删除任何驱动，也不会重启。各场景对应不同 `UpdateStatus`：全新安装、演练、需要重启（`pnputil` 返回 3010，经 `RestartPromptCallback` 询问宿主）、增量升级后显式 `RollbackAsync`、已是最新而跳过、连接设备报告问题代码 10 后自动回滚、安装命令被拒并重试、超时。仓库/导出/3010 场景仅 Windows 可见；Linux 演练安装、演练、被拒（`dpkg -i` → `apt-get -f install` → `dpkg -r` 回滚）与超时。
+
+**批量更新**用 `BatchUpdateAsync` 跑三个生成的驱动包：无论输入顺序或并行完成顺序如何，都按 `Metadata["Priority"]` 排序；开关将 `MaxDegreeOfParallelism` 设为 2。优先级最低的包失败（Windows 上是设备问题，Linux 上 `dpkg -i` 返回 1）并回滚，另外两个成功。随后 `ListBackupsAsync`、`BackupManifestStore.Pin` 与 `PurgeBackupsAsync` 演示保留策略：被 Pin 的备份不会随清理删除，只保留最新一份时它仍然留存。
+
+驱动素材全部为生成内容而非真实驱动：Windows 是 INF 加占位的 `.cat`/`.sys` 字节，Linux 是最小可用 `.deb`（包含 `debian-binary`、`control.tar.gz`、`data.tar.gz` 的 ar 归档）。库的跟踪器首次使用时会替换进程级 `Trace.Listeners`；示例目录在启动时一次性接管它，关闭其文件与控制台监听，并把每次运行的消息转发到页面日志。
+
 ## 内嵌协议
 
-[SampleServer](src/Server/SampleServer.cs) 是唯一服务端。[DemoAssets](src/Server/DemoAssets.cs) 从 `src/content_client` 和插件编译产物生成两版应用 ZIP、差分补丁、两版插件包和 OSS 清单。请求忽略未知字段，缺失字段采用默认值。
+[SampleServer](src/Server/SampleServer.cs) 是唯一服务端。[DemoAssets](src/Server/DemoAssets.cs) 从 `src/content_client` 和插件编译产物生成两版应用 ZIP、差分补丁、两版插件包、驱动包素材和 OSS 清单。请求忽略未知字段，缺失字段采用默认值。
 
 | 方法与路径 | 契约 |
 | --- | --- |
 | `POST /Upgrade/Verification` | `{version, appType, appKey, platform, productId}` → `{code:200, body:VersionEntry[]}` |
 | `POST /Upgrade/Report` | `{recordId, status, type}` → `{code:200, body:true}` |
-| `GET /File/Download/{hash}` | 按 SHA256 查找，支持 HTTP Range |
+| `GET /File/Download/{hash}/{name?}` | 按 SHA256 查找，支持 HTTP Range；末尾可选段用于命名下载文件 |
 | `GET` 或 `POST /Extension/Query` | `ExtensionQueryDTO` → `HttpResponseDTO<PagedResultDTO<ExtensionDTO>>` |
 | `GET /Extension/Download/{id}` | 默认最新插件 ZIP，也可指定 `HelloPlugin@1.0.0` |
 | `/UpgradeHub` | SignalR 通过 `ReceiveMessage` 推送序列化的 `PushPayload` |
@@ -87,7 +100,7 @@ dotnet run -p:UseLocalGeneralUpdate=true
 
 根项目只负责启动桌面应用，保持 CPM 关闭。所有示例依赖版本集中在 [src/Directory.Packages.props](src/Directory.Packages.props)。公开 NuGet 的 10.5.0 缺少所需加载器和 API，因此默认 `PackageReference` 使用 `src/feed` 随附的 Apache-2.0 **开发快照**，不是公开发布的 11.0 正式版。无需本地主库。快照来自上游提交 [`7c0e133`](https://github.com/GeneralLibrary/GeneralUpdate/commit/7c0e133d0ae47488e272b731e8c5181000552363)，[英文说明](README.md#build-and-upgrade)列出了重打包命令。
 
-本地开发开关默认引用 `D:\GitHub\GeneralUpdate`，可加 `-p:GeneralUpdateRoot=<源码目录>` 覆盖。开发版主库还包含 .NET 11 目标，还原时可能需要 .NET 11 SDK。更新 `GeneralUpdateVersion` 前，先对照 [Protocol.cs](src/Server/Protocol.cs) 比较主库 `VersionEntry`、`OssVersionRecord`、`PushPayload` 和 `ExtensionDTO`，再运行测试。示例最低版本按实际程序集判断，当前快照中的 Differential 为 10.6.0。
+本地开发开关默认引用 `D:\GitHub\GeneralUpdate`，可加 `-p:GeneralUpdateRoot=<源码目录>` 覆盖。开发版主库还包含 .NET 11 目标，还原时可能需要 .NET 11 SDK。更新 `GeneralUpdateVersion` 前，先对照 [Protocol.cs](src/Server/Protocol.cs) 比较主库 `VersionEntry`、`OssVersionRecord`、`PushPayload` 和 `ExtensionDTO`，再运行测试。示例最低版本按实际程序集判断，当前快照中的 Differential 为 10.6.0、Drivelution 为 10.5.0。
 
 快照为上游补充了 [`SilentPollOrchestrator.Completion`](src/feed/silent-completion.patch)。`Stop()` 只停止调度，示例还会等当前轮询和事件分发结束，才允许下一个示例运行。源码模式用 Git 给 `obj` 下的编译副本应用同一补丁，不改动主库源码。上游提供该接口后即可移除补丁和[构建目标](src/feed/SilentCompletion.targets)。
 

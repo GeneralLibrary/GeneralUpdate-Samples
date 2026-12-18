@@ -4,6 +4,7 @@ using ZipApi = GeneralZip.GeneralZip;
 namespace Center.Samples.Zip;
 
 /// <summary>GeneralZip/docs/ARCHITECTURE.md: archive maintenance rewrites the archive.</summary>
+[SampleCode("Zip/MaintenanceSample.cs")]
 public sealed class MaintenanceSample() : ZipSample("maintenance", 5)
 {
     public override async Task ExecuteAsync(SampleContext context)

@@ -4,6 +4,7 @@ using GeneralUpdate.Core.Configuration;
 namespace Center.Samples;
 
 /// <summary>Inspect Core callbacks during a full transfer. See docs/core-execution-flow.md §§3–5.</summary>
+[SampleCode("Core/EventsSample.cs")]
 public sealed class EventsSample : ISample
 {
     public string Id => "events";

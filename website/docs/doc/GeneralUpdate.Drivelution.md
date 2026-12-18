@@ -591,6 +591,6 @@ GeneralTracer.SetTracingEnabled(true);
 
 ## 相关资源
 
-- [驱动更新示例](https://github.com/GeneralLibrary/GeneralUpdate-Samples/tree/main/src/Hub/Samples/ImDiskQuickInstallSample.cs)
+- [示例中心 · Drivelution 五页示例](https://github.com/GeneralLibrary/GeneralUpdate-Samples/tree/main/src/Center/Samples/Drivelution)（驱动清单、驱动包校验、镜像续传、更新流水线、批量更新与备份保留；真实流水线 + 脚本化 ICommandRunner，不改动本机）
 - [GeneralUpdate 仓库](https://github.com/GeneralLibrary/GeneralUpdate)
 - [GeneralUpdate.Drivelution 组件文档](../doc/GeneralUpdate.Drivelution)
