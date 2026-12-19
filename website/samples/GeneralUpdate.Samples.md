@@ -23,7 +23,7 @@ GeneralUpdate-Samples 是一个基于 Avalonia 的跨平台桌面应用（Window
 | 想确认库的边界行为 | 断点续传的 `Range/206`、镜像切换、哈希不一致拒收、驱动更新回滚、崩溃 dump 捕获……这些边角场景都有专门页面可复现 |
 | 不敢在生产环境试危险操作 | Drivelution 页面对 `pnputil`/`dpkg` 做脚本化应答演练，Bowl 只监控自带测试子进程——**所有示例都不会改动你的系统** |
 | 想搭建自己的更新服务端 | 内嵌 [SampleServer](https://github.com/GeneralLibrary/GeneralUpdate-Samples/tree/main/src/Server) 演示了完整的服务端契约（验证、上报、下载、SignalR 推送、OSS 清单），照着实现即可对接 |
-| 要更新的程序不是 .NET 写的（Rust / Go / C++） | Native 分组用 Client + Upgrade 两个进程直接替换它们发布出来的 exe 和 dll，详见[用 Client + Upgrade 更新其他语言的程序](/samples/GeneralUpdate.Samples.Native) |
+| 要更新的程序不是 .NET 写的（Rust / Go / C++） | Native 分组用 Client + Upgrade 两个进程直接替换它们发布出来的 exe 和 dll，详见[跨语言更新](/samples/GeneralUpdate.Samples.Native) |
 
 ## 快速开始
 
@@ -89,7 +89,7 @@ dotnet run
 
 ## 相关资源
 
-- [用 Client + Upgrade 更新其他语言的程序](/samples/GeneralUpdate.Samples.Native)
+- [跨语言更新](/samples/GeneralUpdate.Samples.Native)
 - [GeneralUpdate 组件文档](/docs/doc/Component%20Introduction)
 - [GeneralZip 文档](/zip/doc/GeneralZip)
 - [Bowl 文档](/bowl/doc/Bowl)

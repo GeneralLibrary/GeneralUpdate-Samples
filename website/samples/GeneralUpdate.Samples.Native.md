@@ -2,7 +2,7 @@
 sidebar_position: 13
 ---
 
-# 用 Client + Upgrade 更新其他语言的程序
+# 跨语言更新
 
 ## 这是什么
 

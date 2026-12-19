@@ -23,7 +23,7 @@ Repository: [https://github.com/GeneralLibrary/GeneralUpdate-Samples](https://gi
 | You want to confirm the library's edge-case behavior | Resume with `Range/206`, mirror failover, hash-mismatch rejection, driver update rollback, crash dump capture — dedicated pages reproduce each scenario |
 | You hesitate to try risky operations in production | The Drivelution pages rehearse `pnputil`/`dpkg` through a scripted command runner, and Bowl only monitors its bundled test child — **no sample ever modifies your system** |
 | You need to build your own update server | The embedded [SampleServer](https://github.com/GeneralLibrary/GeneralUpdate-Samples/tree/main/src/Server) demonstrates the full server contract (verification, reporting, download, SignalR push, OSS manifest); implement against it directly |
-| The program to update is not written in .NET (Rust / Go / C++) | The Native group uses the Client + Upgrade processes to replace the exe and dll files it is published as — see [Update programs in other languages with Client + Upgrade](/en/samples/GeneralUpdate.Samples.Native) |
+| The program to update is not written in .NET (Rust / Go / C++) | The Native group uses the Client + Upgrade processes to replace the exe and dll files it is published as — see [Cross-language updates](/en/samples/GeneralUpdate.Samples.Native) |
 
 ## Quick start
 
@@ -89,7 +89,7 @@ Run **Core · Full update** first to understand the main flow; toggle "Verify do
 
 ## See also
 
-- [Update programs in other languages with Client + Upgrade](/en/samples/GeneralUpdate.Samples.Native)
+- [Cross-language updates](/en/samples/GeneralUpdate.Samples.Native)
 - [GeneralUpdate component docs](/en/docs/doc/Component%20Introduction)
 - [GeneralZip docs](/en/zip/doc/GeneralZip)
 - [Bowl docs](/en/bowl/doc/Bowl)

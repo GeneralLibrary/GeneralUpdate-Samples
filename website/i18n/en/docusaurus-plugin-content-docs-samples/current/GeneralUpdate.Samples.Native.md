@@ -2,7 +2,7 @@
 sidebar_position: 13
 ---
 
-# Update programs in other languages with Client + Upgrade
+# Cross-language updates
 
 ## What this is
 
