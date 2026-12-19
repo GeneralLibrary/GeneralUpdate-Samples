@@ -20,7 +20,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
     <AdditionalFiles Include="Resources\*.json" />
-    <AvaloniaResource Include="..\..\imgs\GeneralUpdate.png" Link="Assets\GeneralUpdate.png" />
+    <AvaloniaResource Include="..\..\imgs\generalupdate\GeneralUpdate.png" Link="Assets\GeneralUpdate.png" />
     <EmbeddedResource Include="Samples\**\*Sample.cs" />
     <!-- What "View code" shows for the native samples besides the sample: the two updater
          processes and the program each language starts from. -->
