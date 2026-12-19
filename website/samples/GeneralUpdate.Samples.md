@@ -2,7 +2,7 @@
 sidebar_position: 12
 ---
 
-# GeneralUpdate-Samples 示例中心
+# 示例中心
 
 ## 这是什么
 
@@ -46,7 +46,7 @@ dotnet run
 
 ## 界面导览：示例页怎么看
 
-![GeneralUpdate-Samples 示例中心：标准完整更新示例运行完成后的界面，左侧为步骤时间线，右侧为实时日志](/img/generalupdate-samples.webp)
+![示例中心：标准完整更新示例运行完成后的界面，左侧为步骤时间线，右侧为实时日志](/img/generalupdate-samples.webp)
 
 每个示例页从上到下分四块，按顺序读就是一次完整的演练：
 

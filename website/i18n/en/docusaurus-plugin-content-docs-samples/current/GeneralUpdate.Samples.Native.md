@@ -10,7 +10,7 @@ GeneralUpdate's **Client** and **Upgrade** are two separate processes to begin w
 
 The **Native · Rust, Go, C++** group of the Sample Center has three pages: update a Rust program, update a Go program, update a C++ program. Each one deploys a 1.0.0.0 program, a `generalupdate.manifest.json` and the updater in an `update/` folder into a temporary directory, then lets the **program itself** start the updater and watches it get replaced by 2.0.0.0 and started again.
 
-![The GeneralUpdate-Samples Sample Center after the "Update a Rust program" sample finished: the Native group at the bottom of the navigation on the left, the timeline from deployment to the file comparison in the middle, and the live log of the program, Client, Upgrade and Core on the right](/img/generalupdate-samples-native-en.webp)
+![The Sample Center after the "Update a Rust program" sample finished: the Native group at the bottom of the navigation on the left, the timeline from deployment to the file comparison in the middle, and the live log of the program, Client, Upgrade and Core on the right](/img/generalupdate-samples-native-en.webp)
 
 The program does not depend on .NET and links against no GeneralUpdate library. Only the two updater processes shipped beside it do.
 
@@ -131,6 +131,6 @@ The target machine needs the .NET runtime for the two updater processes (the sam
 
 ## See also
 
-- [GeneralUpdate-Samples Sample Center](/en/samples/GeneralUpdate.Samples)
+- [Sample Center](/en/samples/GeneralUpdate.Samples)
 - [Core execution flow document](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/core-execution-flow.md)
 - [GeneralUpdate component docs](/en/docs/doc/Component%20Introduction)

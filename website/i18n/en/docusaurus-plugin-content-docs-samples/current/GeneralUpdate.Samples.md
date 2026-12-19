@@ -2,7 +2,7 @@
 sidebar_position: 12
 ---
 
-# GeneralUpdate-Samples Sample Center
+# Sample Center
 
 ## What this is
 
@@ -46,7 +46,7 @@ The first restore uses the development snapshot packages shipped in `src/feed` (
 
 ## Reading a sample page
 
-![The GeneralUpdate-Samples Sample Center right after the Full update sample finished: the step timeline on the left, the live log on the right](/img/generalupdate-samples-en.webp)
+![The Sample Center right after the Full update sample finished: the step timeline on the left, the live log on the right](/img/generalupdate-samples-en.webp)
 
 Every sample page has four areas, and reading them top to bottom is a complete rehearsal:
 

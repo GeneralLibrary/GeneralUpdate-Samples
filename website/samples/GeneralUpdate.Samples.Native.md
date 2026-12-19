@@ -10,7 +10,7 @@ GeneralUpdate 的 **Client** 和 **Upgrade** 本来就是两个独立的进程�
 
 示例中心的 **Native · Rust、Go、C++** 分组有三页：更新 Rust 程序、更新 Go 程序、更新 C++ 程序。每一页都会在临时目录里部署一份 1.0.0.0 的程序、`generalupdate.manifest.json` 和 `update/` 目录下的升级器，然后由**程序自己**启动升级器，看着它被替换成 2.0.0.0 并重新运行起来。
 
-![GeneralUpdate-Samples 示例中心：更新 Rust 程序执行完成后的界面，左侧导航底部是 Native 分组，中间时间线列出了从部署到比对的每个步骤，右侧是程序、Client、Upgrade 和 Core 的实时日志](/img/generalupdate-samples-native.webp)
+![示例中心：更新 Rust 程序执行完成后的界面，左侧导航底部是 Native 分组，中间时间线列出了从部署到比对的每个步骤，右侧是程序、Client、Upgrade 和 Core 的实时日志](/img/generalupdate-samples-native.webp)
 
 程序本身不依赖 .NET，也不链接任何 GeneralUpdate 的库；依赖 .NET 的只有随它分发的两个升级器进程。
 
@@ -131,6 +131,6 @@ public async Task<bool> OnBeforeUpdateAsync(HookContext ctx)
 
 ## 相关资源
 
-- [GeneralUpdate-Samples 示例中心](/samples/GeneralUpdate.Samples)
+- [示例中心](/samples/GeneralUpdate.Samples)
 - [Core 执行流程文档](https://github.com/GeneralLibrary/GeneralUpdate/blob/master/docs/core-execution-flow.md)
 - [GeneralUpdate 组件文档](/docs/doc/Component%20Introduction)
