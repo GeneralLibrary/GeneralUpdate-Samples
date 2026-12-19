@@ -5,11 +5,6 @@ sidebar_position: 2
 <img src="/img/generalupdate_banner_light.png" alt="GeneralUpdate" className="banner-light" />
 <img src="/img/generalupdate_banner_dark.png" alt="GeneralUpdate" className="banner-dark" />
 
-<img src="/img/generalupdate_avalonia_banner_light.png" alt="GeneralUpdate.Avalonia" className="banner-light" />
-<img src="/img/generalupdate_avalonia_banner_dark.png" alt="GeneralUpdate.Avalonia" className="banner-dark" />
-<img src="/img/generalupdate_maui_banner_light.png" alt="GeneralUpdate.Maui" className="banner-light" />
-<img src="/img/generalupdate_maui_banner_dark.png" alt="GeneralUpdate.Maui" className="banner-dark" />
-
 ## 1. What is GeneralUpdate?
 
 **Updates limitless, upgrades boundless.**
