@@ -2,6 +2,9 @@
 sidebar_position: 11
 ---
 
+<img src="/img/generalupdate_tools_banner_light.png" alt="GeneralUpdate.Tools" className="banner-light" />
+<img src="/img/generalupdate_tools_banner_dark.png" alt="GeneralUpdate.Tools" className="banner-dark" />
+
 # GeneralUpdate.Tools
 
 ## What this is
