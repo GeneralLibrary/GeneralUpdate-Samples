@@ -2,6 +2,9 @@
 sidebar_position: 9
 ---
 
+<img src="/img/generalupdate_avalonia_banner_light.png" alt="GeneralUpdate.Avalonia" className="banner-light" />
+<img src="/img/generalupdate_avalonia_banner_dark.png" alt="GeneralUpdate.Avalonia" className="banner-dark" />
+
 # GeneralUpdate.Avalonia.Android
 
 **命名空间:** `GeneralUpdate.Avalonia.Android` | **主要入口:** `GeneralUpdateBootstrap.CreateDefault()` | **NuGet 包:** `GeneralUpdate.Avalonia.Android`

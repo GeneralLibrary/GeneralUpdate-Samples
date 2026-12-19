@@ -2,6 +2,9 @@
 sidebar_position: 10
 ---
 
+<img src="/img/generalupdate_maui_banner_light.png" alt="GeneralUpdate.Maui" className="banner-light" />
+<img src="/img/generalupdate_maui_banner_dark.png" alt="GeneralUpdate.Maui" className="banner-dark" />
+
 # GeneralUpdate.Maui.Android
 
 **Namespace:** `GeneralUpdate.Maui.Android` | **Main Entry:** `GeneralUpdateBootstrap.CreateDefault()` / `AddGeneralUpdateMauiAndroid()` | **NuGet Package:** `GeneralUpdate.Maui.Android`
