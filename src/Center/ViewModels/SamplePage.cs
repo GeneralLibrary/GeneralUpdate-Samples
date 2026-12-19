@@ -67,6 +67,8 @@ public sealed partial class SamplePage(ISample sample, ShellViewModel shell) : O
     [ObservableProperty] public partial bool Selected { get; set; }
     [ObservableProperty] public partial bool Enabled { get; set; } = true;
     [ObservableProperty] public partial string Parameter { get; set; } = sample.DefaultParameter;
+    // The directory this run works in: every file the sample touches is below it. Set per run.
+    [ObservableProperty] public partial string? WorkPath { get; set; }
     [ObservableProperty] public partial string Address { get; set; } = "";
     [ObservableProperty] public partial double Percent { get; set; }
     [ObservableProperty] public partial string Speed { get; set; } = "—";

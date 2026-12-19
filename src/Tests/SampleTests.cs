@@ -536,11 +536,21 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                 var page = shell.Selected!;
                 var run = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == shell.RunCommand);
                 Assert.True(run.IsEffectivelyEnabled);
+                Button WorkFolderButton() => window.GetVisualDescendants().OfType<Button>().Single(b =>
+                    b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == Language.Read("shell.sample.workpath")));
+                // No run yet: the working directory does not exist and the button is disabled.
+                var workFolder = WorkFolderButton();
+                Assert.False(workFolder.IsEffectivelyEnabled);
+                Assert.Null(ToolTip.GetTip(workFolder));
                 await shell.RunCommand.ExecuteAsync(null);
                 Assert.Equal("shell.sample.complete", page.Timeline.Last().Key);
                 Assert.Contains("/Upgrade/Report", page.Log.Text);
                 Assert.Contains(page.Timeline, item => item.Key == "core.standard-update.report" && item.Done);
                 Assert.Equal(100, page.Percent);
+                // The button now points at the directory the run worked in, which is still there.
+                workFolder = WorkFolderButton();
+                Assert.True(workFolder.IsEffectivelyEnabled);
+                Assert.True(Directory.Exists((string?)ToolTip.GetTip(workFolder)));
                 await ShowCodeDialog(window, Language.Read("shell.code.cancel"), timeout.Token, "class StandardUpdateSample");
                 await ShowCodeDialog(window, Language.Read("shell.code.copy"), timeout.Token, "class StandardUpdateSample");
                 await shell.ToggleServerCommand.ExecuteAsync(null);

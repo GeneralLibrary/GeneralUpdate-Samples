@@ -104,6 +104,7 @@
   "shell.sample.run": "运行",
   "shell.sample.stop": "停止",
   "shell.sample.code": "查看代码",
+  "shell.sample.workpath": "运行目录",
   "shell.code.title": "核心代码",
   "shell.code.copy": "复制",
   "shell.code.cancel": "取消",

@@ -104,6 +104,7 @@
   "shell.sample.run": "Run",
   "shell.sample.stop": "Stop",
   "shell.sample.code": "View code",
+  "shell.sample.workpath": "Run folder",
   "shell.code.title": "Source code",
   "shell.code.copy": "Copy",
   "shell.code.cancel": "Cancel",

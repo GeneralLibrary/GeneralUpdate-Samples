@@ -133,6 +133,7 @@ public sealed partial class ShellViewModel : ObservableObject, IAsyncDisposable
                 uri.PathAndQuery != "/" || uri.UserInfo.Length != 0 || uri.Fragment.Length != 0))
                 throw new ArgumentException(Language.Read("shell.sample.address-error"));
             var work = Directory.CreateDirectory(Path.Combine(_root, Guid.NewGuid().ToString("N"))).FullName;
+            page.WorkPath = work;
             var context = new SampleContext(page.Log, new Progress<SampleStep>(page.Show), address,
                 _assets, work, token, page.Parameter, page.Enabled, _server.Reports);
             Trace.Listeners.Add(trace);
