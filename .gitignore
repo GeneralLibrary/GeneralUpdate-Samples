@@ -207,3 +207,7 @@ FakesAssemblies/
 # Tool-generated local data (security scanner / CLI session state)
 .mimosa/
 .zcode/
+
+# Rust sources of the native samples: intermediates stay out, the lock file of the binary goes in
+src/native/rust/target/
+!src/native/rust/Cargo.lock

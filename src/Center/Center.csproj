@@ -6,6 +6,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Server\ServerSample.csproj" />
     <ProjectReference Include="..\Bowl.TestPeer\Bowl.TestPeer.csproj" />
+    <!-- The native samples deploy the build output of both updater projects beside a program. -->
+    <ProjectReference Include="..\Updater\Client\Client.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\Updater\Upgrade\Upgrade.csproj" />
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Semi.Avalonia" />
@@ -19,6 +22,15 @@
     <AdditionalFiles Include="Resources\*.json" />
     <AvaloniaResource Include="..\..\imgs\GeneralUpdate.png" Link="Assets\GeneralUpdate.png" />
     <EmbeddedResource Include="Samples\**\*Sample.cs" />
+    <!-- What "View code" shows for the native samples besides the sample: the two updater
+         processes and the program each language starts from. -->
+    <EmbeddedResource Include="..\Updater\**\*.cs" Exclude="..\Updater\**\obj\**;..\Updater\**\bin\**"
+                      Link="Samples\Native\Updater\%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\native\rust\**\*.rs" Exclude="..\native\rust\target\**"
+                      Link="Samples\Native\Sources\rust\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\native\go\*.go" Link="Samples\Native\Sources\go\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\native\cpp\**\*.cpp;..\native\cpp\**\*.h"
+                      Link="Samples\Native\Sources\cpp\%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="Samples\Zip\sample.zip" LogicalName="GeneralZip.Fixtures.sample.zip" />
     <None Update="Samples\Zip\GeneralZip.LICENSE" TargetPath="GeneralZip.LICENSE" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
@@ -56,6 +68,33 @@
     <ItemGroup>
       <Content Include="$(IntermediateOutputPath)export.bat" Link="Applications\Windows\export.bat"
                CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+  <!-- Updater\ is what a publish of the two updater projects emits. It is collected once they
+       exist, so it reaches this project and every project that references it, in any build order.
+       Only this operating system's native libraries are taken; the others are never loaded.
+       The projects are asked where they built, so a build with a runtime identifier works too. -->
+  <Target Name="PackUpdater" BeforeTargets="GetCopyToOutputDirectoryItems">
+    <PropertyGroup>
+      <UpdaterNative>win-</UpdaterNative>
+      <UpdaterNative Condition="!$([MSBuild]::IsOSPlatform('Windows'))">linux-</UpdaterNative>
+    </PropertyGroup>
+    <!-- The output folder of each: the directory of its main assembly. -->
+    <MSBuild Projects="..\Updater\Client\Client.csproj" Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" ItemName="_UpdaterClientAssembly" />
+    </MSBuild>
+    <MSBuild Projects="..\Updater\Upgrade\Upgrade.csproj" Targets="GetTargetPath">
+      <Output TaskParameter="TargetOutputs" ItemName="_UpdaterUpgradeAssembly" />
+    </MSBuild>
+    <PropertyGroup>
+      <UpdaterClient>@(_UpdaterClientAssembly->'%(RootDir)%(Directory)')</UpdaterClient>
+      <UpdaterUpgrade>@(_UpdaterUpgradeAssembly->'%(RootDir)%(Directory)')</UpdaterUpgrade>
+    </PropertyGroup>
+    <ItemGroup>
+      <_UpdaterOutput Include="$(UpdaterClient)*.*;$(UpdaterUpgrade)*.*;$(UpdaterClient)runtimes\$(UpdaterNative)*\**\*;$(UpdaterUpgrade)runtimes\$(UpdaterNative)*\**\*"
+                      Exclude="$(UpdaterClient)*.pdb;$(UpdaterUpgrade)*.pdb" />
+      <ContentWithTargetPath Include="@(_UpdaterOutput)" TargetPath="Updater\%(RecursiveDir)%(Filename)%(Extension)"
+                             CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
 </Project>

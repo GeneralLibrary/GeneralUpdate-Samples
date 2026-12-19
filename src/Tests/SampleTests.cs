@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
@@ -17,13 +19,17 @@ using Center;
 using Center.Samples;
 using Center.Samples.Bowl;
 using Center.Samples.Drivelution;
+using Center.Samples.Native;
 using Center.Samples.Zip;
 using Center.ViewModels;
 using GeneralUpdate.Bowl;
+using GeneralUpdate.Core;
 using GeneralUpdate.Core.Configuration;
 using GeneralUpdate.Core.Event;
+using GeneralUpdate.Core.Hooks;
 using GeneralUpdate.Drivelution.Abstractions.Models;
 using ServerSample;
+using UpdaterUpgrade;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -40,11 +46,25 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
     {
         foreach (var sample in SampleCatalog.Discover())
         {
-            var file = SampleSource.FileName(sample);
-            Assert.EndsWith(".cs", file);
-            var code = SampleSource.Load(sample);
-            Assert.Contains($"class {sample.GetType().Name}", code);
+            var files = SampleSource.Files(sample);
+            Assert.EndsWith(".cs", files[0]);
+            Assert.Contains($"class {sample.GetType().Name}", SampleSource.Load(sample, files[0]));
+            // Every file the dialog lists is embedded.
+            foreach (var file in files) Assert.False(string.IsNullOrWhiteSpace(SampleSource.Load(sample, file)), file);
         }
+        // The native samples add the program of their language and the two updater processes.
+        Assert.Equal([
+            "Native/NativeSample.cs", "Native/Sources/rust/main.rs", "Native/Updater/Client/Options.cs",
+            "Native/Updater/Client/Program.cs", "Native/Updater/Upgrade/Program.cs", "Native/Updater/Upgrade/MainProgram.cs",
+            "Native/Updater/Upgrade/MainProgramHooks.cs"
+        ], SampleSource.Files(new RustSample()));
+        Assert.Contains("fn main", SampleSource.Load(new RustSample(), "Native/Sources/rust/main.rs"));
+        Assert.Equal(3, SampleSource.Files(new GoSample()).Count(file => file.Contains("/Sources/go/")));
+        Assert.Contains("func main", SampleSource.Load(new GoSample(), "Native/Sources/go/main.go"));
+        Assert.Equal(["Native/Sources/cpp/main.cpp", "Native/Sources/cpp/core/core.cpp", "Native/Sources/cpp/core/core.h"],
+            SampleSource.Files(new CppSample()).Take(4).Skip(1));
+        Assert.Contains("int main", SampleSource.Load(new CppSample(), "Native/Sources/cpp/main.cpp"));
+        Assert.Contains("Hooks<MainProgramHooks>", SampleSource.Load(new CppSample(), "Native/Updater/Upgrade/Program.cs"));
     }
 
     [Theory]
@@ -54,7 +74,7 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
         var sample = SampleCatalog.Discover().Single(s => s.Key == key);
         Assert.True(SampleCatalog.LibraryVersion(sample.Category) >= sample.MinimumLibraryVersion);
         var root = Directory.CreateTempSubdirectory("sample-test-").FullName;
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(sample is BowlSample ? 200 : 25));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(sample is BowlSample ? 200 : sample is NativeSample ? 90 : 25));
         var requests = new ConcurrentQueue<string>();
         var reports = new ConcurrentQueue<ReportRequest>();
         var steps = new ConcurrentQueue<SampleStep>();
@@ -221,6 +241,18 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
             if (key == "core.resume") Assert.Contains(requests, r => r.Contains($"bytes={assets.V2.Size / 2}-") && r.EndsWith("206"));
             if (key == "core.push") Assert.Contains(reports, r => r.Type == 2 && r.Status == 2);
             if (key == "extension.lifecycle") Assert.False(Directory.Exists(Path.Combine(root, "extensions", DemoAssets.PluginId)));
+            if (sample is NativeSample native)
+            {
+                // Three processes and Core's pipeline ran to the end; the installation was removed afterwards.
+                Assert.Contains(requests, r => r.Contains($"\"AppType\":1") && r.Contains($"\"ProductId\":\"{native.Id}\""));
+                foreach (var step in new[] { "native.shared.client", "native.shared.hash", "native.shared.extract", "native.shared.apply",
+                             "native.shared.relaunch", "native.shared.restarted", "native.shared.verify" })
+                    Assert.Contains(steps, s => s.Key == step);
+                var stopped = steps.Single(s => s.Key == "native.shared.stopped");
+                Assert.Contains("exit 0 · cooperative", stopped.Detail);
+                Assert.Contains(reports, r => r.Status == 2);
+                Assert.Empty(Directory.GetDirectories(root, "native-*"));
+            }
         }
         finally
         {
@@ -345,6 +377,110 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
         finally { Directory.Delete(root, true); }
     }
 
+    [Fact]
+    public async Task NativeProgramThatIgnoresTheStopFileIsEndedByUpgrade()
+    {
+        var root = Directory.CreateTempSubdirectory("native-test-").FullName;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        try
+        {
+            var assets = await DemoAssets.GenerateAsync(Path.Combine(root, "assets"), timeout.Token);
+            await using var server = new SampleServer();
+            await server.StartAsync(assets, timeout.Token);
+            // A success report that an earlier run left in the server must not count for this one.
+            using var http = new HttpClient(new SocketsHttpHandler { UseProxy = false });
+            await http.PostAsJsonAsync($"{server.Address}/Upgrade/Report", new { RecordId = 1, Status = 2, Type = 1 }, timeout.Token);
+            var steps = new ConcurrentQueue<SampleStep>();
+            // The switch off: the program ignores generalupdate.stop, so Upgrade ends it after the grace period.
+            var sample = new RustSample();
+            await sample.ExecuteAsync(new(this, new InlineProgress<SampleStep>(steps.Enqueue), server.Address!, assets, root,
+                timeout.Token, "", false, server.Reports));
+            var stopped = steps.Single(s => s.Key == "native.shared.stopped");
+            Assert.Contains("forced", stopped.Detail);
+            if (OperatingSystem.IsWindows()) Assert.Contains("exit -1", stopped.Detail);
+            Assert.Contains(steps, s => s.Key == "native.shared.restarted");
+            Assert.Empty(Directory.GetDirectories(root, "native-*"));
+        }
+        finally
+        {
+            EventManager.Instance.Clear();
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public async Task StoppingANativeSampleLeavesNothingRunning()
+    {
+        var root = Directory.CreateTempSubdirectory("native-stop-").FullName;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        try
+        {
+            var assets = await DemoAssets.GenerateAsync(Path.Combine(root, "assets"), timeout.Token);
+            await using var server = new SampleServer();
+            await server.StartAsync(assets, timeout.Token);
+            // The moment is a race between Upgrade starting the new version and the cleanup listing
+            // processes by name: three runs give it three chances to go wrong.
+            foreach (var round in new[] { 1, 2, 3 })
+            {
+                var work = Directory.CreateDirectory(Path.Combine(root, $"stop-{round}")).FullName;
+                var install = Path.Combine(work, "native-rust");
+                // Stop right after the files were replaced: Upgrade starts the new version any moment.
+                using var stop = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token);
+                var steps = new InlineProgress<SampleStep>(step =>
+                {
+                    if (step.Key == "native.shared.relaunch") stop.Cancel();
+                });
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new RustSample().ExecuteAsync(new(this, steps,
+                    server.Address!, assets, work, stop.Token, "", true, server.Reports)));
+
+                // The launchers are gone, and with them the last one that could start a new version.
+                var prefix = Path.TrimEndingDirectorySeparator(install) + Path.DirectorySeparatorChar;
+                for (var attempt = 0; attempt < 50; attempt++)
+                {
+                    var running = 0;
+                    foreach (var process in Process.GetProcessesByName("rust-app"))
+                    {
+                        using (process)
+                        {
+                            try { if (process.MainModule?.FileName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true) running++; }
+                            catch (Exception error) when (error is Win32Exception or InvalidOperationException) { }
+                        }
+                    }
+                    if (running == 0) break;
+                    Assert.True(attempt < 49, $"Round {round}: the new version outlived the stopped sample.");
+                    await Task.Delay(100);
+                }
+                Assert.False(Directory.Exists(install));
+                Assert.Empty(Directory.GetDirectories(work, "native-*"));
+            }
+        }
+        finally
+        {
+            EventManager.Instance.Clear();
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public async Task UpgradeReportsAFailingHookInsteadOfSuccess()
+    {
+        // Core logs an exception from a hook, cancels the update and dispatches nothing: the hook
+        // itself has to leave the reason where the Upgrade's Program looks for it.
+        var root = Directory.CreateTempSubdirectory("hook-test-").FullName;
+        try
+        {
+            var hooks = new MainProgramHooks();
+            // No manifest in the directory: locating the program fails inside the hook.
+            var context = new HookContext("Upgrade.exe", root, "1.0.0.0", "2.0.0.0", AppType.Upgrade);
+            Assert.False(await hooks.OnBeforeUpdateAsync(context));
+            Assert.Contains(ManifestInfo.FileName, MainProgramHooks.Error);
+            Assert.False(MainProgramHooks.Applied);
+            await hooks.OnAfterUpdateAsync(context);
+            Assert.True(MainProgramHooks.Applied);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
     private class TestApp
     {
         public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UseHeadless(new());
@@ -353,9 +489,10 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
     private static void AssertVisible(Control panel, string text) =>
         Assert.Contains(panel.GetVisualDescendants().OfType<TextBlock>(), b => b.IsEffectivelyVisible && b.Text == text);
 
-    // Opens the shared code viewer from the page header and closes it with the chosen dialog button.
+    // Opens the shared code viewer from the page header, optionally picks a file from its list, then
+    // closes it with the chosen dialog button.
     private static async Task ShowCodeDialog(MainWindow window, string button,
-        CancellationToken token, string expected)
+        CancellationToken token, string expected, string? pick = null)
     {
         var open = window.GetVisualDescendants().OfType<Button>().Single(b =>
             b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == Language.Read("shell.sample.code")));
@@ -366,6 +503,15 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
         await Dispatcher.UIThread.InvokeAsync(window.UpdateLayout, DispatcherPriority.Background);
         var code = dialog!.GetVisualDescendants().OfType<TextBox>().Single();
         Assert.Contains(expected, code.Text);
+        if (pick != null)
+        {
+            // Several files: the one text box follows the list.
+            var list = dialog.GetVisualDescendants().OfType<ListBox>().Single();
+            list.SelectedItem = list.ItemsSource!.Cast<CodeFile>().Single(file => file.Name == pick);
+            await Dispatcher.UIThread.InvokeAsync(window.UpdateLayout, DispatcherPriority.Background);
+            Assert.EndsWith(pick, dialog.Title);
+            Assert.Contains("fn main", code.Text);
+        }
         dialog!.GetVisualDescendants().OfType<Button>().Single(b => b.Content as string == button)
             .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         while (window.OwnedWindows.OfType<CodeDialog>().Any()) await Task.Delay(10, token);
@@ -400,6 +546,14 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                 await shell.ToggleServerCommand.ExecuteAsync(null);
                 Assert.True(shell.MissingServer);
                 Assert.False(run.IsEffectivelyEnabled);
+                // A native sample lists its program and the updater beside the sample's own source.
+                var native = shell.Groups.SelectMany(g => g.Pages).Single(p => p.Sample is RustSample);
+                shell.Open(native);
+                window.UpdateLayout();
+                Assert.Contains(window.GetVisualDescendants().OfType<CheckBox>(),
+                    c => c.IsEffectivelyVisible && c.Content as string == Language.Read("native.shared.cooperative"));
+                await ShowCodeDialog(window, Language.Read("shell.code.cancel"), timeout.Token, "class RustSample",
+                    "Native/Sources/rust/main.rs");
                 var normal = shell.Groups.SelectMany(g => g.Pages).Single(p => p.Sample is NormalSample);
                 shell.Open(normal);
                 window.UpdateLayout();

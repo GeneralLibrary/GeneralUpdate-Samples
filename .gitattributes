@@ -3,6 +3,8 @@
 ###############################################################################
 * text=auto
 src/feed/*.patch text eol=lf
+# A shell script has to keep LF wherever the repository is checked out.
+src/native/build.sh text eol=lf
 
 ###############################################################################
 # Set default behavior for command prompt diff.

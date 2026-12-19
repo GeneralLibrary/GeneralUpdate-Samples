@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README_zh.md) · [GeneralUpdate 主仓库](https://github.com/GeneralLibrary/GeneralUpdate) · [官方文档](https://www.justerzhu.cn/)
 
-一个 Avalonia 桌面应用，包含 **27 个可直接运行的示例**。每页直接调用库的公开 API，并显示步骤时间线、可复制的时间戳日志、百分比和平均速度。
+一个 Avalonia 桌面应用，包含 **30 个可直接运行的示例**。每页直接调用库的公开 API，并显示步骤时间线、可复制的时间戳日志、百分比和平均速度。
 
 ## 快速开始
 
@@ -30,6 +30,7 @@ dotnet run
 | [Bowl](src/Center/Samples/Bowl) | Normal 模式监控、Upgrade 自动回滚、DumpType 体积对比 | [Bowl 仓库](https://github.com/GeneralLibrary/Bowl) |
 | [GeneralZip](src/Center/Samples/Zip) | 压缩校验解压、格式对比、加密、安全浏览、归档维护、特殊格式 | [GeneralZip 仓库](https://github.com/GeneralLibrary/GeneralZip) |
 | [Drivelution](src/Center/Samples/Drivelution) | 驱动清单、驱动包校验、镜像续传、完整更新流水线、批量更新与备份保留 | [Drivelution 指南](website/docs/doc/GeneralUpdate.Drivelution.md) |
+| [Native](src/Center/Samples/Native) | 用 Client/Upgrade 进程更新 Rust、Go、C++ 程序 | [升级器](src/Updater) · [原生程序](src/native) |
 
 [标准更新示例](src/Center/Samples/Core/StandardUpdateSample.cs) 以 Client 身份调用 `SetSource` 和 `LaunchAsync`。请求的 `?inPlace` 使服务端仅返回 Upgrade 角色的全量包，走 Core 的 **Upgrade-only 原地更新**分支。在 v1 副本中实际应用 v2 并写回 `upgradeClientVersion`，不会退出或替换桌面应用。断点续传会让首次响应在中途断开，可对比开关前后的 `Range: bytes=…` 和 `206`。静默模式立即轮询，暂存完成即解除退出处理，不拉起外部升级程序。
 
@@ -67,9 +68,21 @@ dotnet run
 
 驱动素材全部为生成内容而非真实驱动：Windows 是 INF 加占位的 `.cat`/`.sys` 字节，Linux 是最小可用 `.deb`（包含 `debian-binary`、`control.tar.gz`、`data.tar.gz` 的 ar 归档）。库的跟踪器首次使用时会替换进程级 `Trace.Listeners`；示例目录在启动时一次性接管它，关闭其文件与控制台监听，并把每次运行的消息转发到页面日志。
 
+## 更新其他语言的程序
+
+**Native** 分组的三页用与 .NET 应用相同的两个进程，更新不是 .NET 应用的程序。[Client](src/Updater/Client) 向服务端校验版本、下载更新包，并通过 Core 的 IPC 文件交给 [Upgrade](src/Updater/Upgrade)；Upgrade 校验哈希、把包解压到安装目录、把版本写回清单并重新启动程序。二者都是基于 Core 的小型 C# 可执行文件，随程序放在 `update` 目录。程序本身不链接任何东西，继续用自己的工具链发布：[Rust](src/native/rust) 与 [Go](src/native/go) 各发布一个可执行文件，[C++](src/native/cpp) 发布一个可执行文件加一个 DLL，更新包替换的正是这些文件。
+
+任何语言的接入都只有一处：启动 `update/Client`，不等待它结束。程序通过环境变量 `GENERALUPDATE_UPDATEURL`、`GENERALUPDATE_REPORTURL`、`GENERALUPDATE_APPKEY` 传入服务端（升级器也接受 `--url`、`--report`、`--key`、`--install`），其余都由程序旁的 `generalupdate.manifest.json` 说明：`mainAppName`、`updateAppName`、`updatePath`，以及服务端用来选择更新包的 `productId`。
+
+Core 从不停止被更新的宿主——.NET 宿主会自行退出。运行中的可执行文件在 Windows 上会锁住自身文件，因此 Upgrade 先等待：它的 `IUpdateHooks.OnBeforeUpdateAsync` 在安装目录创建 `generalupdate.stop`，给程序 5 秒时间自行退出，再关闭或结束剩余进程。示例程序轮询这个文件。关闭开关会以 `--ignore-stop` 启动程序，演示兜底路径：宽限期后进程被结束，更新照常应用。
+
+每页把 1.0.0.0 的文件、清单和 `Updater` 目录（由示例中心从自身构建产物打包）部署到临时目录，以 `--check-update` 启动程序，并把整条链路的输出整理进时间线和实时日志：程序自身、`## client` / `## upgrade` 标记和 Core 的跟踪信息。随后逐文件比对安装结果与 2.0.0.0 发布文件的 SHA256，检查清单与 `--version`，等待成功上报，最后停止新版本。
+
+[src/native/published](src/native/published) 随仓库提供每个程序 `win-x64` 与 `linux-x64` 各两个版本，运行示例不需要其他工具链。需要重新生成时，在 Windows 上运行 [build.ps1](src/native/build.ps1)，在 Linux 上运行 [build.sh](src/native/build.sh)，需要 cargo、Go 1.21 及以上，以及作为 C++ 编译器的 zig（`pip install ziglang` 即可）。
+
 ## 内嵌协议
 
-[SampleServer](src/Server/SampleServer.cs) 是唯一服务端。[DemoAssets](src/Server/DemoAssets.cs) 从 `src/content_client` 和插件编译产物生成两版应用 ZIP、差分补丁、两版插件包、驱动包素材和 OSS 清单。请求忽略未知字段，缺失字段采用默认值。
+[SampleServer](src/Server/SampleServer.cs) 是唯一服务端。[DemoAssets](src/Server/DemoAssets.cs) 从 `src/content_client` 和插件编译产物生成两版应用 ZIP、差分补丁、两版插件包、驱动包素材和 OSS 清单，并从 `src/native/published` 为每个原生程序生成一个全量包，由 `productId` 选择。请求忽略未知字段，缺失字段采用默认值。
 
 | 方法与路径 | 契约 |
 | --- | --- |

@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README_zh.md) · [GeneralUpdate](https://github.com/GeneralLibrary/GeneralUpdate) · [Documentation](https://www.justerzhu.cn/)
 
-Explore **27 runnable samples** in one Avalonia desktop app. Each page calls the library directly and shows the current step, a copyable timestamped log, progress and throughput.
+Explore **30 runnable samples** in one Avalonia desktop app. Each page calls the library directly and shows the current step, a copyable timestamped log, progress and throughput.
 
 ## Quick start
 
@@ -30,6 +30,7 @@ Switch English/Chinese in the top bar or **Settings**. System, light and dark th
 | [Bowl](src/Center/Samples/Bowl) | Normal monitoring, Upgrade with restore, dump size comparison | [Bowl](https://github.com/GeneralLibrary/Bowl) |
 | [GeneralZip](src/Center/Samples/Zip) | Round trip, format comparison, encryption, safe browsing, maintenance, special formats | [GeneralZip](https://github.com/GeneralLibrary/GeneralZip) |
 | [Drivelution](src/Center/Samples/Drivelution) | Driver inventory, package validation, mirror resume, the full update pipeline, batch update and retention | [Drivelution guide](website/docs/doc/GeneralUpdate.Drivelution.md) |
+| [Native](src/Center/Samples/Native) | A Rust, a Go and a C++ program updated by the Client/Upgrade processes | [Updater](src/Updater) · [Native programs](src/native) |
 
 The [standard sample](src/Center/Samples/Core/StandardUpdateSample.cs) calls `SetSource` and `LaunchAsync` as a Client. `?inPlace` selects Core's **Upgrade-only** scenario. This applies a real full package to a disposable v1 directory and advances `upgradeClientVersion`, without exiting or replacing the desktop process. Resume deliberately interrupts the first response halfway; compare `Range: bytes=…` / `206` with the full retry when disabled. Silent mode polls immediately and stops once staged, detaching the exit handler instead of launching an updater.
 
@@ -67,9 +68,21 @@ Five pages cover GeneralUpdate.Drivelution on Windows and Linux. **Inventory** r
 
 The driver fixtures are generated, never real drivers: an INF plus placeholder `.cat`/`.sys` bytes on Windows, and the smallest valid `.deb` (an `ar` archive holding `debian-binary`, `control.tar.gz` and `data.tar.gz`) on Linux. The library tracer replaces the process-wide `Trace.Listeners` on its first use; the sample catalog adopts it once at startup, silences its file and console listeners, and relays each run's messages into the page log.
 
+## Programs in other languages
+
+The three **Native** pages update programs that are not .NET applications, with the same two processes a .NET application uses. [Client](src/Updater/Client) verifies against the server, downloads the release and hands it to [Upgrade](src/Updater/Upgrade) through Core's IPC file; Upgrade verifies the hash, extracts the package into the installation directory, writes the version back to the manifest and starts the program again. Both are small C# executables built on Core and ship in the program's `update` folder. The program itself links against nothing and keeps its own toolchain: [Rust](src/native/rust) and [Go](src/native/go) publish one executable each, [C++](src/native/cpp) an executable with a DLL, and the package replaces exactly those files.
+
+The integration is one call in any language: start `update/Client` and do not wait for it. The program passes the server through the `GENERALUPDATE_UPDATEURL`, `GENERALUPDATE_REPORTURL` and `GENERALUPDATE_APPKEY` environment variables (the updater also takes `--url`, `--report`, `--key` and `--install`), and `generalupdate.manifest.json` beside the program names everything else: `mainAppName`, `updateAppName`, `updatePath` and the `productId` the server uses to pick the package.
+
+Core never stops the host it updates — a .NET host exits on its own. A running executable keeps its files locked on Windows, so Upgrade waits first: its `IUpdateHooks.OnBeforeUpdateAsync` creates `generalupdate.stop` in the installation directory, gives the program five seconds to exit, then closes or terminates what is left. The sample programs poll for that file. The switch starts the program with `--ignore-stop` to show the fallback: the process is ended after the grace period and the update is applied all the same.
+
+Each page deploys the 1.0.0.0 files, the manifest and the `Updater` folder — packed by the sample center from its own build output — into a temporary directory, starts the program with `--check-update` and follows the output of the whole chain in the timeline and the live log: the program, the `## client` / `## upgrade` markers and Core's trace. It then compares every installed file with the 2.0.0.0 release by SHA256, checks the manifest and `--version`, waits for the success report and stops the new version.
+
+[src/native/published](src/native/published) ships two versions of each program for `win-x64` and `linux-x64`, so running the samples needs no other toolchain. To rebuild them, run [build.ps1](src/native/build.ps1) on Windows or [build.sh](src/native/build.sh) on Linux with cargo, Go 1.21 or later and zig as the C++ compiler (`pip install ziglang` is enough).
+
 ## Embedded protocol
 
-[SampleServer](src/Server/SampleServer.cs) is the only server. [DemoAssets](src/Server/DemoAssets.cs) builds the two application ZIPs, patch, plugin versions, driver packages and OSS manifest from `src/content_client` and the build output. Unknown JSON properties are ignored; omitted request properties use defaults.
+[SampleServer](src/Server/SampleServer.cs) is the only server. [DemoAssets](src/Server/DemoAssets.cs) builds the two application ZIPs, patch, plugin versions, driver packages and OSS manifest from `src/content_client` and the build output, plus one full package per native program from `src/native/published`, selected by `productId`. Unknown JSON properties are ignored; omitted request properties use defaults.
 
 | Method and path | Contract |
 | --- | --- |

@@ -37,8 +37,9 @@ public sealed partial class MainWindow : UrsaWindow
     {
         if (sender is not Control { DataContext: SamplePage page } control) return;
         if (TopLevel.GetTopLevel(control) is not Window owner) return;
-        var dialog = new CodeDialog(SampleSource.FileName(page.Sample), SampleSource.Load(page.Sample));
-        await dialog.ShowDialog<bool?>(owner);
+        var files = SampleSource.Files(page.Sample)
+            .Select(file => new CodeFile(file, SampleSource.Load(page.Sample, file))).ToArray();
+        await new CodeDialog(files).ShowDialog<bool?>(owner);
     }
 
     private void FollowTimeline(object? sender, ScrollChangedEventArgs e)

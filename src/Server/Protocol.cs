@@ -23,7 +23,8 @@ internal sealed class Protocol(DemoAssets assets)
 
     public VersionEntry Entry(VerificationRequest request, bool interrupt)
     {
-        var package = assets.V2;
+        // A native program's product id selects its own release line; everything else shares the .NET sample app.
+        var package = request.ProductId is { } product && assets.Native.TryGetValue(product, out var native) ? native : assets.V2;
         var id = Interlocked.Increment(ref _nextId);
         return new()
         {

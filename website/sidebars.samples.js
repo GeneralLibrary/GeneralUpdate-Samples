@@ -17,7 +17,7 @@ const sidebars = {
       type: 'category',
       label: 'Quick Start',
       collapsed: false,
-      items: ['GeneralUpdate.Samples'],
+      items: ['GeneralUpdate.Samples', 'GeneralUpdate.Samples.Native'],
     },
   ],
 };

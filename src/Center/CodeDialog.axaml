@@ -1,15 +1,28 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Center"
         x:Class="Center.CodeDialog"
         Width="880" Height="660" MinWidth="560" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
     <Grid RowDefinitions="*,Auto" Margin="16,14">
         <Border BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-            <TextBox x:Name="CodeBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
-                     BorderThickness="0" Background="Transparent" Margin="10"
-                     FontFamily="Cascadia Mono,Consolas,monospace" FontSize="13"
-                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                     ScrollViewer.VerticalScrollBarVisibility="Auto" />
+            <Grid ColumnDefinitions="Auto,*">
+                <!-- A sample that starts other processes lists their sources; one text box shows the chosen file. -->
+                <ListBox x:Name="FileList" Width="330" BorderThickness="0,0,1,0" Background="Transparent" Padding="4,6"
+                         SelectionChanged="PickFile">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="local:CodeFile">
+                            <TextBlock Text="{Binding Name}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12"
+                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBox x:Name="CodeBox" Grid.Column="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                         BorderThickness="0" Background="Transparent" Margin="10"
+                         FontFamily="Cascadia Mono,Consolas,monospace" FontSize="13"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto" />
+            </Grid>
         </Border>
         <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,12,0,0">
             <Button x:Name="CancelButton" MinWidth="84" IsCancel="True" Click="CancelCode" />

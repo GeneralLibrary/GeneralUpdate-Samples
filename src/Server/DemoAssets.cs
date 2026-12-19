@@ -18,7 +18,7 @@ public sealed record Package(string Path, string Version, string Hash, long Size
 }
 
 public sealed record DemoAssets(string Root, Package V1, Package V2, Package Patch, Package PluginV1, Package PluginV2,
-    Package DriverV1, Package DriverV2)
+    Package DriverV1, Package DriverV2, IReadOnlyDictionary<string, Package> Native)
 {
     public const string PluginId = "HelloPlugin";
     public const string DriverName = "generalupdatedemo";
@@ -26,6 +26,9 @@ public sealed record DemoAssets(string Root, Package V1, Package V2, Package Pat
     public static string Fixtures => Path.Combine(AppContext.BaseDirectory, "Fixtures");
     public static string Source => Path.Combine(Fixtures, "v1.0.0.0");
     public static string Target => Path.Combine(Fixtures, "v2.0.0.0");
+    /// <summary>Product ids of the Rust, Go and C++ programs. Each names a folder under Fixtures/native.</summary>
+    public static readonly string[] NativeProducts = ["rust", "go", "cpp"];
+    public static string NativePublished(string product, string version) => Path.Combine(Fixtures, "native", product, version);
     public string DriverV1Directory => Path.GetDirectoryName(DriverV1.Path)!;
     public string DriverV2Directory => Path.GetDirectoryName(DriverV2.Path)!;
 
@@ -63,8 +66,13 @@ public sealed record DemoAssets(string Root, Package V1, Package V2, Package Pat
             Path.Combine(Target, "appdata.json"), patch, token);
         var driverV1 = WriteDriver(Path.Combine(root, "driver", "1.0.0.0"), DriverName, "1.0.0", "01/15/2026", DriverHardwareId);
         var driverV2 = WriteDriver(Path.Combine(root, "driver", "2.0.0.0"), DriverName, "2.0.0", "03/02/2026", DriverHardwareId);
+        // The published files of the Rust, Go and C++ programs, one full package per language. A checkout
+        // without them (see src/native/build.ps1) still serves every other sample.
+        var native = NativeProducts.Where(product => Directory.Exists(NativePublished(product, v2.Version)))
+            .ToDictionary(product => product,
+                product => Zip(NativePublished(product, v2.Version), $"native-{product}-v2", v2.Version), StringComparer.Ordinal);
         var assets = new DemoAssets(root, v1, v2, Package.FromFile(patch, v2.Version), Plugin("1.0.0"), Plugin("2.0.0"),
-            driverV1, driverV2);
+            driverV1, driverV2, native);
         await assets.WriteManifestAsync("", token);
         return assets;
     }
