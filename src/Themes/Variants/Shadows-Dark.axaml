@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      阴影 token（暗色）：与 Shadows-Light.axaml 键名一致。
+      暗底上蓝灰阴影不可见，改用纯黑低透明度；发光类（光晕/状态点扩散）保持彩色并略提高透明度。
+    -->
+
+    <BoxShadows x:Key="GuShadowShell">0 8 24 0 #40000000</BoxShadows>
+    <!-- 自绘窗体（透明窗口 + RootFrame 圆角）：窗口级投影，留在 RootChrome 的 24px 留白里 -->
+    <BoxShadows x:Key="GuShadowWindow">0 10 30 0 #50000000</BoxShadows>
+    <BoxShadows x:Key="GuShadowCard">0 5 18 0 #38000000</BoxShadows>
+    <BoxShadows x:Key="GuShadowSubtle">0 4 12 0 #30000000</BoxShadows>
+    <BoxShadows x:Key="GuShadowPrimaryButton">0 5 12 0 #401F69E0</BoxShadows>
+    <BoxShadows x:Key="GuShadowDialog">0 20 70 0 #A0000000</BoxShadows>
+    <BoxShadows x:Key="GuShadowPrimaryGlow">0 7 15 0.30 #4355FF</BoxShadows>
+    <!-- 侧栏导航选中光晕（专用）：偏移+模糊必须 ≤ 项间距 10，防相邻项遮挡（见 Shadows-Light.axaml） -->
+    <BoxShadows x:Key="GuShadowNavGlow">0 3 7 0.24 #4355FF</BoxShadows>
+    <BoxShadows x:Key="GuShadowLogo">0 7 14 0.28 #4355FF</BoxShadows>
+
+    <BoxShadows x:Key="GuShadowDangerGlow">0 0 0 4 #29FF7086</BoxShadows>
+    <BoxShadows x:Key="GuShadowSuccessGlow">0 0 0 4 #293FBE6B</BoxShadows>
+    <BoxShadows x:Key="GuShadowNeutralGlow">0 0 0 4 #298B95A7</BoxShadows>
+</ResourceDictionary>

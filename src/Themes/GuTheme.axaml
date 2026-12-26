@@ -1,0 +1,36 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:semi="https://irihi.tech/semi"
+        x:Class="GeneralUpdate.Themes.GuTheme">
+
+    <!--
+      GeneralUpdate 示例中心的应用主题入口：组合根级的唯一样式来源。
+      内嵌 Semi.Avalonia 与 Ursa（Semi 皮肤）作为基座主题，并叠加本库内容：
+        - Variants/：设计 token（明暗两套，按 ThemeVariant 切换）与对基座主色族的换肤桥接；
+        - Tokens/：变体无关的字号、圆角、间距、版式尺寸；
+        - Controls/：控件主题；Styles/：文字角色类、状态类。
+      资源查找顺序为"本库 Resources → Semi → Ursa"，桥接层对基座控件级别名键的覆盖因此对
+      全部 Semi/Ursa 控件生效（别名键在基座作用域内固化，覆盖 SemiColorPrimary 顶层键到不了它们）。
+      外壳只需在 Application.Styles 中放置一行 <themes:GuTheme />，不要再并列放入 Semi/Ursa 主题。
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceInclude x:Key="Default" Source="Variants/Light.axaml" />
+                <ResourceInclude x:Key="Light" Source="Variants/Light.axaml" />
+                <ResourceInclude x:Key="Dark" Source="Variants/Dark.axaml" />
+            </ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="Tokens/_index.axaml" />
+                <ResourceInclude Source="Controls/_index.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- 基座主题：Semi（Avalonia 内置控件）与 Ursa（扩展控件）。Ursa 必须排在 Semi 之后（复用 Semi token）。 -->
+    <semi:SemiTheme />
+    <semi:UrsaSemiTheme />
+
+    <!-- 本库的样式类（文字角色、状态指示、表单）：排在基座之后，同等特异性下优先 -->
+    <StyleInclude Source="Styles/_index.axaml" />
+</Styles>

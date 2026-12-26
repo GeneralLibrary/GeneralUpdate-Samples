@@ -1,0 +1,86 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      语义色 token（暗色）。与 Colors-Light.axaml 键名完全一致，按 ThemeVariant 切换。
+      设计原则（与浅色同一体系）：
+        - 面色反转：页面底为深蓝灰黑，卡片面比底亮一档，浅底面再亮一档；
+        - 主色提亮一档保证暗底对比度，Tint 变为深主色底（而不是浅主色底）；
+        - 文字五级反转（一级最亮），Soft 底加深到 0.16-0.20 保证可感知；
+        - 阴影在暗底上不可见，改用更深的纯黑低透明度维持层次感；
+        - 状态色提高亮度，描边换深色系。
+    -->
+
+    <!-- ========== 品牌 ========== -->
+    <Color x:Key="GuBrandColor">#1F69E0</Color>
+    <SolidColorBrush x:Key="GuColorPrimary" Color="#4E8BEA" />
+    <SolidColorBrush x:Key="GuColorPrimaryHover" Color="#6B9FF0" />
+    <SolidColorBrush x:Key="GuColorPrimaryPressed" Color="#3B74D4" />
+    <SolidColorBrush x:Key="GuColorPrimaryDisabled" Color="#2A3346" />
+    <!-- 暗色下的"浅底"改为深主色底：图标底框、选中项浅底 -->
+    <SolidColorBrush x:Key="GuColorPrimaryTint" Color="#1E3252" />
+    <SolidColorBrush x:Key="GuColorPrimaryTintHover" Color="#26406B" />
+    <SolidColorBrush x:Key="GuColorPrimaryTintPressed" Color="#2F4F85" />
+
+    <!-- ========== 背景与面 ========== -->
+    <SolidColorBrush x:Key="GuColorPageBackground" Color="#14181F" />
+    <SolidColorBrush x:Key="GuColorSurface" Color="#1E2430" />
+    <SolidColorBrush x:Key="GuColorSurfaceSubtle" Color="#252C3A" />
+    <SolidColorBrush x:Key="GuColorSurfaceMuted" Color="#2A3140" />
+
+    <!-- ========== 描边 ========== -->
+    <SolidColorBrush x:Key="GuColorBorder" Color="#2C3442" />
+    <SolidColorBrush x:Key="GuColorBorderCard" Color="#3A4456" Opacity="0.6" />
+    <SolidColorBrush x:Key="GuColorBorderControl" Color="#353E4E" />
+    <SolidColorBrush x:Key="GuColorBorderStat" Color="#3F5F97" />
+    <SolidColorBrush x:Key="GuColorDivider" Color="#262D39" />
+
+    <!-- ========== 文字（五级） ========== -->
+    <SolidColorBrush x:Key="GuColorText" Color="#E4E9F2" />
+    <SolidColorBrush x:Key="GuColorTextSecondary" Color="#B4BDCE" />
+    <SolidColorBrush x:Key="GuColorTextTertiary" Color="#8B96A9" />
+    <SolidColorBrush x:Key="GuColorTextQuaternary" Color="#6C7789" />
+    <SolidColorBrush x:Key="GuColorTextMuted" Color="#59637A" />
+    <SolidColorBrush x:Key="GuColorWatermark" Color="#2E3644" />
+    <SolidColorBrush x:Key="GuColorTextOnPrimary" Color="#FFFFFF" />
+
+    <!-- ========== 状态 ========== -->
+    <SolidColorBrush x:Key="GuColorSuccess" Color="#3FBE6B" />
+    <SolidColorBrush x:Key="GuColorSuccessSoft" Color="#3FBE6B" Opacity="0.18" />
+    <SolidColorBrush x:Key="GuColorDanger" Color="#FF7086" />
+    <SolidColorBrush x:Key="GuColorDangerSoft" Color="#FF7086" Opacity="0.16" />
+    <SolidColorBrush x:Key="GuColorNeutral" Color="#8B95A7" />
+    <SolidColorBrush x:Key="GuColorNeutralSoft" Color="#8B95A7" Opacity="0.18" />
+
+    <!-- ========== 叠加/弹窗/表单 ========== -->
+    <SolidColorBrush x:Key="GuColorDialogMask" Color="#99100E1A" />
+    <SolidColorBrush x:Key="GuColorDialogBorder" Color="#2E3744" />
+    <SolidColorBrush x:Key="GuColorDialogDivider" Color="#262D39" />
+    <SolidColorBrush x:Key="GuColorCloseButton" Color="#262D39" />
+    <SolidColorBrush x:Key="GuColorFieldBorder" Color="#353E4E" />
+    <SolidColorBrush x:Key="GuColorFieldText" Color="#DCE2EC" />
+    <SolidColorBrush x:Key="GuColorFieldMuted" Color="#232A36" />
+    <SolidColorBrush x:Key="GuColorReadOnly" Color="#7A8497" />
+    <SolidColorBrush x:Key="GuColorOnPrimaryFaint" Color="#FFFFFF" Opacity="0.20" />
+
+    <!-- ========== 渐变 ========== -->
+    <LinearGradientBrush x:Key="GuBrushProgramCard" StartPoint="0%,0%" EndPoint="0%,100%">
+        <LinearGradientBrush.GradientStops>
+            <GradientStop Color="#1E2A46" Offset="0.06" />
+            <GradientStop Color="#1E2430" Offset="0.65" />
+        </LinearGradientBrush.GradientStops>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GuBrushAccentBar" StartPoint="0%,0%" EndPoint="100%,0%">
+        <LinearGradientBrush.GradientStops>
+            <GradientStop Color="#4355FF" Offset="0" />
+            <GradientStop Color="#72A4FF" Offset="1" />
+        </LinearGradientBrush.GradientStops>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GuBrushValueDivider" StartPoint="0%,0%" EndPoint="0%,100%">
+        <LinearGradientBrush.GradientStops>
+            <GradientStop Color="#004355FF" Offset="0" />
+            <GradientStop Color="#824355FF" Offset="0.51" />
+            <GradientStop Color="#2E4355FF" Offset="1" />
+        </LinearGradientBrush.GradientStops>
+    </LinearGradientBrush>
+</ResourceDictionary>

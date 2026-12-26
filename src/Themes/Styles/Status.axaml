@@ -1,0 +1,137 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      状态指示：外观随"状态载体"上的条件类切换（照抄 maxsoleg Status.axaml，并按 Center 语义扩展）。
+      条件类（Classes.xxx="{Binding ...}"）写在载体元素上，固定类写在内部元素上，
+      由后代选择器匹配，二者不混写在同一个元素上。
+      maxsoleg 的条件类：connected（连接状态）、qualified / unqualified（评估结果）。
+      Center 扩展的条件类：done / active / error（时间线与进度圆点，默认中性灰）。
+      圆点用 Border 而不是 Ellipse：Shape 没有 BoxShadow 属性，画不了光晕。
+    -->
+
+    <!-- 连接状态：浅色圆底 + 状态圆点 + 状态文字；未连接为默认（珊瑚红），载体带 connected 类转绿色 -->
+    <Style Selector="Border.StatusHalo">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="Background" Value="{DynamicResource GuColorDangerSoft}" />
+    </Style>
+    <Style Selector="Border.StatusDot">
+        <Setter Property="Width" Value="9" />
+        <Setter Property="Height" Value="9" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Background" Value="{DynamicResource GuColorDanger}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource GuShadowDangerGlow}" />
+    </Style>
+    <Style Selector="TextBlock.StatusText">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeMicro}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorDanger}" />
+    </Style>
+    <Style Selector=".connected Border.StatusHalo">
+        <Setter Property="Background" Value="{DynamicResource GuColorSuccessSoft}" />
+    </Style>
+    <Style Selector=".connected Border.StatusDot">
+        <Setter Property="Background" Value="{DynamicResource GuColorSuccess}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource GuShadowSuccessGlow}" />
+    </Style>
+    <Style Selector=".connected TextBlock.StatusText">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorSuccess}" />
+    </Style>
+
+    <!-- 连接状态片：浅底圆角块 + 圆点 + 文案；载体带 connected 类时转为绿色 -->
+    <Style Selector="Border.StatusChip">
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusControl}" />
+        <Setter Property="Background" Value="{DynamicResource GuColorDangerSoft}" />
+    </Style>
+    <Style Selector="TextBlock.StatusChipLabel">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeCaption}" />
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightMedium}" />
+        <!-- 单行状态片的标签词（"服务端"）是中性文字，状态词（StatusText）才随连接状态换色 -->
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextSecondary}" />
+    </Style>
+    <Style Selector="TextBlock.StatusChipValue">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeCaption}" />
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightMedium}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorDanger}" />
+    </Style>
+    <Style Selector=".connected Border.StatusChip">
+        <Setter Property="Background" Value="{DynamicResource GuColorSuccessSoft}" />
+    </Style>
+    <Style Selector=".connected TextBlock.StatusChipValue">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorSuccess}" />
+    </Style>
+
+    <!-- 运行状态文字（主色加粗） -->
+    <Style Selector="TextBlock.StatusLine">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBody}" />
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightBold}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorPrimary}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- 时间线/进度圆点（TimelineDot）：默认中性灰；done=成功绿、active=主色、error=危险红（条件类在载体上） -->
+    <Style Selector="Border.TimelineDot">
+        <Setter Property="Width" Value="9" />
+        <Setter Property="Height" Value="9" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Background" Value="{DynamicResource GuColorNeutral}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource GuShadowNeutralGlow}" />
+    </Style>
+    <Style Selector=".done Border.TimelineDot">
+        <Setter Property="Background" Value="{DynamicResource GuColorSuccess}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource GuShadowSuccessGlow}" />
+    </Style>
+    <Style Selector=".active Border.TimelineDot">
+        <Setter Property="Background" Value="{DynamicResource GuColorPrimary}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource GuShadowPrimaryGlow}" />
+    </Style>
+    <Style Selector=".error Border.TimelineDot">
+        <Setter Property="Background" Value="{DynamicResource GuColorDanger}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource GuShadowDangerGlow}" />
+    </Style>
+
+    <!-- 时间线行文字：默认继承正文色；载体（行 Grid）带 active / error / highlight 类时换色 -->
+    <Style Selector="TextBlock.TimelineTitle">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorText}" />
+    </Style>
+    <Style Selector=".active TextBlock.TimelineTitle">
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightBold}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorPrimary}" />
+    </Style>
+    <Style Selector=".error TextBlock.TimelineTitle">
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightBold}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorDanger}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.TimelineDetail">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextQuaternary}" />
+    </Style>
+    <Style Selector=".active SelectableTextBlock.TimelineDetail, .highlight SelectableTextBlock.TimelineDetail">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorPrimary}" />
+    </Style>
+
+    <!-- 评估/结果徽标：默认中性灰；载体带 qualified / unqualified 类时转为绿 / 红 -->
+    <Style Selector="Border.ResultBadge">
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="CornerRadius" Value="9999" />
+        <Setter Property="Background" Value="{DynamicResource GuColorNeutralSoft}" />
+    </Style>
+    <Style Selector="Border.ResultBadge TextBlock">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeCaption}" />
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightBold}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorNeutral}" />
+    </Style>
+    <Style Selector="Border.qualified Border.ResultBadge">
+        <Setter Property="Background" Value="{DynamicResource GuColorSuccessSoft}" />
+    </Style>
+    <Style Selector="Border.qualified Border.ResultBadge TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorSuccess}" />
+    </Style>
+    <Style Selector="Border.unqualified Border.ResultBadge">
+        <Setter Property="Background" Value="{DynamicResource GuColorDangerSoft}" />
+    </Style>
+    <Style Selector="Border.unqualified Border.ResultBadge TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorDanger}" />
+    </Style>
+</Styles>

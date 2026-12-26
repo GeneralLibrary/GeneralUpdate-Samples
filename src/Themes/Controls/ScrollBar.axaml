@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      滚动条几何与着色（覆盖 Semi Shared/ScrollViewer.axaml 的同名键，本库资源优先于基座）：
+      - 列宽 12 > thumb 展开宽 4：配合导航行卡片右缘的 12 缩进，thumb 与内容之间的空隙
+        = 列宽 - thumb 宽（hover 8 / 收起态 10），滚动条不再叠压在导航项等内容的右缘上；
+      - 未悬停时 thumb 保持 Semi 的 2px 收起态（ScrollBarThumbCollapsedThickness），悬停展开；
+      - thumb 转淡色蓝灰、悬停加深一档（照抄 GeneralUpdate.Tools 的滚动条精致化）。
+    -->
+    <x:Double x:Key="ScrollBarThickness">12</x:Double>
+    <x:Double x:Key="ScrollBarThumbThickness">4</x:Double>
+    <CornerRadius x:Key="ScrollBarThumbCornerRadius">2</CornerRadius>
+    <StaticResource x:Key="ScrollBarThumbForeground" ResourceKey="GuColorTextQuaternary" />
+    <StaticResource x:Key="ScrollBarThumbPointeroverForeground" ResourceKey="GuColorTextTertiary" />
+</ResourceDictionary>
