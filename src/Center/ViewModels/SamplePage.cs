@@ -1,9 +1,9 @@
 using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
+using Avalonia.Controls;
 using Avalonia.Threading;
 using Center.Samples;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 
 namespace Center.ViewModels;
 
@@ -44,14 +44,15 @@ public sealed partial class TimelineItem(string key, string? detail = null, bool
     [ObservableProperty] public partial bool Done { get; set; }
 }
 
-public sealed record SampleGroup(IObservable<string?> Title, SamplePage[] Pages);
-
 public sealed partial class SamplePage(ISample sample, ShellViewModel shell) : ObservableObject
 {
     public ISample Sample => sample;
     public ShellViewModel Shell => shell;
     public Language Text => Language.Instance;
     public IObservable<string?> Title { get; } = Language.Lookup(sample.Title);
+    // Sidebar icon of this page as SVG path data. The nav template renders it as a stroked Path
+    // whose color the nav theme sets for the normal and the selected state; no color is set here.
+    public string Icon { get; } = Icons.ForCategory(sample.Category);
     public IObservable<string?> Description { get; } = Language.Lookup($"{sample.Key}.description");
     public IObservable<string?>? SwitchLabel { get; } = sample.SwitchKey is { } toggle ? Language.Lookup(toggle) : null;
     public IObservable<string?>? ParameterLabel { get; } = sample.ParameterKey is { } key ? Language.Lookup(key) : null;
@@ -73,9 +74,6 @@ public sealed partial class SamplePage(ISample sample, ShellViewModel shell) : O
     [ObservableProperty] public partial double Percent { get; set; }
     [ObservableProperty] public partial string Speed { get; set; } = "—";
     [ObservableProperty] public partial bool Running { get; set; }
-
-    [RelayCommand]
-    private void Select() => Shell.Open(this);
 
     public void Reset()
     {
