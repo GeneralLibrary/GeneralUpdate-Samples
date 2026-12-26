@@ -1,0 +1,92 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      文字角色样式类：视图按"这段文字是什么"选类，不写死字号与颜色（照抄 maxsoleg TextBlock.axaml）。
+      值来自 Tokens/Typography 与 Variants/Colors。类名刻意避开 Semi 的 TextBlock 类。
+      不设置 TextBlock 的全局默认前景色——样式优先级高于继承值，全局设置会盖掉按钮等内容宿主
+      传下来的前景色（主色按钮上的白字会变成深色）。默认文字色由视图根元素的
+      Foreground="{DynamicResource GuColorText}" 提供。
+      Error / Accent 为 Center 专用扩展（对应旧 App.axaml 的 error / active 类语义）。
+    -->
+
+    <!-- 页头：眉题（大写英文、宽字距、主色） -->
+    <Style Selector="TextBlock.PageEyebrow">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeMicro}" />
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightMedium}" />
+        <Setter Property="LetterSpacing" Value="{DynamicResource GuLetterSpacingEyebrow}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorPrimary}" />
+    </Style>
+
+    <!-- 页头：标题 -->
+    <Style Selector="TextBlock.PageTitle">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeHeadline}" />
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightBold}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorText}" />
+    </Style>
+
+    <!-- 页头：一句话说明 -->
+    <Style Selector="TextBlock.PageDescription">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeCaption}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextMuted}" />
+    </Style>
+
+    <!-- 卡片标题 -->
+    <Style Selector="TextBlock.SectionTitle">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBody}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorText}" />
+    </Style>
+
+    <!-- 栏目小标题（如侧栏眉题）：小字 + 宽字距 -->
+    <Style Selector="TextBlock.SectionCaption">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeMicro}" />
+        <Setter Property="LetterSpacing" Value="{DynamicResource GuLetterSpacingCaption}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextMuted}" />
+    </Style>
+
+    <!-- 数值组：标签 / 数值 / 单位 -->
+    <Style Selector="TextBlock.MetricLabel">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBodyLarge}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextTertiary}" />
+    </Style>
+    <Style Selector="TextBlock.MetricValue">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeDisplay}" />
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightBold}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorText}" />
+    </Style>
+    <Style Selector="TextBlock.MetricUnit">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBody}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextQuaternary}" />
+    </Style>
+
+    <!-- 表单/控件旁的小说明文字（自动换行） -->
+    <Style Selector="TextBlock.TileTitle">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeSubtitle}" />
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightMedium}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorText}" />
+    </Style>
+    <Style Selector="TextBlock.TileDescription">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBody}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextQuaternary}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- 页脚注记 -->
+    <Style Selector="TextBlock.FooterNote">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeCaption}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextTertiary}" />
+    </Style>
+
+    <!-- 错误提示文字（危险色、换行） -->
+    <Style Selector="TextBlock.Error">
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBody}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorDanger}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- 强调文字：主色加粗（时间线激活项等） -->
+    <Style Selector="TextBlock.Accent, SelectableTextBlock.Accent">
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightBold}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorPrimary}" />
+    </Style>
+</Styles>

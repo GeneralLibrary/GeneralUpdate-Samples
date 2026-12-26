@@ -1,0 +1,121 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      按钮：全部 BasedOn Semi 的 Button 主题，复用其模板与交互，只改外观（照抄 maxsoleg Button.axaml）。
+      Semi 的按钮模板不把 Background 直接 TemplateBinding 到模板根，而是由主题样式写到模板部件
+      ContentPresenter#PART_ContentPresenter 上，所以悬停/按下等状态也必须针对该部件覆盖
+      （派生主题的样式排在基座之后，同等特异性下优先）。
+      保险起见：按钮自身与模板部件两处都设（前者供状态读取，后者是实际着色处）。
+      注意清阴影必须写 none 而不是 {x:Null}——模板部件选择器下 {x:Null} 会编译成空字符串，
+      运行期抛 InvalidCastException。
+    -->
+
+    <!-- 无外观按钮：透明底、无边框、内容拉伸，用作"整块可点击"的容器 -->
+    <ControlTheme x:Key="GuBareButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorPrimaryTint}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorSurfaceMuted}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+    </ControlTheme>
+
+    <!-- 主操作按钮：主色实底、带主色投影 -->
+    <ControlTheme x:Key="GuPrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{DynamicResource GuColorPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GuColorPrimary}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextOnPrimary}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusControl}" />
+        <Setter Property="MinHeight" Value="46" />
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBodyLarge}" />
+        <Setter Property="FontWeight" Value="{DynamicResource GuFontWeightMedium}" />
+        <!-- Semi 默认按钮主题把对齐设为居中；这里改为横向撑满所在单元、纵向按高度居中 -->
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Style Selector="^ /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BoxShadow" Value="{DynamicResource GuShadowPrimaryButton}" />
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Background" Value="{DynamicResource GuColorPrimaryHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuColorPrimaryHover}" />
+        </Style>
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorPrimaryHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuColorPrimaryHover}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorPrimaryPressed}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuColorPrimaryPressed}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorSurfaceMuted}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuColorBorder}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuColorTextMuted}" />
+            <!-- 清阴影用 none 而不是 {x:Null}：见文件头注释 -->
+            <Setter Property="BoxShadow" Value="none" />
+        </Style>
+    </ControlTheme>
+
+    <!-- 次级按钮：卡片面、灰蓝描边 -->
+    <ControlTheme x:Key="GuSecondaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{DynamicResource GuColorSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GuColorBorderControl}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextSecondary}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusControl}" />
+        <Setter Property="MinHeight" Value="46" />
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBodyLarge}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorSurfaceSubtle}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuColorPrimaryTint}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorSurfaceMuted}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuColorBorderControl}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- 紧凑主操作按钮 -->
+    <ControlTheme x:Key="GuPrimaryCompactButton" TargetType="Button" BasedOn="{StaticResource GuPrimaryButton}">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="14,6" />
+    </ControlTheme>
+
+    <!-- 紧凑次级按钮：与紧凑主操作按钮成对使用 -->
+    <ControlTheme x:Key="GuSecondaryCompactButton" TargetType="Button" BasedOn="{StaticResource GuSecondaryButton}">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="14,6" />
+    </ControlTheme>
+
+    <!-- 状态胶囊：顶栏右侧的连接状态（全弧圆角、卡片面） -->
+    <ControlTheme x:Key="GuStatusPillButton" TargetType="Button" BasedOn="{StaticResource GuBareButton}">
+        <Setter Property="Background" Value="{DynamicResource GuColorSurface}" />
+        <Setter Property="CornerRadius" Value="9999" />
+        <Setter Property="Padding" Value="6,4" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorSurfaceSubtle}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorSurfaceMuted}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

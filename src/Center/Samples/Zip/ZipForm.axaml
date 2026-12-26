@@ -3,14 +3,14 @@
              xmlns:zip="using:Center.Samples.Zip"
              x:Class="Center.Samples.Zip.ZipForm" x:DataType="zip:ZipSample">
     <StackPanel Spacing="6">
-        <Border Padding="8,5" CornerRadius="5" Background="{DynamicResource SemiColorFill0}">
+        <Border Theme="{StaticResource GuChip}" Padding="8,5">
             <StackPanel Spacing="4">
                 <WrapPanel IsVisible="{Binding Native}">
-                    <TextBlock Text="{Binding Text.zip_flow_native^}" Foreground="{DynamicResource SemiColorSuccess}" />
+                    <TextBlock Text="{Binding Text.zip_flow_native^}" Foreground="{DynamicResource GuColorSuccess}" />
                     <TextBlock Margin="6,0" Text="{Binding NativeVersion}" />
                 </WrapPanel>
-                <Border IsVisible="{Binding !Native}" Padding="6,2" BorderThickness="3,0,0,0"
-                        BorderBrush="{DynamicResource SemiColorWarning}" Background="{DynamicResource SemiColorWarningLight}">
+                <Border IsVisible="{Binding !Native}" Padding="6,2" CornerRadius="0,8,8,0" BorderThickness="4,0,0,0"
+                        BorderBrush="{DynamicResource GuColorDanger}" Background="{DynamicResource GuColorDangerSoft}">
                     <TextBlock TextWrapping="Wrap" Text="{Binding Text.zip_flow_degraded^}" />
                 </Border>
                 <ItemsControl ItemsSource="{Binding Choices}">
@@ -18,9 +18,9 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="zip:ZipFormat">
                             <StackPanel Orientation="Horizontal" Margin="0,0,10,0" ToolTip.Tip="{Binding Status^}">
-                                <TextBlock IsVisible="{Binding Writable}" Classes="caption" Foreground="{DynamicResource SemiColorPrimary}" Text="{Binding Name}" />
-                                <TextBlock IsVisible="{Binding ReadOnly}" Classes="caption" Text="{Binding Name}" FontStyle="Italic" />
-                                <TextBlock IsVisible="{Binding !Available}" Classes="caption" IsEnabled="False" Text="{Binding Name}" TextDecorations="Strikethrough" />
+                                <TextBlock IsVisible="{Binding Writable}" Classes="FooterNote" Foreground="{DynamicResource GuColorPrimary}" Text="{Binding Name}" />
+                                <TextBlock IsVisible="{Binding ReadOnly}" Classes="FooterNote" Text="{Binding Name}" FontStyle="Italic" />
+                                <TextBlock IsVisible="{Binding !Available}" Classes="FooterNote" IsEnabled="False" Text="{Binding Name}" TextDecorations="Strikethrough" />
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -28,12 +28,12 @@
             </StackPanel>
         </Border>
         <Grid IsVisible="{Binding Flow}" ColumnDefinitions="*,140,164" ColumnSpacing="12">
-            <StackPanel Spacing="3">
-                <TextBlock Classes="caption" Text="{Binding Text.zip_flow_source^}" />
-                <TextBox Text="{Binding Source, Mode=TwoWay}" PlaceholderText="{Binding Text.zip_flow_builtin^}" />
+            <StackPanel Spacing="6">
+                <TextBlock Classes="MetricLabel" Text="{Binding Text.zip_flow_source^}" />
+                <TextBox Theme="{StaticResource GuInputBox}" Text="{Binding Source, Mode=TwoWay}" PlaceholderText="{Binding Text.zip_flow_builtin^}" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Spacing="3">
-                <TextBlock Classes="caption" Text="{Binding Text.zip_flow_format^}" />
+            <StackPanel Grid.Column="1" Spacing="6">
+                <TextBlock Classes="MetricLabel" Text="{Binding Text.zip_flow_format^}" />
                 <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding Format, Mode=TwoWay}" HorizontalAlignment="Stretch">
                     <ComboBox.Styles>
                         <Style Selector="ComboBoxItem" x:DataType="zip:ZipFormat">
@@ -47,8 +47,8 @@
                     </ComboBox.ItemTemplate>
                 </ComboBox>
             </StackPanel>
-            <StackPanel Grid.Column="2" Spacing="3">
-                <TextBlock Classes="caption" Text="{Binding Text.zip_flow_level^}" />
+            <StackPanel Grid.Column="2" Spacing="6">
+                <TextBlock Classes="MetricLabel" Text="{Binding Text.zip_flow_level^}" />
                 <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding Level, Mode=TwoWay}" HorizontalAlignment="Stretch" />
             </StackPanel>
         </Grid>
@@ -67,7 +67,7 @@
                     <SelectableTextBlock Text="{Binding DemoPassword}" />
                 </StackPanel>
             </WrapPanel>
-            <TextBlock Classes="muted" Text="{Binding AlgorithmInfo^}" />
+            <TextBlock Classes="TileDescription" Text="{Binding AlgorithmInfo^}" />
         </StackPanel>
     </StackPanel>
 </UserControl>

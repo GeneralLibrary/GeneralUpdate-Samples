@@ -1,0 +1,77 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      面与分隔：卡片、信息片、胶囊标签、图标底框、分隔线（照抄 maxsoleg Surfaces）。
+      内容区里的卡片与页面级卡片只差圆角、描边与投影强度，外观尺寸全部来自 Tokens、Variants/Shadows。
+      带投影的主题要求父容器不裁剪（ClipToBounds=False），并在四周留出足够的留白。
+    -->
+
+    <!-- 页面级卡片：页头、侧栏、内容区（圆角 18） -->
+    <ControlTheme x:Key="GuShellCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource GuColorSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GuColorBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusShell}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource GuShadowShell}" />
+    </ControlTheme>
+
+    <!-- 内容区内的卡片（圆角 16） -->
+    <ControlTheme x:Key="GuCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource GuColorSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GuColorBorderCard}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusCard}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource GuShadowCard}" />
+    </ControlTheme>
+
+    <!-- 浅底信息片（圆角 10、浅底、细描边） -->
+    <ControlTheme x:Key="GuChip" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource GuColorSurfaceSubtle}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GuColorBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusControl}" />
+    </ControlTheme>
+
+    <!-- 信息统计片（圆角 10、主色系描边） -->
+    <ControlTheme x:Key="GuStatChip" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource GuColorSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GuColorBorderStat}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusControl}" />
+    </ControlTheme>
+
+    <!-- 卡片内的统计小块（灰蓝底、无边框） -->
+    <ControlTheme x:Key="GuStatCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource GuColorSurfaceMuted}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusInner}" />
+        <Setter Property="Padding" Value="16,12" />
+    </ControlTheme>
+
+    <!-- 胶囊标签 -->
+    <ControlTheme x:Key="GuTag" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource GuColorSurfaceMuted}" />
+        <Setter Property="CornerRadius" Value="9999" />
+    </ControlTheme>
+
+    <!-- 图标底框：承放图标的主色浅底方块（48x48，圆角 14） -->
+    <ControlTheme x:Key="GuIconBox" TargetType="Border">
+        <Setter Property="Width" Value="48" />
+        <Setter Property="Height" Value="48" />
+        <Setter Property="Background" Value="{DynamicResource GuColorPrimaryTint}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusButton}" />
+    </ControlTheme>
+
+    <!-- 横向分隔线（拉满所在容器宽度） -->
+    <ControlTheme x:Key="GuDivider" TargetType="Border">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource GuColorDivider}" />
+    </ControlTheme>
+
+    <!-- 纵向分隔线（顶栏工具区之间） -->
+    <ControlTheme x:Key="GuVerticalDivider" TargetType="Border">
+        <Setter Property="Width" Value="1" />
+        <Setter Property="Margin" Value="2,6" />
+        <Setter Property="Background" Value="{DynamicResource GuColorDivider}" />
+    </ControlTheme>
+</ResourceDictionary>

@@ -1,32 +1,72 @@
-<Window xmlns="https://github.com/avaloniaui"
+<Window x:Class="Center.CodeDialog"
+        xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:Center"
-        x:Class="Center.CodeDialog"
-        Width="880" Height="660" MinWidth="560" MinHeight="420"
-        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-    <Grid RowDefinitions="*,Auto" Margin="16,14">
-        <Border BorderBrush="{DynamicResource SemiColorBorder}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
-            <Grid ColumnDefinitions="Auto,*">
-                <!-- A sample that starts other processes lists their sources; one text box shows the chosen file. -->
-                <ListBox x:Name="FileList" Width="330" BorderThickness="0,0,1,0" Background="Transparent" Padding="4,6"
-                         SelectionChanged="PickFile">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="local:CodeFile">
-                            <TextBlock Text="{Binding Name}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12"
-                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-                <TextBox x:Name="CodeBox" Grid.Column="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
-                         BorderThickness="0" Background="Transparent" Margin="10"
-                         FontFamily="Cascadia Mono,Consolas,monospace" FontSize="13"
-                         ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                         ScrollViewer.VerticalScrollBarVisibility="Auto" />
+        Width="880" Height="660"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" CanResize="False"
+        Foreground="{DynamicResource GuColorText}"
+
+        ExtendClientAreaToDecorationsHint="True"
+        WindowDecorations="None"
+
+        TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        Background="Transparent">
+
+    <!-- 代码查看弹窗（GeneralPack 弹窗风格）：透明窗体留出 24px 投影空间，内层窗框承担
+         圆角（r18）+ 弹窗级阴影（GuShadowDialog）；自绘弹窗头 84 高（标题 22 Bold + 文件名副标题
+         + 右上关闭键），底栏按钮右对齐。 -->
+    <Grid Margin="24">
+        <Border Background="{DynamicResource GuColorPageBackground}" CornerRadius="{DynamicResource GuRadiusShell}"
+                BoxShadow="{DynamicResource GuShadowDialog}" Padding="6">
+            <Grid Margin="16" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+                <Border Height="{DynamicResource GuDialogHeaderHeight}" Padding="4,0,0,0"
+                        BorderBrush="{DynamicResource GuColorDialogDivider}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource GuContentSpacing}">
+                        <StackPanel VerticalAlignment="Center" Spacing="4">
+                            <TextBlock x:Name="HeaderTitle" TextTrimming="CharacterEllipsis"
+                                       FontSize="{DynamicResource GuFontSizeDialogTitle}"
+                                       FontWeight="{DynamicResource GuFontWeightBold}"
+                                       Foreground="{DynamicResource GuColorText}" />
+                            <TextBlock x:Name="HeaderSubtitle" TextTrimming="CharacterEllipsis"
+                                       FontSize="{DynamicResource GuFontSizeBody}"
+                                       Foreground="{DynamicResource GuColorTextQuaternary}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Theme="{StaticResource GuCaptionButton}" Classes="Close"
+                                VerticalAlignment="Center" Margin="0,0,8,0" Click="CancelCode">
+                            <Path Width="16" Height="16" Stretch="None"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.5" Data="M4,4 L12,12 M12,4 L4,12" />
+                        </Button>
+                    </Grid>
+                </Border>
+                <Border Grid.Row="1" Background="{DynamicResource GuColorSurfaceSubtle}"
+                        BorderBrush="{DynamicResource GuColorBorder}"
+                        BorderThickness="1" CornerRadius="{DynamicResource GuRadiusSmall}" ClipToBounds="True">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <!-- A sample that starts other processes lists their sources; one text box shows the chosen file. -->
+                        <ListBox x:Name="FileList" Width="330" BorderBrush="{DynamicResource GuColorBorder}" BorderThickness="0,0,1,0"
+                                 Background="Transparent" Padding="4,6" SelectionChanged="PickFile">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="local:CodeFile">
+                                    <TextBlock Text="{Binding Name}" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12"
+                                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBox x:Name="CodeBox" Grid.Column="1" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                                 BorderThickness="0" Background="Transparent" Margin="10"
+                                 FontFamily="Cascadia Mono,Consolas,monospace" FontSize="13" Foreground="{DynamicResource GuColorText}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"
+                            Spacing="{DynamicResource GuActionSpacing}">
+                    <Button x:Name="CancelButton" Theme="{StaticResource GuSecondaryButton}" MinWidth="84" IsCancel="True" Click="CancelCode" />
+                    <Button x:Name="CopyButton" Theme="{StaticResource GuPrimaryButton}" MinWidth="84" IsDefault="True" Click="CopyCode" />
+                </StackPanel>
             </Grid>
         </Border>
-        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,12,0,0">
-            <Button x:Name="CancelButton" MinWidth="84" IsCancel="True" Click="CancelCode" />
-            <Button x:Name="CopyButton" Classes="Primary" MinWidth="84" IsDefault="True" Click="CopyCode" />
-        </StackPanel>
     </Grid>
 </Window>

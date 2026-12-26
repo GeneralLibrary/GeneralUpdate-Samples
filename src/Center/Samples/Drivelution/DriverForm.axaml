@@ -3,8 +3,8 @@
              xmlns:driver="using:Center.Samples.Drivelution"
              x:Class="Center.Samples.Drivelution.DriverForm" x:DataType="driver:DriverOptions">
     <StackPanel Spacing="6">
-        <StackPanel Spacing="4">
-            <TextBlock Classes="caption" Text="{Binding Text.drivelution_pipeline_scenario^}" />
+        <StackPanel Spacing="6">
+            <TextBlock Classes="MetricLabel" Text="{Binding Text.drivelution_pipeline_scenario^}" />
             <ComboBox MinWidth="260" HorizontalAlignment="Left" ItemsSource="{Binding Choices}" SelectedItem="{Binding Scenario, Mode=TwoWay}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="driver:DriverScenario">
@@ -13,6 +13,6 @@
                 </ComboBox.ItemTemplate>
             </ComboBox>
         </StackPanel>
-        <TextBlock Classes="muted" Text="{Binding Scenario.Info^}" />
+        <TextBlock Classes="TileDescription" Text="{Binding Scenario.Info^}" />
     </StackPanel>
 </UserControl>

@@ -4,6 +4,7 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Themes\GeneralUpdate.Themes.csproj" />
     <ProjectReference Include="..\Server\ServerSample.csproj" />
     <ProjectReference Include="..\Bowl.TestPeer\Bowl.TestPeer.csproj" />
     <!-- The native samples deploy the build output of both updater projects beside a program. -->
@@ -15,8 +16,6 @@
     <PackageReference Include="Irihi.Ursa" />
     <PackageReference Include="Irihi.Ursa.Themes.Semi" />
     <PackageReference Include="Irihi.Lingua" />
-    <PackageReference Include="Irihi.Iconica.Core" />
-    <PackageReference Include="Irihi.Iconica.IconPark" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
     <AdditionalFiles Include="Resources\*.json" />

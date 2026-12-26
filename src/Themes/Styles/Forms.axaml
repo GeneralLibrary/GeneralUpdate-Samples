@@ -1,0 +1,120 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      表单/弹窗样式（照抄 maxsoleg Forms.axaml，键名改 Gu 前缀）。
+      只在业务表单中调整输入控件外观，保留 Semi 的校验、焦点、下拉和键盘行为。
+      GuDialog 是 UserControl 模板：白色圆角卡片 + 84 高弹窗头（Tag=标题、
+      AutomationProperties.HelpText=副标题）+ 右上角关闭钮；宿主窗口只负责遮罩与限高。
+    -->
+
+    <!-- 表单作用域：输入控件统一行高 46、圆角 9、卡片面 -->
+    <Style Selector=":is(UserControl).GuForm, :is(UserControl).GuDialog">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextSecondary}" />
+        <Style Selector="^ TextBox, ^ ComboBox">
+            <Setter Property="MinHeight" Value="{DynamicResource GuFormFieldHeight}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusNavIcon}" />
+            <Setter Property="Background" Value="{DynamicResource GuColorSurface}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuColorFieldText}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GuColorFieldBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBodyLarge}" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^ TextBox">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^ ComboBox">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^ TextBox[IsReadOnly=True], ^ TextBox.MutedField">
+            <Setter Property="Background" Value="{DynamicResource GuColorFieldMuted}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuColorReadOnly}" />
+        </Style>
+        <Style Selector="^ CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource GuColorTextSecondary}" />
+            <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBodyLarge}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Style>
+
+    <!-- 表单标签：右对齐 -->
+    <Style Selector="TextBlock.FormLabel">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextSecondary}" />
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBodyLarge}" />
+    </Style>
+
+    <!-- 弹窗模板 -->
+    <Style Selector=":is(UserControl).GuDialog">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="UserControl">
+                <Border Background="{DynamicResource GuColorSurface}"
+                        BorderBrush="{DynamicResource GuColorDialogBorder}" BorderThickness="1"
+                        CornerRadius="{DynamicResource GuRadiusShell}" BoxShadow="{DynamicResource GuShadowDialog}">
+                    <Grid RowDefinitions="Auto,*">
+                        <Border Height="{DynamicResource GuDialogHeaderHeight}"
+                                Padding="{DynamicResource GuDialogHeaderPadding}"
+                                BorderBrush="{DynamicResource GuColorDialogDivider}" BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource GuContentSpacing}">
+                                <StackPanel VerticalAlignment="Center" Spacing="4">
+                                    <TextBlock Text="{TemplateBinding Tag}" TextTrimming="CharacterEllipsis"
+                                               FontSize="{DynamicResource GuFontSizeDialogTitle}"
+                                               FontWeight="{DynamicResource GuFontWeightBold}"
+                                               Foreground="{DynamicResource GuColorText}" />
+                                    <TextBlock Text="{TemplateBinding AutomationProperties.HelpText}" TextTrimming="CharacterEllipsis"
+                                               FontSize="{DynamicResource GuFontSizeBody}"
+                                               Foreground="{DynamicResource GuColorTextQuaternary}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Classes="DialogClose" AutomationProperties.Name="Close"
+                                        Theme="{DynamicResource GuBareButton}" VerticalAlignment="Center"
+                                        Width="{DynamicResource GuDialogCloseSize}" Height="{DynamicResource GuDialogCloseSize}"
+                                        CornerRadius="{DynamicResource GuRadiusNavIcon}" HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center" Background="{DynamicResource GuColorCloseButton}"
+                                        Foreground="{DynamicResource GuColorNeutral}">
+                                    <PathIcon Width="12" Height="12" Data="M0,1.4 L1.4,0 6,4.6 10.6,0 12,1.4 7.4,6 12,10.6 10.6,12 6,7.4 1.4,12 0,10.6 4.6,6 Z" />
+                                </Button>
+                            </Grid>
+                        </Border>
+                        <ContentPresenter Grid.Row="1" Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="Grid.DialogBody, StackPanel.DialogBody">
+        <Setter Property="Margin" Value="{DynamicResource GuDialogBodyMargin}" />
+    </Style>
+    <Style Selector="Grid.DialogFields">
+        <Setter Property="ColumnSpacing" Value="{DynamicResource GuFormColumnSpacing}" />
+        <Setter Property="RowSpacing" Value="{DynamicResource GuFormRowSpacing}" />
+    </Style>
+    <Style Selector="Grid.DialogFields > CheckBox">
+        <Setter Property="MinHeight" Value="{DynamicResource GuFormFieldHeight}" />
+    </Style>
+    <Style Selector="Border.DialogFooter">
+        <Setter Property="BorderBrush" Value="{DynamicResource GuColorDialogDivider}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="{DynamicResource GuDialogFooterPadding}" />
+    </Style>
+    <Style Selector="StackPanel.DialogActions">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="{DynamicResource GuActionSpacing}" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.DialogNotice">
+        <Setter Property="Theme" Value="{DynamicResource GuChip}" />
+        <Setter Property="Padding" Value="{DynamicResource GuNoticePadding}" />
+    </Style>
+    <Style Selector="Border.DialogNotice > TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBody}" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextQuaternary}" />
+    </Style>
+</Styles>

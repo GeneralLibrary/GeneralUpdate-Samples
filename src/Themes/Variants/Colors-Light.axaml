@@ -1,0 +1,99 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      语义色 token（浅色）。取值照抄 maxsoleg 设计体系（《1208设备软件ui优化.fig》解析值）。
+      视图与控件主题一律用 {DynamicResource} 引用这些键，不直接书写颜色值；
+      需要新颜色时先在这里登记成 token。文件内的 {StaticResource} 只引用同文件中更靠前的键。
+      暗色版本见 Colors-Dark.axaml，键名两套完全一致，按 ThemeVariant 切换。
+    -->
+
+    <!-- ========== 品牌 ========== -->
+    <!-- 主色：按钮、选中态、强调文字、图标 -->
+    <Color x:Key="GuBrandColor">#1F69E0</Color>
+    <SolidColorBrush x:Key="GuColorPrimary" Color="{StaticResource GuBrandColor}" />
+    <!-- 悬停/按下色由主色派生（提亮/压暗） -->
+    <SolidColorBrush x:Key="GuColorPrimaryHover" Color="#3B7BE6" />
+    <SolidColorBrush x:Key="GuColorPrimaryPressed" Color="#1A58B8" />
+    <!-- 主色禁用态（基座 Disabled 态桥接用） -->
+    <SolidColorBrush x:Key="GuColorPrimaryDisabled" Color="#B9CBF5" />
+    <!-- 主色浅底：图标底框、选中项浅底 -->
+    <SolidColorBrush x:Key="GuColorPrimaryTint" Color="#EAF2FF" />
+    <SolidColorBrush x:Key="GuColorPrimaryTintHover" Color="#DCE8FF" />
+    <SolidColorBrush x:Key="GuColorPrimaryTintPressed" Color="#CFE0FF" />
+
+    <!-- ========== 背景与面 ========== -->
+    <!-- 页面底色（页头/侧栏/内容卡片之外露出的部分） -->
+    <SolidColorBrush x:Key="GuColorPageBackground" Color="#F3F6FB" />
+    <!-- 卡片面 -->
+    <SolidColorBrush x:Key="GuColorSurface" Color="#FFFFFF" />
+    <!-- 浅底面：信息片、次级按钮悬停底 -->
+    <SolidColorBrush x:Key="GuColorSurfaceSubtle" Color="#F7F9FD" />
+    <!-- 灰蓝底面：分段轨道、标签胶囊、禁用底 -->
+    <SolidColorBrush x:Key="GuColorSurfaceMuted" Color="#F2F4F8" />
+
+    <!-- ========== 描边 ========== -->
+    <SolidColorBrush x:Key="GuColorBorder" Color="#E8EDF5" />
+    <!-- 内容区内的卡片描边（半透明灰蓝） -->
+    <SolidColorBrush x:Key="GuColorBorderCard" Color="#C1CCDE" Opacity="0.5" />
+    <!-- 次级按钮描边 -->
+    <SolidColorBrush x:Key="GuColorBorderControl" Color="#DCE5F2" />
+    <!-- 信息统计片描边 -->
+    <SolidColorBrush x:Key="GuColorBorderStat" Color="#86AEEE" />
+    <!-- 分隔线 -->
+    <SolidColorBrush x:Key="GuColorDivider" Color="#F0F2F6" />
+
+    <!-- ========== 文字（五级） ========== -->
+    <SolidColorBrush x:Key="GuColorText" Color="#293650" />
+    <SolidColorBrush x:Key="GuColorTextSecondary" Color="#52617A" />
+    <SolidColorBrush x:Key="GuColorTextTertiary" Color="#68758D" />
+    <SolidColorBrush x:Key="GuColorTextQuaternary" Color="#8390A3" />
+    <SolidColorBrush x:Key="GuColorTextMuted" Color="#99A2B3" />
+    <!-- 大号装饰性字符/图形的底色 -->
+    <SolidColorBrush x:Key="GuColorWatermark" Color="#C5CBD6" />
+    <!-- 主色/深色底上的文字与图标 -->
+    <SolidColorBrush x:Key="GuColorTextOnPrimary" Color="#FFFFFF" />
+
+    <!-- ========== 状态 ========== -->
+    <SolidColorBrush x:Key="GuColorSuccess" Color="#3BB346" />
+    <SolidColorBrush x:Key="GuColorSuccessSoft" Color="#3BB346" Opacity="0.12" />
+    <SolidColorBrush x:Key="GuColorDanger" Color="#FF6077" />
+    <SolidColorBrush x:Key="GuColorDangerSoft" Color="#FF6077" Opacity="0.10" />
+    <!-- 中性态：尚无结果等 -->
+    <SolidColorBrush x:Key="GuColorNeutral" Color="#8B95A7" />
+    <SolidColorBrush x:Key="GuColorNeutralSoft" Color="#8B95A7" Opacity="0.12" />
+
+    <!-- ========== 叠加/弹窗/表单 ========== -->
+    <SolidColorBrush x:Key="GuColorDialogMask" Color="#6625334C" />
+    <SolidColorBrush x:Key="GuColorDialogBorder" Color="#E5EBF4" />
+    <SolidColorBrush x:Key="GuColorDialogDivider" Color="#EDF1F6" />
+    <SolidColorBrush x:Key="GuColorCloseButton" Color="#F4F6FA" />
+    <SolidColorBrush x:Key="GuColorFieldBorder" Color="#DCE4EF" />
+    <SolidColorBrush x:Key="GuColorFieldText" Color="#33445E" />
+    <SolidColorBrush x:Key="GuColorFieldMuted" Color="#F5F7FA" />
+    <SolidColorBrush x:Key="GuColorReadOnly" Color="#8E99AA" />
+    <!-- 选中菜单项里的图标底框（主色上的半透明白） -->
+    <SolidColorBrush x:Key="GuColorOnPrimaryFaint" Color="#FFFFFF" Opacity="0.14" />
+
+    <!-- ========== 渐变 ========== -->
+    <LinearGradientBrush x:Key="GuBrushProgramCard" StartPoint="0%,0%" EndPoint="0%,100%">
+        <LinearGradientBrush.GradientStops>
+            <GradientStop Color="#F1F4FF" Offset="0.06" />
+            <GradientStop Color="#FFFFFF" Offset="0.65" />
+        </LinearGradientBrush.GradientStops>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="GuBrushAccentBar" StartPoint="0%,0%" EndPoint="100%,0%">
+        <LinearGradientBrush.GradientStops>
+            <GradientStop Color="#4355FF" Offset="0" />
+            <GradientStop Color="#72A4FF" Offset="1" />
+        </LinearGradientBrush.GradientStops>
+    </LinearGradientBrush>
+    <!-- 实时值与最大值之间的竖向分隔线（两端淡出） -->
+    <LinearGradientBrush x:Key="GuBrushValueDivider" StartPoint="0%,0%" EndPoint="0%,100%">
+        <LinearGradientBrush.GradientStops>
+            <GradientStop Color="#004355FF" Offset="0" />
+            <GradientStop Color="#824355FF" Offset="0.51" />
+            <GradientStop Color="#2E4355FF" Offset="1" />
+        </LinearGradientBrush.GradientStops>
+    </LinearGradientBrush>
+</ResourceDictionary>

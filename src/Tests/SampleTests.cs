@@ -557,14 +557,14 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                 Assert.True(shell.MissingServer);
                 Assert.False(run.IsEffectivelyEnabled);
                 // A native sample lists its program and the updater beside the sample's own source.
-                var native = shell.Groups.SelectMany(g => g.Pages).Single(p => p.Sample is RustSample);
+                var native = shell.NavGroups.SelectMany(g => g.Pages).Single(p => p.Sample is RustSample);
                 shell.Open(native);
                 window.UpdateLayout();
                 Assert.Contains(window.GetVisualDescendants().OfType<CheckBox>(),
                     c => c.IsEffectivelyVisible && c.Content as string == Language.Read("native.shared.cooperative"));
                 await ShowCodeDialog(window, Language.Read("shell.code.cancel"), timeout.Token, "class RustSample",
                     "Native/Sources/rust/main.rs");
-                var normal = shell.Groups.SelectMany(g => g.Pages).Single(p => p.Sample is NormalSample);
+                var normal = shell.NavGroups.SelectMany(g => g.Pages).Single(p => p.Sample is NormalSample);
                 shell.Open(normal);
                 window.UpdateLayout();
                 Assert.True(shell.CanRun);
@@ -609,7 +609,7 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                             block => block.Text?.Contains("ExtendedField") == true);
                     }
                 }
-                foreach (var zipPage in shell.Groups.SelectMany(g => g.Pages).Where(p => p.Sample is ZipSample))
+                foreach (var zipPage in shell.NavGroups.SelectMany(g => g.Pages).Where(p => p.Sample is ZipSample))
                 {
                     shell.Open(zipPage);
                     window.UpdateLayout();
@@ -689,7 +689,7 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                         Assert.Equal("shell.sample.cancelled", zipPage.Timeline.Last().Key);
                     }
                 }
-                var driverPage = shell.Groups.SelectMany(g => g.Pages).Single(p => p.Sample is PipelineSample);
+                var driverPage = shell.NavGroups.SelectMany(g => g.Pages).Single(p => p.Sample is PipelineSample);
                 shell.Open(driverPage);
                 window.UpdateLayout();
                 var pipeline = (PipelineSample)driverPage.Sample;
@@ -738,7 +738,7 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                     Assert.DoesNotContain(driverPanel.GetVisualDescendants().OfType<TextBlock>(), b => b.IsEffectivelyVisible &&
                         b.Text == Language.Read("drivelution.shared.commands"));
                 }
-                shell.Open(shell.Groups.SelectMany(g => g.Pages).First(p => !p.Sample.RequiresServer));
+                shell.Open(shell.NavGroups.SelectMany(g => g.Pages).First(p => !p.Sample.RequiresServer));
                 Assert.True(shell.CanRun);
                 var previous = shell.AssetPath;
                 await shell.RegenerateCommand.ExecuteAsync(null);
@@ -763,7 +763,7 @@ public sealed class SampleTests(ITestOutputHelper output) : ILogSink
                 Assert.Equal(2, restored.ThemeIndex);
                 Assert.Equal(1, restored.LanguageIndex);
                 Assert.Equal(ThemeVariant.Dark, Application.Current.RequestedThemeVariant);
-                shell.Open(shell.Groups.SelectMany(g => g.Pages).Single(p => p.Sample.Key == "core.resume"));
+                shell.Open(shell.NavGroups.SelectMany(g => g.Pages).Single(p => p.Sample.Key == "core.resume"));
                 var transfer = shell.RunCommand.ExecuteAsync(null);
                 shell.RunCommand.Cancel();
                 await transfer;

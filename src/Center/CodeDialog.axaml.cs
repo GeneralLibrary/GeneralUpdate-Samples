@@ -37,7 +37,10 @@ public sealed partial class CodeDialog : Window
     private void Show(CodeFile file)
     {
         _current = file;
-        Title = $"{Language.Read("shell.code.title")} · {file.Name}";
+        var title = Language.Read("shell.code.title");
+        Title = $"{title} · {file.Name}";
+        HeaderTitle.Text = title;
+        HeaderSubtitle.Text = file.Name;
         CodeBox.Text = file.Code;
         CodeBox.CaretIndex = 0;
     }

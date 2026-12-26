@@ -1,0 +1,99 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      侧栏导航（照抄 maxsoleg 的两级结构）：主 ListBox 的 SelectedItem 双向绑定
+      ShellViewModel.SelectedGroupNav，切页只由该属性 setter 触发；每个组 = 模块头
+      （52 高、圆角 13，内容层 NavRow/NavIconBox/NavIcon/NavText）+ 组内页面子菜单
+      （ItemsControl + NavSubRow 整行点击面，默认收起、随组选中展开）。模块头与底部
+      固定链接（GuNavItem 容器）共用同一套 NavRow 后代样式，颜色与状态背景全部由
+      Styles/Nav.axaml 控制。
+
+      GeneralPack 实测经验：
+      1) 模板根容器用 Grid 不用 Panel（Panel 不拉伸子元素，背景 Border 会收缩成内容宽）；
+      2) /template/ 部件样式必须嵌套在伪类样式内（ControlTheme 直连的不带伪类的
+         /template/ 子样式不生效）——本主题没有伪类背景，仅保留经验 1；
+      3) ListBox 与 ListBoxItem 默认裁剪，必须显式关闭，否则光晕被裁成贴边直线。
+    -->
+
+    <!-- 菜单项容器：只承担布局与命中行为，视觉全在内容层 -->
+    <ControlTheme x:Key="GuNavItem" TargetType="ListBoxItem">
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- Grid 带透明背景：命中区覆盖整行（含行卡片右缘为滚动条让出的缩进带），
+                     空白处点击才能触发选择（透明无背景的容器点击会穿透到列表空白处）。 -->
+                <Grid Background="Transparent">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Stretch" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!--
+      分组容器（照 maxsoleg 主菜单 item）：透明、无伪类背景——视觉在内容层（NavRow 模块头 +
+      NavSub 子菜单），选中/悬停着色由 Styles/Nav.axaml 的后代规则按 :selected 伪类驱动。
+    -->
+    <ControlTheme x:Key="GuNavGroupItem" TargetType="ListBoxItem">
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Margin" Value="0,0,0,7" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- Grid 带透明背景：命中区覆盖整行（含行卡片右缘为滚动条让出的缩进带）。
+                     若保持透明无背景，点击会穿透到列表空白处，导致行内空白处点击不触发切换。 -->
+                <Grid Background="Transparent">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Stretch" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!--
+      组内子菜单：宿主用 ItemsControl（Classes="NavSub"，缩进/展开规则在 Styles/Nav.axaml），
+      不用嵌套 ListBox——嵌套 ListBoxItem 的指针选择对模板部件命中的行内空白处不生效
+      （只有文字区域可切页）。子项为整行透明 Border（NavSubRow），点击由宿主 code-behind
+      的 OnNavSubPointerReleased 按 DataContext 分派；选中浅蓝底由 Classes.selected 驱动
+      （样式见 Styles/Nav.axaml）。左缩进 43（13 内边距 + 30 图标底框）+ 9 使文字与模块头
+      对齐；右缩进 12 与行卡片一致让出滚动条轨道。
+    -->
+
+    <!-- 菜单容器：透明无边框，间距与滚动交给宿主卡片；项数多时由列表自身滚动 -->
+    <ControlTheme x:Key="GuNavList" TargetType="ListBox">
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ItemContainerTheme" Value="{StaticResource GuNavGroupItem}" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ListBox">
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <ScrollViewer Margin="{TemplateBinding Padding}"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

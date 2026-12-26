@@ -1,0 +1,102 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      侧栏导航内容层着色（照抄 maxsoleg ShellStyles / GeneralUpdate.Tools Styles/Nav.axaml）：
+      两级导航共用一套规则——模块头（组）与底部固定链接的行卡片（NavRow）、图标底框
+      （NavIconBox）、线性图标（NavIcon）与文字（NavText）随所属 ListBoxItem 的伪类切换外观；
+      组内子菜单（NavSub）默认收起、随组选中展开。必须用普通 Styles 的后代选择器
+      （ControlTheme 内不允许直接嵌套后代选择器）。未选中项图标与文字同用 Secondary 一档。
+      子菜单只在选中组展开，因此鼠标落在子项上时组头必为选中态（selected 规则声明在
+      pointerover 之后，同特异性后者胜），不会被悬停底色串扰。
+    -->
+
+    <!-- 组内子菜单：默认收起，仅所属组被选中时展开（照 maxsoleg SettingsChildren） -->
+    <Style Selector="ItemsControl.NavSub">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ListBoxItem:selected ItemsControl.NavSub">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+
+    <!-- 子菜单行（NavSubRow）：默认底为 #01000000——Avalonia 命中测试对完全透明（opacity 0）
+         的画刷不命中，未选中行全链 Transparent 会让行内空白点击穿透到子列表层导致无法切页；
+         1/255 不透明度视觉不可见但参与命中。不加 BrushTransition：透明黑 → 浅白的插值
+         中段是半透明深色，鼠标进出子项时会闪现灰底。选中态绑定 SamplePage.Selected
+         （Shell.Open 维护），不依赖容器选择机制 -->
+    <Style Selector="Border.NavSubRow">
+        <Setter Property="Background" Value="#01000000" />
+    </Style>
+    <Style Selector="Border.NavSubRow > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextTertiary}" />
+        <Setter Property="FontSize" Value="{DynamicResource GuFontSizeBody}" />
+    </Style>
+    <Style Selector="Border.NavSubRow:pointerover">
+        <Setter Property="Background" Value="{DynamicResource GuColorSurfaceSubtle}" />
+    </Style>
+    <Style Selector="Border.NavSubRow:pointerover > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorText}" />
+    </Style>
+    <Style Selector="Border.NavSubRow.selected">
+        <Setter Property="Background" Value="{DynamicResource GuColorPrimaryTint}" />
+    </Style>
+    <Style Selector="Border.NavSubRow.selected > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorPrimary}" />
+    </Style>
+
+    <!-- 行卡片：未选中浅底，悬停提亮，选中主色实底 + 主色光晕。
+         右缘缩进 12 让出滚动条轨道（Semi 滚动条 overlay 叠在列表右缘，不缩进会压住行卡片） -->
+    <Style Selector="ListBoxItem Border.NavRow">
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Margin" Value="0,0,12,0" />
+        <Setter Property="Padding" Value="13,0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusNavItem}" />
+        <Setter Property="Background" Value="{DynamicResource GuColorSurfaceMuted}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.15" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="ListBoxItem:pointerover Border.NavRow">
+        <Setter Property="Background" Value="{DynamicResource GuColorSurfaceSubtle}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected Border.NavRow">
+        <Setter Property="Background" Value="{DynamicResource GuColorPrimary}" />
+        <!-- 用收窄的 GuShadowNavGlow 而非 GuShadowPrimaryGlow：偏移+模糊超出项间距（10）的
+             光晕会被相邻 ListBoxItem 的不透明底色按绘制顺序盖住，只在间隙残留贴边直线 -->
+        <Setter Property="BoxShadow" Value="{DynamicResource GuShadowNavGlow}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected:pointerover Border.NavRow">
+        <Setter Property="Background" Value="{DynamicResource GuColorPrimaryHover}" />
+    </Style>
+
+    <!-- 图标底框：页面背景色圆角块，选中转半透明白 -->
+    <Style Selector="ListBoxItem Border.NavIconBox">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusNavIcon}" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource GuColorPageBackground}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected Border.NavIconBox">
+        <Setter Property="Background" Value="{DynamicResource GuColorOnPrimaryFaint}" />
+    </Style>
+
+    <!-- 线性图标：尺寸与线型在宿主模板里，颜色一律由这里控制（本地值会盖掉选中换色） -->
+    <Style Selector="ListBoxItem Path#NavIcon">
+        <Setter Property="Stroke" Value="{DynamicResource GuColorTextSecondary}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected Path#NavIcon">
+        <Setter Property="Stroke" Value="{DynamicResource GuColorTextOnPrimary}" />
+    </Style>
+
+    <!-- 文字：同图标一档，选中转主底上的白 -->
+    <Style Selector="ListBoxItem TextBlock.NavText">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextSecondary}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected TextBlock.NavText">
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextOnPrimary}" />
+    </Style>
+</Styles>

@@ -1,0 +1,210 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      Semi / Ursa 主色族换肤桥接：把基座的"控件级别名键"逐键指向本库 Gu* token。
+      为什么逐键：别名键（如 ButtonSolidPrimaryBackground）在基座主题自己的作用域内解析并固化，
+      外层覆盖 SemiColorPrimary 顶层键到不了它们；只有重定义别名键本身才能换装。
+      键清单由 gen_semi_bridge.py 按本机源码统计（Semi.Avalonia 12.2.0 + Ursa.Themes.Semi 2.3.2，
+      Themes/Light 与 Themes/Shared 沿别名链解析到主色族，共 129 条）。
+      升级 Semi / Ursa 后必须重新统计，未登记的主色族别名键会回退成 Semi 默认蓝。
+      只桥接品牌主色族，表单控件的中性色保持 Semi 默认。
+      本文件被 Light/Dark 两个变体字典同时引入：桥接条目内的 StaticResource 在各自变体
+      字典链内解析 Gu* token，固化的就是当前变体的值。
+    -->
+
+    <!-- Light/AdornerLayer.axaml -->
+    <StaticResource x:Key="AdornerLayerBorderBrush" ResourceKey="GuColorPrimaryTintPressed" />
+
+    <!-- Light/Button.axaml -->
+    <StaticResource x:Key="ButtonDefaultPrimaryForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="ButtonSolidPrimaryBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="ButtonSolidPrimaryPointeroverBackground" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="ButtonSolidPrimaryPressedBackground" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="ButtonSolidPrimaryBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="ButtonSolidPrimaryPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="ButtonSolidPrimaryPressedBorderBrush" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="ButtonInputInnerPointeroverForeground" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="ButtonInputInnerPressedForeground" ResourceKey="GuColorPrimaryPressed" />
+
+    <!-- Light/Calendar.axaml -->
+    <StaticResource x:Key="CalendarItemCalendarButtonSelectedBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CalendarItemCalendarDayButtonSelectedBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CalendarItemCalendarDayButtonTodayForeground" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/CalendarDatePicker.axaml -->
+    <StaticResource x:Key="CalendarDatePickerFocusBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CalendarDatePickerBorderedPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+
+    <!-- Light/CheckBox.axaml -->
+    <StaticResource x:Key="CheckBoxPointeroverBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CheckBoxPressedBorderBrush" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="CheckBoxCheckedDefaultBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CheckBoxCheckedDefaultBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CheckBoxCheckedPointeroverBackground" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="CheckBoxCheckedPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="CheckBoxCheckedPressedBackground" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="CheckBoxCheckedPressedBorderBrush" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="CheckBoxCheckedDisabledBackground" ResourceKey="GuColorPrimaryDisabled" />
+    <StaticResource x:Key="CheckBoxCheckedDisabledBorderBrush" ResourceKey="GuColorPrimaryDisabled" />
+    <StaticResource x:Key="CheckBoxCardCheckedBackground" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="CheckBoxCardCheckedBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CheckBoxCardCheckedDisabledBorderBrush" ResourceKey="GuColorPrimaryDisabled" />
+    <StaticResource x:Key="CheckBoxCardCheckedPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="CheckBoxCardCheckedPressedBorderBrush" ResourceKey="GuColorPrimaryPressed" />
+
+    <!-- Light/ComboBox.axaml -->
+    <StaticResource x:Key="ComboBoxSelectorFocusBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="ComboBoxSelectorPressedBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="ComboBoxItemSelectedBackground" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="ComboBoxItemSelectedPointeroverBackground" ResourceKey="GuColorPrimaryTintHover" />
+    <StaticResource x:Key="ComboBoxSelectorBorderedPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="ComboBoxSelectorBorderedFocusBorderBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="ComboBoxSelectorBorderedPressedBorderBrush" ResourceKey="GuColorPrimaryPressed" />
+
+    <!-- Light/CommandBar.axaml -->
+    <StaticResource x:Key="CommandBarToggleButtonCheckedForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CommandBarToggleButtonCheckedBackground" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="CommandBarToggleButtonCheckedPointeroverBackground" ResourceKey="GuColorPrimaryTintHover" />
+    <StaticResource x:Key="CommandBarToggleButtonCheckedPressedBackground" ResourceKey="GuColorPrimaryTintPressed" />
+    <StaticResource x:Key="CommandBarToggleButtonCheckedDisabledForeground" ResourceKey="GuColorPrimaryDisabled" />
+
+    <!-- Light/GlyphButton.axaml -->
+    <StaticResource x:Key="GlyphButtonPointeroverForeground" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="GlyphButtonPressedForeground" ResourceKey="GuColorPrimaryPressed" />
+
+    <!-- Light/GridSplitter.axaml -->
+    <StaticResource x:Key="GridSplitterPreviewBackground" ResourceKey="GuColorPrimaryTintPressed" />
+
+    <!-- Light/HyperlinkButton.axaml -->
+    <StaticResource x:Key="HyperlinkButtonForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="HyperlinkButtonPointeroverForeground" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="HyperlinkButtonPressedForeground" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="HyperlinkButtonVisitedForeground" ResourceKey="GuColorPrimaryPressed" />
+
+    <!-- Light/ListBox.axaml -->
+    <StaticResource x:Key="ListBoxItemSelectedBackground" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="ListBoxItemSelectedPointeroverBackground" ResourceKey="GuColorPrimaryTintHover" />
+
+    <!-- Light/ProgressBar.axaml -->
+    <StaticResource x:Key="ProgressBarIndicatorBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="ProgressBarPrimaryForeground" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/RadioButton.axaml -->
+    <StaticResource x:Key="RadioButtonUncheckIconPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="RadioButtonUncheckIconPressedBorderBrush" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="RadioButtonCheckIconDefaultBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="RadioButtonCheckIconPointeroverBackground" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="RadioButtonCheckIconPressedBackground" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="RadioButtonCheckIconDisabledBackground" ResourceKey="GuColorPrimaryDisabled" />
+    <StaticResource x:Key="RadioButtonCheckIconDefaultBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="RadioButtonCheckIconPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="RadioButtonCheckIconPressedBorderBrush" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="RadioButtonCheckIconDisabledBorderBrush" ResourceKey="GuColorPrimaryDisabled" />
+    <StaticResource x:Key="RadioButtonButtonCheckedForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="RadioButtonCardCheckedBackground" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="RadioButtonCardCheckDefaultBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="RadioButtonCardCheckPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="RadioButtonCardCheckPressedBorderBrush" ResourceKey="GuColorPrimaryPressed" />
+
+    <!-- Light/RefreshContainer.axaml -->
+    <StaticResource x:Key="RefreshVisualizerIconForeground" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/Slider.axaml -->
+    <StaticResource x:Key="SliderTrackForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="SliderThumbBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="SliderThumbPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="SliderThumbPressedBorderBrush" ResourceKey="GuColorPrimaryPressed" />
+
+    <!-- Light/TabItem.axaml -->
+    <StaticResource x:Key="TabItemLinePipeSelectedBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="TabItemLineHeaderSelectedBackground" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="TabItemButtonHeaderSelectedForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="TabItemButtonHeaderSelectedBackground" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="TabItemIconSelectedForeground" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/TableView.axaml -->
+    <StaticResource x:Key="TableViewRowBackgroundSelected" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="TableViewRowBackgroundSelectedPointerover" ResourceKey="GuColorPrimaryTintHover" />
+    <StaticResource x:Key="TableViewRowBackgroundSelectedPressed" ResourceKey="GuColorPrimaryTintPressed" />
+
+    <!-- Light/TextBlock.axaml -->
+    <StaticResource x:Key="TextBlockMarkBackground" ResourceKey="GuColorPrimaryTint" />
+
+    <!-- Light/TextBox.axaml -->
+    <StaticResource x:Key="TextBoxFocusBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="TextBoxBorderedPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+
+    <!-- Light/ToggleButton.axaml -->
+    <StaticResource x:Key="ToggleButtonPrimaryIndeterminateBorderBrush" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/TreeView.axaml -->
+    <StaticResource x:Key="TreeViewItemSelectedBackground" ResourceKey="GuColorPrimaryTint" />
+
+    <!-- Light/Anchor.axaml -->
+    <StaticResource x:Key="AnchorPipeSelectedBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="AnchorPipeSelectedPrimaryBackground" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/Badge.axaml -->
+    <StaticResource x:Key="BadgePrimaryBadgeBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="BadgeLightPrimaryBadgeForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="BadgeLightPrimaryBadgeBackground" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="BadgeInvertedPrimaryBadgeForeground" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/Banner.axaml -->
+    <StaticResource x:Key="BannerInformationBackground" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="BannerInformationBorderBrush" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/Breadcrumb.axaml -->
+    <StaticResource x:Key="BreadcrumbItemPointeroverForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="BreadcrumbItemPressedForeground" ResourceKey="GuColorPrimaryPressed" />
+
+    <!-- Light/ButtonGroup.axaml -->
+    <StaticResource x:Key="ButtonGroupDefaultPrimaryForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="ButtonGroupSolidPrimaryBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="ButtonGroupSolidPrimaryPointeroverBackground" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="ButtonGroupSolidPrimaryPressedBackground" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="ButtonGroupSolidPrimaryBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="ButtonGroupSolidPrimaryPointeroverBorderBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="ButtonGroupSolidPrimaryPressedBorderBrush" ResourceKey="GuColorPrimaryPressed" />
+
+    <!-- Light/Clock.axaml -->
+    <StaticResource x:Key="ClockArborStroke" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/DatePicker.axaml -->
+    <StaticResource x:Key="CalenderDayInRangeBackground" ResourceKey="GuColorPrimaryTint" />
+    <StaticResource x:Key="CalenderDayTodayForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CalenderDaySelectedBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CalenderDaySelectedPointeroverBackground" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="CalenderDaySelectedPressedBackground" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="CalenderDayStartEndDateBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CalenderDayStartEndDateBorderBrush" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CalenderDayStartEndDatePointeroverBackground" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="CalenderDayStartEndDatePressedBackground" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="CalenderDayStartEndDateInRangeBackground" ResourceKey="GuColorPrimaryPressed" />
+    <StaticResource x:Key="CalenderDayPreviewStartEndDateBackground" ResourceKey="GuColorPrimaryTintHover" />
+    <StaticResource x:Key="CalenderDayPreviewStartEndDatePressedBackground" ResourceKey="GuColorPrimaryTintPressed" />
+    <StaticResource x:Key="CalenderDayBlackoutTodayBackground" ResourceKey="GuColorPrimaryDisabled" />
+    <StaticResource x:Key="CalenderYearSelectedBackground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="CalenderYearSelectedPointeroverBackground" ResourceKey="GuColorPrimaryHover" />
+
+    <!-- Light/Dialog.axaml -->
+    <StaticResource x:Key="DialogInfoIconForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="DialogQuestionIconForeground" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/Loading.axaml -->
+    <StaticResource x:Key="LoadingIconForeground" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/Pagination.axaml -->
+    <StaticResource x:Key="PaginationButtonSelectedForeground" ResourceKey="GuColorPrimary" />
+    <StaticResource x:Key="PaginationButtonSelectedBackground" ResourceKey="GuColorPrimaryTint" />
+
+    <!-- Light/Timeline.axaml -->
+    <StaticResource x:Key="TimelineOngoingDotFill" ResourceKey="GuColorPrimary" />
+
+    <!-- Light/TwoTonePathIcon.axaml -->
+    <StaticResource x:Key="TwoTonePathIconForeground" ResourceKey="GuColorPrimaryDisabled" />
+    <StaticResource x:Key="TwoTonePathIconStrokeBrush" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="TwoTonePathIconActiveForeground" ResourceKey="GuColorPrimaryHover" />
+    <StaticResource x:Key="TwoTonePathIconActiveStrokeBrush" ResourceKey="GuColorPrimaryHover" />
+</ResourceDictionary>

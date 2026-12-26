@@ -18,7 +18,7 @@ The app generates the fixtures and starts Kestrel at `http://127.0.0.1:<dynamic 
 
 **Server** shows the actual address, asset directory and request stream. Stop, restart or regenerate there. Server-dependent pages are disabled while offline. Sample addresses are limited to the current local server because the demos replace files and execute a plugin. Each run has its own temporary directory. Runs are serialized because Core uses a process-wide event bus.
 
-Switch English/Chinese in the top bar or **Settings**. System, light and dark themes and language persist in `GeneralUpdate-Samples/settings.json` under the OS local application data folder.
+Switch English/Chinese in **Settings**. System, light and dark themes and language persist in `GeneralUpdate-Samples/settings.json` under the OS local application data folder.
 
 ## Samples
 

@@ -1,0 +1,9 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 暗色变体：语义色 + 阴影 + 基座换肤桥接。顺序重要——桥接条目引用本字典链内的 Gu* token。 -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="Colors-Dark.axaml" />
+        <ResourceInclude Source="Shadows-Dark.axaml" />
+        <ResourceInclude Source="Bridges.axaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

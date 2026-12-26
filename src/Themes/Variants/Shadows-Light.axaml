@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      阴影 token（浅色）：格式 X偏移 Y偏移 模糊 扩散 颜色。
+      全部为深蓝灰 #3D547A 系、透明度 3%-6% 的分层投影；仅品牌元素允许主色/紫蓝投影。
+      阴影绘制在元素边界之外，所在容器不能裁剪（ClipToBounds=False），且四周留白不小于模糊+偏移。
+    -->
+
+    <!-- 页面级卡片（页头、侧栏、内容区） -->
+    <BoxShadows x:Key="GuShadowShell">0 8 24 0 #0D3D547A</BoxShadows>
+    <!-- 自绘窗体（透明窗口 + RootFrame 圆角）：窗口级投影，留在 RootChrome 的 24px 留白里 -->
+    <BoxShadows x:Key="GuShadowWindow">0 10 30 0 #291C2B4C</BoxShadows>
+    <!-- 内容区内的卡片 -->
+    <BoxShadows x:Key="GuShadowCard">0 5 18 0 #0A3E547A</BoxShadows>
+    <!-- 功能卡片等更轻的层次 -->
+    <BoxShadows x:Key="GuShadowSubtle">0 4 12 0 #083E547A</BoxShadows>
+    <!-- 主操作按钮 -->
+    <BoxShadows x:Key="GuShadowPrimaryButton">0 5 12 0 #2B1F69E0</BoxShadows>
+    <BoxShadows x:Key="GuShadowDialog">0 20 70 0 #331C2B4C</BoxShadows>
+    <!-- 选中菜单项的主色光晕 -->
+    <BoxShadows x:Key="GuShadowPrimaryGlow">0 7 15 0.22 #4355FF</BoxShadows>
+    <!-- 侧栏导航选中光晕（专用）：偏移+模糊 = 3+7 = 10，必须 ≤ 项间距 10；
+         偏移+模糊超出项间距的部分会被相邻 ListBoxItem 的不透明底色盖住（兄弟节点绘制顺序），
+         只在项间隙残留一条贴边直线，故不能用更大的 GuShadowPrimaryGlow -->
+    <BoxShadows x:Key="GuShadowNavGlow">0 3 7 0.18 #4355FF</BoxShadows>
+    <!-- 页头 Logo 底框 -->
+    <BoxShadows x:Key="GuShadowLogo">0 7 14 0.20 #4355FF</BoxShadows>
+
+    <!-- 状态圆点光晕：模糊 0、向外扩散 4，用"扩散"模拟发光 -->
+    <BoxShadows x:Key="GuShadowDangerGlow">0 0 0 4 #1FFF6077</BoxShadows>
+    <BoxShadows x:Key="GuShadowSuccessGlow">0 0 0 4 #1F3BB346</BoxShadows>
+    <BoxShadows x:Key="GuShadowNeutralGlow">0 0 0 4 #1F8B95A7</BoxShadows>
+</ResourceDictionary>

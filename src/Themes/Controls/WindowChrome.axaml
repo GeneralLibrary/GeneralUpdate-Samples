@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+      自绘窗体的标题栏按钮（客户区延伸、无系统 chrome 后的三键），照抄 GeneralPack CaptionButton。
+      尺寸与底色按弹窗关闭钮规格（36x36、r9、底 CloseButton）；
+      关闭键悬停转危险色软底 + 危险色图标（Windows 惯例的红）。
+      状态图标（最大化/还原两个 Path）由宿主窗口切换。
+    -->
+
+    <ControlTheme x:Key="GuCaptionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource GuColorTextTertiary}" />
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GuRadiusNavIcon}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorCloseButton}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuColorText}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorSurfaceMuted}" />
+        </Style>
+        <Style Selector="^.Close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorDangerSoft}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuColorDanger}" />
+        </Style>
+        <Style Selector="^.Close:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GuColorDangerSoft}" />
+            <Setter Property="Foreground" Value="{DynamicResource GuColorDanger}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
